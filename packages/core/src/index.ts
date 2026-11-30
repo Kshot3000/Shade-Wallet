@@ -143,6 +143,12 @@ export {
 } from "./dust-status.js";
 
 export {
+  type PreviewActivityEntry,
+  type WalletHistoryEntryLike,
+  summarizePreviewActivity,
+} from "./preview-activity.js";
+
+export {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   PREVIEW_HOST_PERMISSIONS,
   type PreviewSyncConfig,

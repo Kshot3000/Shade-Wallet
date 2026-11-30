@@ -203,3 +203,18 @@ button:disabled { opacity: 0.6; cursor: default; }
 .dust-panel h2 {
   margin: 8px 0 8px;
 }
+
+.activity-panel {
+  margin: 8px 0 12px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--muted, #3a3a4a);
+}
+.activity-panel h2 {
+  margin: 8px 0 8px;
+}
+.activity-row {
+  margin: 0 0 10px;
+}
+.activity-row .txid {
+  margin: 2px 0;
+}

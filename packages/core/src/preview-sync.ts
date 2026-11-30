@@ -135,7 +135,8 @@ export async function syncPreviewBalances(
             `Preview (testnet) sync timed out after ${timeoutMs}ms before the facade reported isSynced.`,
           ),
       );
-      return summarizeFromFacade(state, options.now ?? new Date());
+      const history = await facade.getAllFromTxHistory();
+      return summarizeFromFacade(state, options.now ?? new Date(), history);
     } catch (err) {
       if (isSyncTimeout(err) && (lastUnshielded || lastShielded || lastDust)) {
         return summarizeBalances(
@@ -184,7 +185,11 @@ export async function syncPreviewBalances(
   }
 }
 
-function summarizeFromFacade(state: FacadeState, now: Date): WalletBalances {
+function summarizeFromFacade(
+  state: FacadeState,
+  now: Date,
+  historyEntries: readonly import("./preview-activity.js").WalletHistoryEntryLike[] = [],
+): WalletBalances {
   return summarizeBalances(
     {
       isSynced: state.isSynced,
@@ -209,6 +214,7 @@ function summarizeFromFacade(state: FacadeState, now: Date): WalletBalances {
             ...(row.dust.dtime === undefined ? {} : { dtime: row.dust.dtime }),
           },
         })),
+      historyEntries,
     },
     { now },
   );

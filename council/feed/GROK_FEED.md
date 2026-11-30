@@ -132,10 +132,18 @@ balances. Proof-server URL stays `:6301`. No send, no mainnet, no
 faucet sign-up.
 
 
-## GROK-SHADE-13 — DUST fee estimate before signing
+## GROK-SHADE-14 — Activity history in the popup
 
 **Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-13-dust-fee-estimate`.
+`grok/GROK-SHADE-14-activity-history`.
+
+**Deliverable:** show recent Preview (testnet) transactions recorded
+by the facade during indexer sync, in the popup. Mainnet stays
+refused.
+
+## GROK-SHADE-13 — DUST fee estimate before signing
+
+**Status:** done, merged as PR #14 (`7b18f42`) on 2026-11-30.
 
 **Deliverable:** show a DUST fee estimate on the send confirmation
 screen before signing. Live estimates use the facade
