@@ -42,6 +42,9 @@ does not exist on Midnight and should not be rebuilt.
 
 ## GROK-SHADE-3 — Phase 1 QA checklist draft
 
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-3-qa-checklist`.
+
 **Deliverable:** `docs/qa/phase1-vault-checklist.md` via PR.
 
 A test checklist (no code) for the Phase 1 vault flows: create wallet,
@@ -119,8 +122,7 @@ Load unpacked from `apps/extension/dist` after `npm run build:extension`.
 
 ## GROK-SHADE-8 — Preview (testnet) balance sync
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-8-preview-sync`.
+**Status:** done, merged as PR #7 (`449c865`) on 2026-11-30.
 
 **Deliverable:** sync unshielded, shielded, and DUST balances on
 Preview (testnet) through `@midnightntwrk/wallet-sdk-facade@5.0.1` and

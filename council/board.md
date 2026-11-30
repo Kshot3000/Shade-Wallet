@@ -73,12 +73,15 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-8** (`grok/GROK-SHADE-8-preview-sync`) — claimed by Grok
-  swarm, 2026-11-30. Preview (testnet) sync of unshielded, shielded,
-  and DUST balances via WalletFacade 5.0.1 and the public Preview
-  indexer (no account). Integration tests skipped unless
-  SHADE_LIVE_PREVIEW=1. Wire balances into the popup. No send, no
-  mainnet, no faucet sign-up.
+- **GROK-SHADE-3** (`grok/GROK-SHADE-3-qa-checklist`) — claimed by Grok
+  swarm, 2026-11-30. Phase 1 QA checklist for vault flows
+  (`docs/qa/phase1-vault-checklist.md`). Testnet / test-vector seeds
+  only. No real seeds. Hermes stays parked; the checklist describes
+  how a later local run on a real PC could follow it.
+- **GROK-SHADE-8** (`grok/GROK-SHADE-8-preview-sync`) — done, merged as
+  PR #7 (`449c865`) on 2026-11-30 after `npm test` 39/39, core and
+  extension `tsc`, `npm run build:extension`, and a live Preview
+  (testnet) indexer run (`npm run test:preview`, 2/2) on `b0fff93`.
 - **GROK-SHADE-7** (`grok/GROK-SHADE-7-extension-shell`) — done, merged
   as PR #5 (`b25856b`) on 2026-11-30 after `npm test` 32/32, core and
   extension `tsc`, and `npm run build:extension` on `be6ff8f`.
