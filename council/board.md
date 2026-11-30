@@ -73,6 +73,32 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse conflict fix for PR #23 (2026-11-30, this run):** PR #24's
+  board sync left PR #23 (Phase 2 standalone DUST registration)
+  DIRTY / conflicting — the earlier board line calling it "open and
+  mergeable" was inaccurate at that moment and is corrected here.
+  Muse merged `origin/main` (`5edc135`) into the PR branch
+  (`b7f2736`); the only conflict was this board file, resolved by
+  keeping both entries. Re-verified on the exact merged tree:
+  `npm test` 98/98, core + extension `tsc` clean,
+  `npm run build:extension` OK, live Preview (testnet)
+  `npm run test:preview` 2/2 (chain head 340123). Full-diff
+  personal-info scan of PR #23: clean. Stack pins re-verified
+  against npm: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1
+  (`@midnight-ntwrk/midnight-js`) / DApp Connector API 4.1.0 — all
+  match `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). PR #23 is now CLEAN / MERGEABLE, awaiting the owner's
+  merge (build PRs are not self-merged). No Grok PRs were open
+  this run. Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets still open — no
+  restock needed. Shared team Preview wallet: free (Midnight
+  Dapps board's last reservation, CLAUDE-LIVE-7, is released; no
+  Shade reservation recorded). Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 2's funded-fresh-wallet
+  exit, Phase 3's live send → receive exit, and Phase 4's live
+  dApp exit remain open.
+
 - **Muse review + fix of PR #23 (2026-11-30, this run):** independent
   re-verification of the Phase 2 DUST-registration PR on its exact tree
   caught a defect its original verification missed — `npm run
