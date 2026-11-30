@@ -75,6 +75,7 @@ drafted — met. The owner confirmed MIT on 2026-11-30.
 
 Exit criteria: create → lock → unlock → import cycle works locally;
 seed handling reviewed; no keys in logs, storage plaintext, or git.
+Manual / assisted steps: [`docs/qa/phase1-vault-checklist.md`](qa/phase1-vault-checklist.md).
 
 ## Phase 2 — Balances on Preview
 
