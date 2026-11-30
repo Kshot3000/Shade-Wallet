@@ -57,13 +57,13 @@ with the [gap audit](GAP_AUDIT.md), [stack pins](STACK.md), and
    only with a user-supplied Blockfrost token; mainnet catalogued but
    gated (no sync / sign / broadcast) until Phase 5 and an explicit
    owner decision. Local proof server: port 6301, never 6300.
-5. **License** — Apache-2.0 proposed; not applied until the owner
-   confirms. No license is granted yet.
+5. **License** — MIT, confirmed by the owner on 2026-11-30.
+   Copyright (c) 2026 Kshot Applications. See the root `LICENSE` file.
 6. **Threat model** — drafted in [`THREAT_MODEL.md`](THREAT_MODEL.md).
    Independent review remains a Phase 5 exit criterion.
 
 Exit criteria: decisions 1–3 written into an ADR, threat model
-drafted — met, except the license still needs the owner's confirmation.
+drafted — met. The owner confirmed MIT on 2026-11-30.
 
 ## Phase 1 — Extension shell + local vault
 

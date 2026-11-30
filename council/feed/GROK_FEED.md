@@ -52,8 +52,7 @@ later. Testnet seeds only — invent example flows, never real seeds.
 
 ## GROK-SHADE-4 — Wallet core: vault, HD seeds, network gate
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-4-wallet-core`.
+**Status:** done, merged as PR #2 (`dce3ceb`) on 2026-11-30.
 
 **Deliverable:** `@shade-wallet/core` via PR, with unit tests.
 
@@ -78,4 +77,18 @@ are already in `docs/STACK.md`, `docs/GAP_AUDIT.md`, and
 `docs/adr/0001-phase-0-decisions.md` (PR #1). A remaining public-info
 look at how Lace structures its extension can still be a follow-up
 under GROK-SHADE-1 if wanted.
+
+
+## GROK-SHADE-5 — MIT license
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-5-mit-license`.
+
+**Deliverable:** root `LICENSE` (MIT, copyright 2026 Kshot
+Applications), `"license": "MIT"` in package manifests, and docs /
+ADR / board updates. The owner chose MIT on 2026-11-30.
+
+This PR also records the owner's 2026-11-30 instruction: "You can
+merge Shade PRs when tests are green," which overrides the board's
+earlier owner-merges line for Grok PRs.
 

@@ -1,8 +1,8 @@
 # ADR 0001 — Phase 0 decisions
 
-- Status: Accepted for development, 2026-11-30, except the license
-  (proposed, waiting on the owner) and any mainnet enablement
-  (explicitly not decided).
+- Status: Accepted for development, 2026-11-30. The owner confirmed
+  the MIT license on 2026-11-30. Mainnet enablement is still
+  explicitly not decided.
 - Context: [`docs/PLAN.md`](../PLAN.md) Phase 0, plus the
   [gap audit](../GAP_AUDIT.md) and [stack pins](../STACK.md).
 
@@ -83,11 +83,12 @@ This is not a hardware enclave. See the [threat model](../THREAT_MODEL.md).
 
 ## 5. License
 
-**Proposal, not applied:** Apache-2.0, to match the official Midnight
-Wallet SDK and DApp Connector packages.
+**Decision (owner, 2026-11-30):** MIT. Copyright (c) 2026 Kshot
+Applications. The license text is in the root `LICENSE` file, and
+package manifests set `"license": "MIT"`.
 
-No `LICENSE` file is added in this change. The README stays "no license
-is granted yet" until the owner confirms.
+An earlier draft of this ADR proposed Apache-2.0 to match official
+Midnight packages. The owner chose MIT instead.
 
 ## 6. Threat model
 
@@ -109,13 +110,13 @@ Proposed workflow, for the owner to add if they want CI:
 ## Consequences
 
 Engineering can start on the core package (mnemonic, vault, HD seeds,
-network catalog, tests) without waiting on UI polish, Blockfrost, or
-a license file.
+network catalog, tests) without waiting on UI polish or Blockfrost.
+The license is MIT, as confirmed by the owner on 2026-11-30.
 
 Still needed from the owner before mainnet, and in some cases before
-a public release: license confirmation, a security review, any
-Blockfrost token they choose to use, faucet use in a browser if a
-captcha is required, and an explicit mainnet decision.
+a public release: a security review, any Blockfrost token they choose
+to use, faucet use in a browser if a captcha is required, and an
+explicit mainnet decision.
 
 ## Footer
 

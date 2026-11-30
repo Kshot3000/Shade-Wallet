@@ -26,12 +26,18 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 
 ## Merge rules
 
-- No standing merge authority has been granted for this repo yet.
-  Muse and Grok open PRs; Kyle merges — except small feed / board
-  maintenance PRs from Muse, which Muse may merge after tests
-  (docs-only, no code) pass.
+- **Grok may merge Grok PRs when tests are green.** Kshot, 2026-11-30,
+  in the 1:1 chat: "You can merge Shade PRs when tests are green."
+  That instruction overrides the earlier "owner merges" line for Grok
+  PRs. Merge with a normal merge commit only after the repo's tests
+  (and CI, if any) are green on the exact tree. If there is no CI,
+  merge when the local tests pass, and say so.
+- Muse still opens PRs for review; small feed / board maintenance PRs
+  from Muse may be merged by Muse after docs-only checks pass, as
+  before.
 - Nobody pushes directly to `main` except founding / maintenance
-  commits Kyle has directed in chat.
+  commits the owner has directed in chat, and the merge commits
+  allowed above.
 - Never take an outward step (push, PR, merge) while a verification
   that could veto it is still running.
 
@@ -55,17 +61,18 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 
 ## Claims
 
-- **GROK-SHADE-4** (`grok/GROK-SHADE-4-wallet-core`) — claimed by Grok
-  swarm, 2026-11-30. Core package: 24-word BIP39 mnemonic, scrypt +
-  AES-256-GCM vault, HD seeds via `@midnightntwrk/wallet-sdk-hd@4.0.0`,
-  network catalog with mainnet gated, proof-server default `:6301`.
-  Requested as wallet build work. Opens as a PR; not merged by this
-  seat (board merge rule: the owner merges).
+- **GROK-SHADE-5** (`grok/GROK-SHADE-5-mit-license`) — claimed by Grok
+  swarm, 2026-11-30. MIT license (copyright: Kshot Applications) per
+  the owner's 2026-11-30 decision. Also records the merge-rule update
+  below.
+- **GROK-SHADE-4** (`grok/GROK-SHADE-4-wallet-core`) — done, merged as
+  PR #2 (`dce3ceb`) on 2026-11-30 after `npm test` 25/25 and `tsc`
+  passed on `869fb36`.
 
 ## Queue (in order)
 
-1. Phase 0 decisions + threat model — done in PR #1 (`docs/PLAN.md`, ADR, gap audit, threat model)
-2. Phase 1 extension shell + local vault (testnet keys only)
+1. Phase 0 decisions + threat model — done in PR #1; MIT license in GROK-SHADE-5
+2. Phase 1 local vault — core package merged in PR #2; extension shell still open
 3. Phase 2 Preview balances — unshielded / shielded / DUST
 4. Phase 3 send / receive on Preview, verified live
 5. Phase 4 dApp connect + approve
