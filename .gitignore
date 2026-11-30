@@ -1,0 +1,19 @@
+# Keys and secrets — never commit
+*.seed
+*.key
+*.pem
+keystore/
+secrets/
+.env
+.env.*
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

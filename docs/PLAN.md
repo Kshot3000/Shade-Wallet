@@ -1,0 +1,126 @@
+# Shade Wallet — Plan
+
+Created 2026-11-30. Scaffold only — this document is the plan, not a
+claim that any of it is built.
+
+## Goal
+
+A Phantom-like wallet for Midnight: the ease of use is the product.
+Midnight is more powerful and more confusing than a transparent chain —
+shielded + unshielded balances, DUST generation, local ZK proving —
+so Shade's job is to hide none of it, but present all of it plainly.
+
+**Done means verified live.** Following the rule from Kyle's Midnight
+Dapps work: a feature is done when it has been run live on Preview
+and the result read back from the network (indexer / explorer),
+not when the UI renders or a simulator passes.
+
+## Non-goals (v1)
+
+- No mainnet, no real funds
+- No mobile app (later phase)
+- No token swaps, staking, or in-wallet dApp store
+- No custodial anything — keys stay on the user's device
+
+## Phase 0 — Decisions & threat model
+
+Decisions to make and record here before code:
+
+1. **Form factor** — browser extension first (recommended, Phantom
+   parity) vs. web wallet first. Companion web UI for onboarding either way.
+2. **Wallet core** — Midnight Wallet SDK directly, DApp Connector API,
+   or both (SDK inside Shade; Connector as the interface dApps use to
+   talk to Shade). This is the central architecture decision.
+3. **Key storage** — encrypted vault design: seed derivation, password
+   KDF, lock / auto-lock, what is ever kept in memory and for how long.
+4. **Networks** — Preview first; how Preprod / mainnet are added later
+   without ever mixing testnet and mainnet keys or balances in the UI.
+5. **License** — pick one before outside contributions are accepted.
+6. **Threat model** — write it down: malicious dApps, phishing approval
+   prompts, clipboard / address poisoning, extension supply chain,
+   compromised proof server. What Shade does and does not protect against.
+
+Exit criteria: decisions 1–3 written into this doc / an ADR, threat
+model drafted.
+
+## Phase 1 — Extension shell + local vault
+
+- Extension scaffold (popup, background, content / provider injection)
+- Create wallet (new seed, shown once, confirm-backup flow) and
+  import wallet (seed phrase), testnet-labelled throughout
+- Password lock / unlock, auto-lock timer
+- No network calls except the configured indexer / node endpoints
+
+Exit criteria: create → lock → unlock → import cycle works locally;
+seed handling reviewed; no keys in logs, storage plaintext, or git.
+
+## Phase 2 — Balances on Preview
+
+- Sync against Preview; show unshielded, shielded, and DUST balances
+  as three clearly labelled numbers
+- DUST registration status for the wallet's NIGHT, with a plain-English
+  explanation and the registration action when unregistered
+- Receive addresses (unshielded + shielded) with QR codes
+- Faucet link / guidance for tNIGHT (5,000 tNIGHT per request, reference)
+
+Exit criteria: a fresh wallet funded from the faucet shows correct
+balances read back against the indexer — verified, not simulated.
+
+## Phase 3 — Send / receive on Preview
+
+- Send unshielded tNIGHT first, then shielded transfers
+- Fee display in DUST before signing, every time
+- Activity history from the indexer, with explorer links
+- Local proof generation via proof server (9.0.2 reference) where a
+  shielded action requires it, with honest progress / failure states
+
+Exit criteria: send → receive round trip between two Shade wallets
+on Preview, verified from indexer reads on both sides.
+
+## Phase 4 — DApp connect + approve
+
+- DApp Connector-compatible connect flow: site sees only what the
+  user approves (which address, which network)
+- Transaction approval screen that decodes what is being signed into
+  plain language — amounts, recipients, contract, shielded vs
+  unshielded, DUST fee
+- Connected-sites list with one-click revoke
+- Test against Kyle's own Midnight dApps first (Midnight Dapps —
+  Sites & Research apps, already live-verified on Preview)
+
+Exit criteria: connect Shade to a live Preview dApp, approve a real
+transaction, result verified on-network.
+
+## Phase 5 — Hardening before any mainnet talk
+
+- Independent security review of vault, seed handling, and approval flow
+- Dependency / supply-chain audit, reproducible extension build
+- Phishing and malicious-dApp test cases from the Phase 0 threat model
+- Clear in-app mainnet warnings and a separate, explicit mainnet opt-in
+
+Exit criteria: review findings closed or publicly documented.
+Mainnet support is a separate decision by Kyle after this phase —
+it does not follow automatically.
+
+## Later phases (ideas, not commitments)
+
+- Mobile app (Android first, reusing the wallet core)
+- Hardware-wallet support
+- Address book, multiple accounts, multiple wallets
+- Token / NFT views as Midnight assets mature
+
+## Open questions
+
+- Extension only, or also a standalone web wallet at a Shade domain?
+- Name / branding: "Shade" leans into Midnight's privacy — logo and
+  visual identity not yet designed.
+- Support / feedback channel, and whether Shade ships under
+  Kshot Applications.
+
+## Working rules
+
+- Preview / testnet only until Phase 5 is complete
+- No personal information, seed phrases, or real keys in this repo, ever
+- Every shipped claim is verified in the surface it describes
+  (live network > local run > code reading)
+- Versions re-verified against upstream at the start of each phase
