@@ -76,11 +76,13 @@ donation-address footer does not apply to Shade surfaces.
 - **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — done, merged
   as PR #10 (`bc0711a`) on 2026-11-30 after `npm test` 53/53, core and
   extension `tsc`, and `npm run build:extension` on `c6529f0`.
-- **GROK-SHADE-12** (`grok/GROK-SHADE-12-dust-status`) — claimed by
-  Grok swarm, 2026-11-30. DUST status panel (registration, spendable
-  DUST, generation progress / ETA) and a fix for the post-registration
-  send wait, which had called waitForGeneratedDust on already-registered
-  Night (that API ignores them).
+- **GROK-SHADE-13** (`grok/GROK-SHADE-13-dust-fee-estimate`) — claimed by
+  Grok swarm, 2026-11-30. Show a DUST fee estimate on the send
+  confirmation screen before signing. Mainnet stays refused. Unit tests
+  use a clearly labelled simulated estimator.
+- **GROK-SHADE-12** (`grok/GROK-SHADE-12-dust-status`) — done, merged
+  as PR #13 (`9ede797`) on 2026-11-30 after `npm test` 67/67, core and
+  extension `tsc`, and `npm run build:extension` on `1063612`.
 - **GROK-SHADE-10** (`grok/GROK-SHADE-10-preview-send`) — done, merged
   as PR #11 (`91ab3f9`) on 2026-11-30 after `npm test` 63/63, core and
   extension `tsc`, and `npm run build:extension` on `9dc9517`.

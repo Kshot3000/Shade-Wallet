@@ -2,6 +2,7 @@ import {
   type ConnectorAddresses,
   type EncryptedVaultV1,
   type PreviewChainHead,
+  type PreviewFeeEstimate,
   type PreviewSendResult,
   type PreviewSendStatus,
   type UnlockedSession,
@@ -44,6 +45,17 @@ export type PreviewSendFn = (
   },
 ) => Promise<PreviewSendResult>;
 
+export type PreviewFeeFn = (
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+) => Promise<PreviewFeeEstimate>;
+
 export type ShellSnapshot = {
   screen: ShellScreen;
   locked: boolean;
@@ -62,6 +74,9 @@ export type ShellSnapshot = {
   sendStatus: PreviewSendStatus | null;
   sendError: string | null;
   lastSend: PreviewSendResult | null;
+  feeEstimating: boolean;
+  feeEstimate: PreviewFeeEstimate | null;
+  feeError: string | null;
   /** Honest capability note for the UI. */
   note: string;
 };
@@ -76,6 +91,7 @@ export class ExtensionWallet {
   #syncFn: PreviewSyncFn | undefined;
   #chainHeadFn: ChainHeadFn | undefined;
   #sendFn: PreviewSendFn | undefined;
+  #feeFn: PreviewFeeFn | undefined;
   #session: UnlockedSession | null = null;
   #lastActivity = 0;
   #pendingMnemonic: string | null = null;
@@ -91,6 +107,10 @@ export class ExtensionWallet {
   #sendError: string | null = null;
   #lastSend: PreviewSendResult | null = null;
   #sendAbort: AbortController | null = null;
+  #feeEstimating = false;
+  #feeEstimate: PreviewFeeEstimate | null = null;
+  #feeError: string | null = null;
+  #feeAbort: AbortController | null = null;
 
   constructor(
     store: WalletStore,
@@ -100,6 +120,7 @@ export class ExtensionWallet {
       syncBalances?: PreviewSyncFn;
       readChainHead?: ChainHeadFn;
       sendUnshielded?: PreviewSendFn;
+      estimateFee?: PreviewFeeFn;
     } = {},
   ) {
     this.#store = store;
@@ -108,6 +129,7 @@ export class ExtensionWallet {
     this.#syncFn = options.syncBalances;
     this.#chainHeadFn = options.readChainHead;
     this.#sendFn = options.sendUnshielded;
+    this.#feeFn = options.estimateFee;
   }
 
   async hydrate(): Promise<void> {
@@ -147,6 +169,11 @@ export class ExtensionWallet {
     this.#sendAbort?.abort();
     this.#sendAbort = null;
     this.#sending = false;
+    this.#feeAbort?.abort();
+    this.#feeAbort = null;
+    this.#feeEstimating = false;
+    this.#feeEstimate = null;
+    this.#feeError = null;
     this.#session?.lock();
     this.#session = null;
     this.#pendingMnemonic = null;
@@ -275,6 +302,45 @@ export class ExtensionWallet {
    * session. Proving uses :6301. Mainnet destinations are refused.
    * The popup must stay open for the duration of the send.
    */
+
+  /**
+   * Estimate the DUST fee for an unshielded Preview (testnet) send
+   * before signing. Mainnet destinations are refused. The popup must
+   * stay open; a first estimate may need a facade sync.
+   */
+  async estimateUnshieldedFee(destination: string, amount: bigint): Promise<PreviewFeeEstimate> {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    if (this.#feeEstimating) {
+      throw new Error("A Preview (testnet) fee estimate is already running.");
+    }
+    const feeFn = this.#feeFn ?? defaultFeeFn;
+    const mnemonic = this.#session.revealMnemonic();
+    this.#feeAbort = new AbortController();
+    this.#feeEstimating = true;
+    this.#feeError = null;
+    this.#feeEstimate = null;
+    this.touch();
+    try {
+      const result = await feeFn(mnemonic, destination, amount, {
+        signal: this.#feeAbort.signal,
+        syncTimeoutMs: 12 * 60 * 1000,
+      });
+      this.#feeEstimate = result;
+      this.touch();
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Preview (testnet) fee estimate failed.";
+      this.#feeError = message;
+      throw err;
+    } finally {
+      this.#feeEstimating = false;
+      this.#feeAbort = null;
+    }
+  }
+
   async sendUnshielded(destination: string, amount: bigint): Promise<PreviewSendResult> {
     this.checkAutoLock();
     if (!this.#session) {
@@ -355,6 +421,9 @@ export class ExtensionWallet {
       sendStatus: locked ? null : this.#sendStatus,
       sendError: locked ? null : this.#sendError,
       lastSend: locked ? null : this.#lastSend,
+      feeEstimating: this.#feeEstimating,
+      feeEstimate: locked ? null : this.#feeEstimate,
+      feeError: locked ? null : this.#feeError,
       note: this.#sending
         ? sendNote(this.#sendStatus)
         : this.#syncing
@@ -397,6 +466,20 @@ async function defaultSendFn(
 ): Promise<PreviewSendResult> {
   const { sendUnshieldedPreview } = await import("@shade-wallet/core/send");
   return sendUnshieldedPreview(mnemonic, destination, amount, options);
+}
+
+async function defaultFeeFn(
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+): Promise<PreviewFeeEstimate> {
+  const { estimateUnshieldedPreviewFee } = await import("@shade-wallet/core/send");
+  return estimateUnshieldedPreviewFee(mnemonic, destination, amount, options);
 }
 
 function sendNote(status: PreviewSendStatus | null): string {

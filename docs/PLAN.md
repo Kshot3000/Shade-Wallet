@@ -110,7 +110,7 @@ Preview (testnet) send verified on the indexer, fee display in DUST
 before signing, activity history, and shielded send.
 
 - Send unshielded tNIGHT first, then shielded transfers
-- Fee display in DUST before signing, every time
+- Fee display in DUST before signing, every time — unshielded Preview send confirmation shows a facade or simulated estimate
 - Activity history from the indexer, with explorer links
 - Local proof generation via proof server (9.0.2 reference) where a
   shielded action requires it, with honest progress / failure states

@@ -149,8 +149,10 @@ function renderScreen(screen: PopupScreen): string {
         <div class="confirm-row"><span>Network</span>Preview (testnet)</div>
         <div class="confirm-row"><span>To</span><div class="origin">${escapeHtml(sendDraft.to)}</div></div>
         <div class="confirm-row"><span>Amount</span>${escapeHtml(preview)} (${escapeHtml(safeSubunits(sendDraft.amount))} subunits)</div>
+        <div class="confirm-row"><span>DUST fee (estimate)</span>${escapeHtml(feeEstimateLabel(wallet.snapshot()))}</div>
+        <p class="note">This fee is paid in DUST, not tNIGHT. It is an estimate computed before signing; the proven transaction may differ slightly.</p>
         <div class="actions">
-          <button id="do-send" type="button"${wallet.snapshot().sending ? " disabled" : ""}>Confirm send</button>
+          <button id="do-send" type="button"${wallet.snapshot().sending || wallet.snapshot().feeEstimating ? " disabled" : ""}>Confirm send</button>
           <button id="back-send" class="secondary" type="button">Back</button>
         </div>
       </div>`;
@@ -398,6 +400,18 @@ function bind(screen: PopupScreen): void {
     overrideScreen = "send-confirm";
     screens.innerHTML = renderScreen("send-confirm");
     bind("send-confirm");
+    void (async () => {
+      try {
+        const amount = parseNightAmount(sendDraft.amount);
+        const pending = wallet.estimateUnshieldedFee(sendDraft.to, amount);
+        render();
+        await pending;
+      } catch (err) {
+        showError(err instanceof Error ? err.message : "Could not estimate the DUST fee.");
+      } finally {
+        if (overrideScreen === "send-confirm") render();
+      }
+    })();
   });
   on("do-send", () =>
     void run(async () => {
@@ -532,3 +546,14 @@ function safeSubunits(amount: string): string {
     return "—";
   }
 }
+
+function feeEstimateLabel(snap: ReturnType<ExtensionWallet["snapshot"]>): string {
+  if (snap.feeEstimating) return "Estimating… Keep this popup open.";
+  if (snap.feeError) return snap.feeError;
+  if (snap.feeEstimate) {
+    const simulated = snap.feeEstimate.kind === "simulated" ? " (simulated)" : "";
+    return `${formatDustAmount(snap.feeEstimate.fee)}${simulated}`;
+  }
+  return "Not estimated yet.";
+}
+

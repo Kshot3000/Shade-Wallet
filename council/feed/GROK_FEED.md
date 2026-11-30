@@ -132,10 +132,19 @@ balances. Proof-server URL stays `:6301`. No send, no mainnet, no
 faucet sign-up.
 
 
-## GROK-SHADE-12 — DUST status panel and post-registration wait
+## GROK-SHADE-13 — DUST fee estimate before signing
 
 **Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-12-dust-status`.
+`grok/GROK-SHADE-13-dust-fee-estimate`.
+
+**Deliverable:** show a DUST fee estimate on the send confirmation
+screen before signing. Live estimates use the facade
+(`estimateTransactionFee`) and revert the unsigned recipe. Unit tests
+use a clearly labelled simulated estimator. Mainnet is refused.
+
+## GROK-SHADE-12 — DUST status panel and post-registration wait
+
+**Status:** done, merged as PR #13 (`9ede797`) on 2026-11-30.
 
 **Deliverable:** a DUST status panel in the popup showing registration
 status, spendable DUST, and generation progress or ETA when the facade

@@ -175,4 +175,36 @@ describe("extension wallet controller", () => {
       ),
     ).rejects.toThrow(/Unlock/);
   });
+
+  it("estimates a DUST fee through an injected simulated estimator before signing", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, {
+      estimateFee: async (_mnemonic, destination, amount) => ({
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "simulated",
+        source: "simulated",
+        fee: "42000000000000",
+        to: destination,
+        amount: amount.toString(),
+      }),
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    const estimate = await wallet.estimateUnshieldedFee(
+      "mn_addr_preview19kxg8sxrsty37elmm6yd68tuy7prryjst2r48eapf2fdtd8z4gpq8xczf2",
+      1_000_000n,
+    );
+    expect(estimate.kind).toBe("simulated");
+    expect(estimate.source).toBe("simulated");
+    expect(estimate.fee).toBe("42000000000000");
+    expect(wallet.snapshot().feeEstimate?.fee).toBe("42000000000000");
+    wallet.lock();
+    await expect(
+      wallet.estimateUnshieldedFee(
+        "mn_addr_preview19kxg8sxrsty37elmm6yd68tuy7prryjst2r48eapf2fdtd8z4gpq8xczf2",
+        1n,
+      ),
+    ).rejects.toThrow(/Unlock/);
+  });
 });
