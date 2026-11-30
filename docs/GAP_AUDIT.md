@@ -1,0 +1,99 @@
+# Shade Wallet — Gap audit
+
+Recorded 2026-11-30 against a production Midnight wallet, on commit
+`0d8c57e` (scaffold + Gemini design reference only). This is a reading
+of the repo, official docs, and npm. No wallet code was executed,
+because none exists yet.
+
+Verified pins and endpoints: [`STACK.md`](STACK.md).
+Phase 0 decisions: [`adr/0001-phase-0-decisions.md`](adr/0001-phase-0-decisions.md).
+Threat model: [`THREAT_MODEL.md`](THREAT_MODEL.md).
+
+## What is in the repo today
+
+| Item | Status |
+|---|---|
+| README and [`PLAN.md`](PLAN.md) | Present. Honest: "plan / scaffold only", "no working wallet". |
+| Gemini design suite under `design/gemini-suite/` | Design mock only. Invented balances and success toasts. See [`design/AUDIT.md`](../design/AUDIT.md). |
+| Wallet code, binaries, package.json, tests, CI | Missing. There is no `.github/workflows` directory. |
+| License | Missing. Proposed in the Phase 0 ADR; not applied until the owner confirms. |
+| Board / claim file | None. This repo has no council board. |
+
+The design suite is a visual reference (tokens, DUST Fee Battery,
+shielded / unshielded filter, popup layout). It must not be loaded as
+a wallet, and it must not be shown to anyone as a live product: it
+defaults to "Midnight Mainnet" with invented prices and no demo label.
+
+## Capability gaps
+
+Status key: **Missing** = not in this repo. **Mock only** = appears in
+the design suite with invented data. **Partial** = some planning text,
+no implementation.
+
+| Capability | Status | What a production wallet needs | Shade notes |
+|---|---|---|---|
+| Key generation | Missing | BIP39 mnemonic, 24-word default, shown once, confirm-backup | Plan Phase 1. Use `@scure/bip39` / `@midnightntwrk/wallet-sdk-hd` helpers. Test vectors only, never real seeds in git. |
+| HD derivation | Missing | BIP-32 / BIP-44 / CIP-1852, coin type `2400`, roles 0–4, `WalletSeeds.fromMasterSeed` | Package `@midnightntwrk/wallet-sdk-hd@4.0.0`. Default unshielded role: `NightExternal`. |
+| Secure seed storage / encryption at rest | Missing | Password KDF, authenticated encryption, no plaintext in storage or logs | Plan Phase 1. No vault format exists yet. |
+| Lock / unlock / auto-lock | Missing | Password unlock, memory wiped on lock as far as JS allows, idle timer | Plan Phase 1. |
+| Backup and restore | Missing | Create (show once + confirm), import mnemonic, optional BIP39 passphrase not stored | Plan Phase 1. |
+| Unshielded addresses | Missing | Bech32m `mn_addr` (mainnet) or `mn_addr_<network>` | `@midnightntwrk/wallet-sdk-address-format@4.0.1`. |
+| Shielded addresses | Missing | Bech32m `mn_shield-addr` / `mn_shield-addr_<network>` (coin + encryption public keys) | Same package. Viewing keys use `mn_shield-esk`. |
+| DUST addresses | Missing | Bech32m `mn_dust` / `mn_dust_<network>` | Same package. |
+| NIGHT / unshielded balance | Missing | Sync via indexer, show as unshielded, labelled by network | `WalletFacade.waitForSyncedState().unshielded.balances`. Preview first. |
+| Shielded balance | Missing | Sync + prove path, shown separately | `syncedState.shielded.balances`. |
+| DUST generation, registration, fees | Missing | Show spendable DUST, cap, registration status; register NIGHT when unregistered; show the DUST fee before every sign | `syncedState.dust.balance(new Date())`, `registerNightUtxosForDustGeneration`. Unregistered NIGHT generates nothing. Official known issue: a fresh Preprod wallet can take hours to sync DUST. |
+| Transaction build / balance / prove / submit | Missing | Unshielded then shielded transfers on Preview, verified from the indexer | Use the facade: `transferTransaction` → `signRecipe` (unshielded) → `finalizeRecipe` → `submitTransaction`. `balanceUnboundTransaction`, `balanceFinalizedTransaction`, and `tokenKindsToBalance` are facade APIs, not Midnight.js 5.0.1. |
+| Indexer sync (4.4.101) | Missing | HTTP + WS GraphQL; discard any state moved between indexers | Preview needs no token. Preprod/Mainnet need a Blockfrost token supplied at runtime, never committed. |
+| Proof server 9.0.2 | Missing | Local proving for shielded work; honest progress and failure | Shade local checks use **port 6301, never 6300**. Official docs default to `:6300`; that difference is deliberate in this repo. WASM proving (`makeWasmProvingService`) is a later option, not v1. |
+| Network switching | Missing | `undeployed`, `preview`, `preprod`, plus a Shade `simulated` label for offline tests | Never mix networks in one key view. Label testnet as testnet and simulated as simulated. |
+| Mainnet | Missing, must stay gated | Real funds, Blockfrost Mainnet token, no faucet | Catalog the endpoints, but disable sync, sign, and broadcast until Phase 5 is done and the owner opts in. |
+| DApp Connector (`window.midnight`) | Missing | `@midnightntwrk/dapp-connector-api@4.1.0`: `InitialAPI.connect`, balances, addresses, balance/submit, sign, connection status, revoke | Plan Phase 4. `rdns` should be stable (proposed: `dev.kshot.shade`). Connect to `mainnet` must be refused while gated. |
+| Extension shell / UI | Mock only | Popup, background, provider injection, onboarding, send/receive, activity, DUST battery | Build fresh against Preview. Do not ship mock success toasts or invented tokens (zUSD, zBTC, Zswap, `dex.midnight.network`). |
+| Activity history / explorers | Mock only | Indexer history + Preview explorer links | Explorers listed by the docs: preview.midnightexplorer.com, midnight-preview.subscan.io, explorer.1am.xyz. Not verified live in this audit. |
+| Tests | Missing | Unit tests for vault, derivation, address codecs, network gates; later live Preview rounds | A feature is not done until it is verified on the surface it describes. |
+| CI | Missing | Node 22, `npm test`, no secrets | This repo's token cannot add `.github/workflows`. A workflow is proposed in the Phase 0 ADR for the owner to add. |
+| Independent security review | Missing | Vault, seed handling, approval prompts, supply chain, reproducible build | Plan Phase 5. Required before any mainnet talk. |
+| Hardware wallet, mobile, swaps, staking | Missing (v1 non-goals) | Later phases in the plan | Do not show them as shipping features. |
+
+## Networks
+
+Address prefixes, from the official environment reference:
+
+| Network | Label in Shade | Unshielded | Shielded | DUST |
+|---|---|---|---|---|
+| `undeployed` | local | `mn_addr_undeployed` | `mn_shield-addr_undeployed` | `mn_dust_undeployed` |
+| `preview` | testnet | `mn_addr_preview` | `mn_shield-addr_preview` | `mn_dust_preview` |
+| `preprod` | testnet | `mn_addr_preprod` | `mn_shield-addr_preprod` | `mn_dust_preprod` |
+| `mainnet` | mainnet (gated) | `mn_addr` | `mn_shield-addr` | `mn_dust` |
+| `simulated` (Shade only) | simulated | not a chain | not a chain | not a chain |
+
+`simulated` is an offline Shade mode for tests and dry runs. It is not
+a Midnight network id and must never be presented as Preview or Mainnet.
+
+## Highest-value build order
+
+1. Phase 0 record (this audit, stack pins, threat model, decisions) — this change.
+2. Core package: mnemonic, encrypted vault, HD seeds, network catalog with a mainnet gate, proof-server default `:6301`, tests.
+3. Address encode / decode via the official address-format package, still offline / simulated.
+4. Wallet session (create / import / lock / unlock) ready for an extension to sit on.
+5. Preview sync: balances (unshielded, shielded, DUST) and registration status — labelled testnet. No mainnet, no committed tokens.
+6. Preview send / receive, verified from the indexer, local proving on `:6301`.
+7. DApp Connector (`window.midnight`) and an approval screen, tested against Kshot's Preview dApps.
+8. Hardening and an independent review. Mainnet only after that, and only if the owner decides.
+
+## What this audit did not do
+
+- Did not run a wallet, a proof server, or an indexer.
+- Did not hit Preview, Preprod, or Mainnet with keys.
+- Did not sign up for Blockfrost or use a faucet.
+- Did not load or execute the Gemini design suite.
+- Did not review Lace or any other wallet's source for copy.
+
+## Footer
+
+Independent builder — not affiliated with the Midnight Foundation or IOG.
+
+- @kshot9000
+- Cardano: addr1q8hnl6vl5a6k3rw3n5g3jtte696zcl76kfatzv7gpswa9r0dj7fma6klq55y4ffm7tf0em09udnyhuk4ah92pl5x9jpqjae44v
+- Midnight shielded: mn_shield-addr1k5vrk8kh4cj9l6cetlumrjy3w0l9p5tt9mux4mnn2pxn6ck70hlrxasc88v202l8w0c4ne5r03du7s4pxawd6r54a2sw0rgnq253lgsdksa2q

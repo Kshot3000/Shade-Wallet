@@ -7,12 +7,14 @@ open it, see your balances at a glance, connect to a dApp in one click,
 and approve a transaction with full clarity about what you're signing —
 including the shielded parts.
 
-> **Status: Plan / scaffold only (2026-11-30)**
-> This repo was created on 2026-11-30 and currently contains only this
-> README, the plan in [`docs/PLAN.md`](docs/PLAN.md), and a design
-> reference under [`design/`](design/).
+> **Status: Plan + Phase 0 (2026-11-30)**
+> This repo contains the plan in [`docs/PLAN.md`](docs/PLAN.md), a
+> design reference under [`design/`](design/), a [gap audit](docs/GAP_AUDIT.md),
+> [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
+> and [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md).
 > No wallet code, no binaries, and no working wallet yet. Nothing here
-> should be used with real funds.
+> should be used with real funds. Preview is a testnet; mainnet stays
+> gated until Phase 5 and an explicit owner decision.
 
 ## Design
 
@@ -45,32 +47,36 @@ First target (to be confirmed in the plan): a **browser extension**
 with a companion web UI for onboarding / recovery — the form factor
 Phantom users already understand. A mobile app is a later phase, not v1.
 
-## Stack (reference, re-verify at build time)
+## Stack (re-verified 2026-11-30)
 
-These are the versions verified in Kyle's other Midnight work as of
-late November 2026. They must be re-checked against upstream before
-any code is written — version mismatch is the top failure point on
-Midnight.
+Checked against npm and [docs.midnight.network](https://docs.midnight.network)
+on 2026-11-30. Full table, package names, endpoints, and API notes:
+[`docs/STACK.md`](docs/STACK.md). Re-check at the start of each phase.
 
-| Piece | Reference version |
+| Piece | Version |
 |---|---|
-| Compact toolchain | 0.36.1 |
-| Midnight.js | 5.0.1 |
-| Proof server | 9.0.2 |
+| Wallet SDK | 2.0.1 (`@midnightntwrk/wallet-sdk`) |
+| Wallet SDK facade | 5.0.1 |
+| Midnight.js | 5.0.1 (`@midnight-ntwrk/midnight-js`) |
 | DApp Connector API | 4.1.0 |
+| Compact toolchain | 0.36.1 (`language_version` 0.28.0) |
+| Proof server | 9.0.2 (Shade local default: port **6301**, never 6300) |
+| Indexer | 4.4.101 |
+| Ledger | 9 (`@midnightntwrk/ledger-v9` 1.0.2) |
 | Node.js | 22+ |
 
-Wallet integration will use the Midnight Wallet SDK and/or the
-DApp Connector API — the exact split is a Phase 0 decision in the plan.
+Shade holds keys in its own vault, uses the Wallet SDK inside the
+extension, and talks to dApps through the DApp Connector API
+(`window.midnight`). See [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md).
 
 ## Roadmap
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 
-0. Decisions & threat model
+0. Decisions & threat model — recorded in [`docs/adr/0001-phase-0-decisions.md`](docs/adr/0001-phase-0-decisions.md) (license still needs the owner's confirmation)
 1. Extension shell + local key vault (testnet keys only)
-2. Preview balances — unshielded, shielded, DUST
-3. Send / receive on Preview, verified live
+2. Preview balances — unshielded, shielded, DUST (testnet)
+3. Send / receive on Preview, verified live (testnet)
 4. DApp connect + approve flow
 5. Hardening, audits, and only then mainnet consideration
 
@@ -86,9 +92,17 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 ## Project
 
 - Repo: https://github.com/Kshot3000/Shade-Wallet
-- Builder: @kshot9000 — independent builder in the Midnight ecosystem
+- Builder: @kshot9000 — independent builder, not affiliated with the Midnight Foundation or IOG
 - Related work: [Midnight Dapps — Sites & Research](https://github.com/Kshot3000/Midnight-Dapps-Sites-Research)
+- Cardano: `addr1q8hnl6vl5a6k3rw3n5g3jtte696zcl76kfatzv7gpswa9r0dj7fma6klq55y4ffm7tf0em09udnyhuk4ah92pl5x9jpqjae44v`
+- Midnight shielded: `mn_shield-addr1k5vrk8kh4cj9l6cetlumrjy3w0l9p5tt9mux4mnn2pxn6ck70hlrxasc88v202l8w0c4ne5r03du7s4pxawd6r54a2sw0rgnq253lgsdksa2q`
+
+## Tip
+
+If you want to tip the builder, use the addresses above. This is a tip,
+not a donation request, and it is never required to use the software.
 
 ## License
 
-To be decided in Phase 0 — no license is granted yet.
+Apache-2.0 is proposed in [Phase 0](docs/adr/0001-phase-0-decisions.md).
+No license is granted yet — waiting on the owner's confirmation.
