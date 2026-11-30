@@ -16,7 +16,7 @@ Threat model: [`THREAT_MODEL.md`](THREAT_MODEL.md).
 | README and [`PLAN.md`](PLAN.md) | Present. Honest: "plan / scaffold only", "no working wallet". |
 | Gemini design suite under `design/gemini-suite/` | Design mock only. Invented balances and success toasts. See [`design/AUDIT.md`](../design/AUDIT.md). |
 | Wallet code, binaries, package.json, tests, CI | Missing. There is no `.github/workflows` directory. |
-| License | Missing. Proposed in the Phase 0 ADR; not applied until the owner confirms. |
+| License | MIT (owner, 2026-11-30). Copyright (c) 2026 Kshot Applications. |
 | Board / claim file | None. This repo has no council board. |
 
 The design suite is a visual reference (tokens, DUST Fee Battery,

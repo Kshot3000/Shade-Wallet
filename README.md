@@ -84,7 +84,7 @@ extension, and talks to dApps through the DApp Connector API
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 
-0. Decisions & threat model — recorded in [`docs/adr/0001-phase-0-decisions.md`](docs/adr/0001-phase-0-decisions.md) (license still needs the owner's confirmation)
+0. Decisions & threat model — recorded in [`docs/adr/0001-phase-0-decisions.md`](docs/adr/0001-phase-0-decisions.md) (license: MIT)
 1. Extension shell + local key vault (testnet keys only)
 2. Preview balances — unshielded, shielded, DUST (testnet)
 3. Send / receive on Preview, verified live (testnet)
@@ -115,5 +115,5 @@ not a donation request, and it is never required to use the software.
 
 ## License
 
-Apache-2.0 is proposed in [Phase 0](docs/adr/0001-phase-0-decisions.md).
-No license is granted yet — waiting on the owner's confirmation.
+[MIT](LICENSE). Copyright (c) 2026 Kshot Applications.
+Chosen by the owner on 2026-11-30; see [Phase 0](docs/adr/0001-phase-0-decisions.md).
