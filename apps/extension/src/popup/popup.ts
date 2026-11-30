@@ -125,8 +125,12 @@ function renderScreen(screen: PopupScreen): string {
     return `
       <div class="stack">
         <h2>Send</h2>
-        <p class="note">Unshielded tNIGHT on Preview (testnet) only. Mainnet is refused. The transaction is proved on a local proof server at :6301. Keep this popup open until it confirms.</p>
-        <label for="send-to">Preview unshielded address</label>
+        <p class="note">${sendDraft.channel === "shielded" ? "Shielded" : "Unshielded"} tNIGHT on Preview (testnet) only. Mainnet is refused. The transaction is proved on a local proof server at :6301. Keep this popup open until it confirms.</p>
+        <div class="actions">
+          <button id="send-unshielded" type="button"${sendDraft.channel === "unshielded" ? "" : " class=\"secondary\""}>Unshielded</button>
+          <button id="send-shielded" type="button"${sendDraft.channel === "shielded" ? "" : " class=\"secondary\""}>Shielded</button>
+        </div>
+        <label for="send-to">Preview ${sendDraft.channel} address</label>
         <input id="send-to" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(sendDraft.to)}" />
         <label for="send-amount">Amount (tNIGHT)</label>
         <input id="send-amount" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(sendDraft.amount)}" />
@@ -146,8 +150,9 @@ function renderScreen(screen: PopupScreen): string {
     return `
       <div class="stack">
         <h2>Confirm send</h2>
-        <p class="note">This is a real Preview (testnet) transaction. If this tNIGHT is not yet registered for DUST, Shade will register it first so fees can be paid. Mainnet is refused.</p>
+        <p class="note">This is a real Preview (testnet) ${sendDraft.channel} transaction. If unshielded tNIGHT is not yet registered for DUST, Shade will register it first so fees can be paid. Mainnet is refused.</p>
         <div class="confirm-row"><span>Network</span>Preview (testnet)</div>
+        <div class="confirm-row"><span>Channel</span>${sendDraft.channel === "shielded" ? "Shielded tNIGHT" : "Unshielded tNIGHT"}</div>
         <div class="confirm-row"><span>To</span><div class="origin">${escapeHtml(sendDraft.to)}</div></div>
         <div class="confirm-row"><span>Amount</span>${escapeHtml(preview)} (${escapeHtml(safeSubunits(sendDraft.amount))} subunits)</div>
         <div class="confirm-row"><span>DUST fee (estimate)</span>${escapeHtml(feeEstimateLabel(wallet.snapshot()))}</div>
@@ -163,7 +168,8 @@ function renderScreen(screen: PopupScreen): string {
     return `
       <div class="stack">
         <h2>Sent</h2>
-        <p class="note">Preview (testnet) transfer. Verify the transaction on the indexer before considering it final.</p>
+        <p class="note">Preview (testnet) ${sent?.channel === "shielded" ? "shielded" : "unshielded"} transfer. Verify the transaction on the indexer before considering it final.</p>
+        <div class="confirm-row"><span>Channel</span>${sent?.channel === "shielded" ? "Shielded tNIGHT" : "Unshielded tNIGHT"}</div>
         <div class="confirm-row"><span>Amount</span>${sent ? escapeHtml(formatNightAmount(sent.amount)) : "—"}</div>
         <div class="confirm-row"><span>To</span><div class="origin">${escapeHtml(sent?.to ?? "")}</div></div>
         <div class="confirm-row"><span>Transaction id</span><div class="txid">${escapeHtml(sent?.txId ?? "")}</div></div>
@@ -335,7 +341,7 @@ function escapeHtml(value: string): string {
 
 type PopupScreen = ShellScreen | "receive" | "send" | "send-confirm" | "send-result";
 let overrideScreen: PopupScreen | null = null;
-let sendDraft = { to: "", amount: "" };
+let sendDraft: { to: string; amount: string; channel: "unshielded" | "shielded" } = { to: "", amount: "", channel: "unshielded" };
 let receiveKind: "unshielded" | "shielded" | "dust" = "unshielded";
 
 function render(): void {
@@ -434,10 +440,21 @@ function bind(screen: PopupScreen): void {
     screens.innerHTML = renderScreen("send");
     bind("send");
   });
+  on("send-unshielded", () => {
+    sendDraft = { ...sendDraft, to: field("send-to"), amount: field("send-amount"), channel: "unshielded" };
+    screens.innerHTML = renderScreen("send");
+    bind("send");
+  });
+  on("send-shielded", () => {
+    sendDraft = { ...sendDraft, to: field("send-to"), amount: field("send-amount"), channel: "shielded" };
+    screens.innerHTML = renderScreen("send");
+    bind("send");
+  });
   on("go-send-confirm", () => {
     sendDraft = {
       to: field("send-to"),
       amount: field("send-amount"),
+      channel: sendDraft.channel,
     };
     showError("");
     overrideScreen = "send-confirm";
@@ -446,7 +463,10 @@ function bind(screen: PopupScreen): void {
     void (async () => {
       try {
         const amount = parseNightAmount(sendDraft.amount);
-        const pending = wallet.estimateUnshieldedFee(sendDraft.to, amount);
+        const pending =
+          sendDraft.channel === "shielded"
+            ? wallet.estimateShieldedFee(sendDraft.to, amount)
+            : wallet.estimateUnshieldedFee(sendDraft.to, amount);
         render();
         await pending;
       } catch (err) {
@@ -459,7 +479,10 @@ function bind(screen: PopupScreen): void {
   on("do-send", () =>
     void run(async () => {
       const amount = parseNightAmount(sendDraft.amount);
-      const pending = wallet.sendUnshielded(sendDraft.to, amount);
+      const pending =
+        sendDraft.channel === "shielded"
+          ? wallet.sendShielded(sendDraft.to, amount)
+          : wallet.sendUnshielded(sendDraft.to, amount);
       render();
       await pending;
       overrideScreen = "send-result";

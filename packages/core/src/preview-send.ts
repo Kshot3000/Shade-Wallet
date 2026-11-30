@@ -54,6 +54,7 @@ export type PreviewSendResult = {
   networkId: "preview";
   networkLabel: "Preview (testnet)";
   kind: "testnet";
+  channel: "unshielded" | "shielded";
   from: string;
   to: string;
   amount: string;
@@ -159,6 +160,7 @@ export async function sendUnshieldedPreview(
       networkId: "preview",
       networkLabel: "Preview (testnet)",
       kind: "testnet",
+      channel: "unshielded",
       from,
       to,
       amount: amount.toString(),
@@ -213,6 +215,7 @@ export type SimulatedPreviewSendResult = {
   networkId: "preview";
   networkLabel: "Preview (testnet)";
   kind: "simulated";
+  channel: "unshielded" | "shielded";
   to: string;
   amount: string;
   txId: string;
@@ -244,6 +247,7 @@ export async function sendUnshieldedPreviewSimulated(
     networkId: "preview",
     networkLabel: "Preview (testnet)",
     kind: "simulated",
+    channel: "unshielded",
     to,
     amount: amount.toString(),
     txId,
@@ -620,3 +624,14 @@ export async function estimateUnshieldedPreviewFee(
   }
 }
 
+
+export {
+  type ShieldedPreviewSendResult,
+  type SimulatedShieldedPreviewSendResult,
+  assertPreviewShieldedAddress,
+  previewShieldedReceiver,
+  sendShieldedPreview,
+  sendShieldedPreviewSimulated,
+  estimateShieldedPreviewFee,
+  estimateShieldedPreviewFeeSimulated,
+} from "./preview-shielded-send.js";

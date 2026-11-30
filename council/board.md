@@ -73,10 +73,14 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-16** (`grok/GROK-SHADE-16-connector-tx`) — claimed by
-  Grok swarm on 2026-11-30. DApp Connector 4.1.0 balancing, proving,
-  and submit for Preview (testnet), behind a per-origin approval
-  screen with a clear summary. Mainnet refused.
+- **GROK-SHADE-15** (`grok/GROK-SHADE-15-shielded-send`) — claimed by
+  Grok swarm on 2026-11-30. Shielded tNIGHT send on Preview
+  (testnet) in core and the popup, with a labelled simulated prover
+  in unit tests. Mainnet refused.
+
+- **GROK-SHADE-16** (`grok/GROK-SHADE-16-connector-tx`) — done, merged
+  as PR #17 (`866d2a5`) on 2026-11-30 after `npm test` 81/81, core and
+  extension `tsc`, and `npm run build:extension` on `a89e8f5`.
 
 - **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — done, merged
   as PR #10 (`bc0711a`) on 2026-11-30 after `npm test` 53/53, core and

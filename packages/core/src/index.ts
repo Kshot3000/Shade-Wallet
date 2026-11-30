@@ -237,4 +237,12 @@ export {
   assertPreviewSendAllowed,
   assertPreviewUnshieldedAddress,
   previewUnshieldedReceiver,
+  type ShieldedPreviewSendResult,
+  type SimulatedShieldedPreviewSendResult,
+  assertPreviewShieldedAddress,
+  previewShieldedReceiver,
+  sendShieldedPreview,
+  sendShieldedPreviewSimulated,
+  estimateShieldedPreviewFee,
+  estimateShieldedPreviewFeeSimulated,
 } from "./preview-send.js";
