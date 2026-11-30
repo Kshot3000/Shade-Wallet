@@ -120,7 +120,12 @@ describe("DApp Connector approval host", () => {
     expect(sign.ok).toBe(false);
     if (!sign.ok) {
       expect(sign.error.code).toBe(ErrorCodes.InvalidRequest);
-      expect(sign.error.reason).toMatch(/does not support signData/i);
+      expect(sign.error.reason).toMatch(/approval screen/i);
+    }
+    const intent = host.dispatchRpc("https://dapp.example", "makeIntent", []);
+    expect(intent.ok).toBe(false);
+    if (!intent.ok) {
+      expect(intent.error.reason).toMatch(/does not support makeIntent/i);
     }
     const submitDirect = host.dispatchRpc("https://dapp.example", "submitTransaction", ["tx"]);
     expect(submitDirect.ok).toBe(false);

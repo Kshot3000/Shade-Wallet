@@ -141,6 +141,18 @@ by the facade during indexer sync, in the popup. Mainnet stays
 refused.
 
 
+
+## GROK-SHADE-18 — DApp Connector makeTransfer and signData
+
+**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-18-connector-transfer-sign`).
+
+**Deliverable:** implement DApp Connector 4.1.0 `makeTransfer` and
+`signData` for Preview (testnet), each behind the existing per-origin
+approval screen with a clear summary. `signData` uses the official
+`midnight_signed_message:<bytes>:` prefix. Mainnet destinations are
+refused. Unit tests use a labelled simulated executor. `makeIntent`
+stays unsupported unless it is straightforward.
+
 ## GROK-SHADE-17 — Official DUST skipLedgerV8DustHistory option
 
 **Status:** done, merged as PR #19 (`47d3221`) on 2026-11-30.
@@ -153,7 +165,7 @@ Do not use an unpublished `dustTimelineStartProbe` cursor unless a
 Preview ledger-9 boundary is derived from official sources and labelled
 experimental. Mainnet stays gated.
 
-## GROK-SHADE-18 — Phase 5 prep: dependency + reproducible-build audit
+## GROK-SHADE-19 — Phase 5 prep: dependency + reproducible-build audit
 
 **Status:** unclaimed.
 
@@ -172,7 +184,7 @@ lockfile / build fixes the audit proves necessary.
   in `docs/STACK.md` intact — flag a pin conflict instead of
   silently moving a Midnight package
 
-## GROK-SHADE-19 — Phase 5 prep: malicious-dApp test cases
+## GROK-SHADE-20 — Phase 5 prep: malicious-dApp test cases
 
 **Status:** unclaimed.
 
