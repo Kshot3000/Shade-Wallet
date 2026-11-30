@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   decodeAddress,
+  encodeConnectorAddresses,
   encodeWalletAddresses,
 } from "../src/address-codec.js";
 import { deriveWalletSeeds } from "../src/derive.js";
@@ -71,6 +72,13 @@ describe("official Bech32m address codec", () => {
       /not preprod/i,
     );
     expect(() => encodeWalletAddresses(seeds, "simulated")).toThrow(/not a chain/i);
+
+    const connector = encodeConnectorAddresses(seeds, "preview");
+    expect(connector.unshielded).toBe(EXPECTED.preview.unshielded);
+    expect(connector.shieldedCoinPublicKey.startsWith("mn_")).toBe(true);
+    expect(connector.shieldedEncryptionPublicKey.startsWith("mn_")).toBe(true);
+    expect(connector.shieldedCoinPublicKey).not.toBe(connector.shielded);
+    expect(connector.shieldedEncryptionPublicKey).not.toBe(connector.shielded);
   });
 
   it("exposes Preview addresses on an unlocked session and refuses Simulated", async () => {

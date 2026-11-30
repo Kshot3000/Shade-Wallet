@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MainnetGatedError, SessionError } from "../src/errors.js";
+import { ConnectorError, MainnetGatedError, SessionError } from "../src/errors.js";
 import { isValidMnemonic } from "../src/mnemonic.js";
 import {
   createWallet,
@@ -57,5 +57,22 @@ describe("session", () => {
     await expect(
       unlockWallet(vault, TEST_PASSWORD, { proofServerUrl: "http://127.0.0.1:6300" }),
     ).rejects.toThrow(/6301/);
+  });
+
+  it("exposes Preview connector addresses and refuses them on simulated", async () => {
+    const vault = await importWallet(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, {
+      testOnlyKdf: TEST_KDF,
+    });
+    const session = await unlockWallet(vault, TEST_PASSWORD, { networkId: "preview" });
+    const addresses = session.connectorAddresses();
+    expect(addresses.networkId).toBe("preview");
+    expect(addresses.unshielded.startsWith("mn_addr_preview1")).toBe(true);
+    expect(addresses.shielded.startsWith("mn_shield-addr_preview")).toBe(true);
+    expect(addresses.dust.startsWith("mn_dust_preview1")).toBe(true);
+    expect(addresses.shieldedCoinPublicKey.startsWith("mn_")).toBe(true);
+    expect(addresses.shieldedEncryptionPublicKey.startsWith("mn_")).toBe(true);
+    session.switchNetwork("simulated");
+    expect(() => session.connectorAddresses()).toThrow(ConnectorError);
+    session.lock();
   });
 });

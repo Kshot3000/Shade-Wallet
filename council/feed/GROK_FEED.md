@@ -42,8 +42,7 @@ does not exist on Midnight and should not be rebuilt.
 
 ## GROK-SHADE-3 — Phase 1 QA checklist draft
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-3-qa-checklist`.
+**Status:** done, merged as PR #8 (`e4f79d6`) on 2026-11-30.
 
 **Deliverable:** `docs/qa/phase1-vault-checklist.md` via PR.
 
@@ -131,4 +130,16 @@ run; live integration tests are skipped unless `SHADE_LIVE_PREVIEW=1`
 and are labelled testnet. The extension popup shows the synced
 balances. Proof-server URL stays `:6301`. No send, no mainnet, no
 faucet sign-up.
+
+
+## GROK-SHADE-9 — DApp Connector (window.midnight, API 4.1.0)
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-9-dapp-connector`.
+
+**Deliverable:** inject Shade as a DApp Connector API 4.1.0
+`InitialAPI` under `window.midnight` (fresh UUIDv4, stable rdns
+`dev.kshot.shade`). `connect` shows an approval screen. Preview
+(testnet) only; `connect('mainnet')` is refused. This build does
+not sign or send.
 

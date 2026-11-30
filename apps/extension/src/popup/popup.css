@@ -124,3 +124,18 @@ button.danger { background: #3a1c1c; color: var(--danger); }
   line-height: 1.4;
 }
 button:disabled { opacity: 0.6; cursor: default; }
+.connected-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.connected-row .origin {
+  flex: 1;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+.connected-row button {
+  flex: 0 0 auto;
+}

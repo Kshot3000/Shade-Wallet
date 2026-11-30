@@ -8,6 +8,7 @@ export {
   ProofServerError,
   SessionError,
   SyncError,
+  ConnectorError,
 } from "./errors.js";
 
 export {
@@ -96,6 +97,8 @@ export {
   midnightNetworkFromCodec,
   encodeWalletAddresses,
   decodeAddress,
+  type ConnectorAddresses,
+  encodeConnectorAddresses,
 } from "./address-codec.js";
 
 export {
@@ -122,3 +125,30 @@ export {
   buildPreviewSyncConfig,
   readPreviewChainHead,
 } from "./preview-config.js";
+
+export {
+  SHADE_CONNECTOR_RDNS,
+  SHADE_CONNECTOR_NAME,
+  SHADE_CONNECTOR_API_VERSION,
+  SHADE_CONNECTOR_NETWORKS,
+  type ShadeConnectorNetworkId,
+  type ShadeInitialAPI,
+  type ShadeConnectedAPI,
+  type SerializedAPIError,
+  type ShadeInitialAPIOptions,
+  assertConnectorNetwork,
+  isShadeNetworkId,
+  createAPIError,
+  isAPIError,
+  serializeAPIError,
+  restoreAPIError,
+  connectorErrorFromUnknown,
+  previewConnectorConfiguration,
+  installShadeInitialApi,
+  ErrorCodes,
+  type APIError,
+  type Configuration,
+  type ConnectedAPI,
+  type ErrorCode,
+  type InitialAPI,
+} from "./connector.js";

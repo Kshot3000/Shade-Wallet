@@ -29,6 +29,12 @@ export type WalletAddresses = {
   dust: string;
 };
 
+/** Addresses plus shielded public keys, all official Bech32m, for the DApp Connector. */
+export type ConnectorAddresses = WalletAddresses & {
+  shieldedCoinPublicKey: string;
+  shieldedEncryptionPublicKey: string;
+};
+
 export type DecodedAddress = {
   encoded: string;
   kind: AddressKind;
@@ -78,6 +84,26 @@ function encodeShielded(seed: Uint8Array, networkId: MidnightNetworkId): string 
   }
 }
 
+function encodeShieldedPublicKeys(
+  seed: Uint8Array,
+  networkId: MidnightNetworkId,
+): { coin: string; encryption: string } {
+  const keys = ZswapSecretKeys.fromSeed(seed);
+  try {
+    const coin = ShieldedCoinPublicKey.codec.encode(
+      codecNetworkId(networkId),
+      ShieldedCoinPublicKey.fromHexString(keys.coinPublicKey),
+    );
+    const encryption = ShieldedEncryptionPublicKey.codec.encode(
+      codecNetworkId(networkId),
+      ShieldedEncryptionPublicKey.fromHexString(keys.encryptionPublicKey),
+    );
+    return { coin: coin.asString(), encryption: encryption.asString() };
+  } finally {
+    keys.clear();
+  }
+}
+
 function encodeDust(seed: Uint8Array, networkId: MidnightNetworkId): string {
   const key = DustSecretKey.fromSeed(seed);
   try {
@@ -107,6 +133,25 @@ export function encodeWalletAddresses(
       unshielded: encodeUnshielded(seeds.unshielded, networkId),
       shielded: encodeShielded(seeds.shielded, networkId),
       dust: encodeDust(seeds.dust, networkId),
+    };
+  } catch (err) {
+    if (err instanceof NetworkError) throw err;
+    throw new NetworkError("Address encoding failed.");
+  }
+}
+
+/** Payment addresses plus official Bech32m shielded public keys. */
+export function encodeConnectorAddresses(
+  seeds: DerivedSeeds,
+  networkId: ShadeNetworkId,
+): ConnectorAddresses {
+  const addresses = encodeWalletAddresses(seeds, networkId);
+  try {
+    const keys = encodeShieldedPublicKeys(seeds.shielded, addresses.networkId);
+    return {
+      ...addresses,
+      shieldedCoinPublicKey: keys.coin,
+      shieldedEncryptionPublicKey: keys.encryption,
     };
   } catch (err) {
     if (err instanceof NetworkError) throw err;

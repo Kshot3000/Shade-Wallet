@@ -7,15 +7,16 @@ open it, see your balances at a glance, connect to a dApp in one click,
 and approve a transaction with full clarity about what you're signing —
 including the shielded parts.
 
-> **Status: Phase 1 shell + Preview (testnet) balance sync (2026-11-30)**
+> **Status: Phase 1 shell + Preview sync + read-only DApp Connector (2026-11-30)**
 > This repo contains the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
 > [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
 > [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), a local core
 > package, and a Manifest V3 popup that can sync unshielded, shielded,
-> and DUST balances from the public Preview indexer. Nothing here
-> should be used with real funds. Preview is a testnet; mainnet stays
-> gated until Phase 5 and an explicit owner decision. This build does
-> not send.
+> and DUST balances from the public Preview indexer, plus a read-only
+> DApp Connector (`window.midnight`, API 4.1.0) with an approval
+> screen. `connect('mainnet')` is refused. Nothing here should be used
+> with real funds. Preview is a testnet; mainnet stays gated until
+> Phase 5 and an explicit owner decision. This build does not send.
 
 ## Design
 
@@ -38,10 +39,13 @@ clean, and what must be fixed before any public or live use.
   (no account). Default `npm test` stays offline; `npm run test:preview`
   runs the live indexer tests.
 - [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
-  backup-confirm / lock / unlock / auto-lock, plus a Preview balance
-  sync). Load unpacked from `apps/extension/dist` after
-  `npm run build:extension`. Preview (testnet) only; it does not send.
-- No send and no DApp connector yet. Those are later Phase 3–4 work.
+  backup-confirm / lock / unlock / auto-lock, Preview balance sync,
+  and a read-only DApp Connector). Sites see `window.midnight` (API
+  4.1.0, rdns `dev.kshot.shade`). Connect opens an approval screen.
+  Only Preview (testnet) is accepted; `connect('mainnet')` is refused
+  without a prompt. This build does not sign or send. Load unpacked
+  from `apps/extension/dist` after `npm run build:extension`.
+- No send yet. That remains later Phase 3 work.
 
 ## What it will be
 
@@ -94,7 +98,7 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 1. Extension shell + local key vault (testnet keys only)
 2. Preview balances — unshielded, shielded, DUST (testnet) — sync path in place; faucet funding and DUST registration still open
 3. Send / receive on Preview, verified live (testnet)
-4. DApp connect + approve flow
+4. DApp connect + approve flow — Preview (testnet) read-only connector is in place; sign / send still open
 5. Hardening, audits, and only then mainnet consideration
 6. Swaps with a disclosed Shade fee (post-mainnet-decision only;
    the Phantom-style revenue phase — see the plan)

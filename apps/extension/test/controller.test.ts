@@ -114,4 +114,17 @@ describe("extension wallet controller", () => {
     expect(await store.readBalances()).toEqual(balances);
     expect(JSON.stringify(await store.read()).includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
   });
+
+  it("snapshots Preview connector addresses only after unlock", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    expect(() => wallet.connectorAddresses()).toThrow(/Unlock/);
+    await wallet.unlock(TEST_PASSWORD);
+    const addresses = wallet.connectorAddresses();
+    expect(addresses.networkId).toBe("preview");
+    expect(addresses.unshielded.startsWith("mn_addr_preview1")).toBe(true);
+    wallet.lock();
+    expect(() => wallet.connectorAddresses()).toThrow(/Unlock/);
+  });
 });

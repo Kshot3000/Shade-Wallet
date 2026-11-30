@@ -1,4 +1,5 @@
 import type { EncryptedVaultV1, WalletBalances } from "@shade-wallet/core";
+import type { ApprovedConnection } from "./connector/host.js";
 
 export type StoredWallet = {
   vault: EncryptedVaultV1;
@@ -13,11 +14,14 @@ export interface WalletStore {
   clear(): Promise<void>;
   readBalances(): Promise<WalletBalances | null>;
   writeBalances(balances: WalletBalances | null): Promise<void>;
+  readApprovals(): Promise<ApprovedConnection[]>;
+  writeApprovals(approvals: ApprovedConnection[]): Promise<void>;
 }
 
 export class MemoryWalletStore implements WalletStore {
   #record: StoredWallet | null = null;
   #balances: WalletBalances | null = null;
+  #approvals: ApprovedConnection[] = [];
 
   async read(): Promise<StoredWallet | null> {
     return this.#record ? structuredClone(this.#record) : null;
@@ -30,6 +34,7 @@ export class MemoryWalletStore implements WalletStore {
   async clear(): Promise<void> {
     this.#record = null;
     this.#balances = null;
+    this.#approvals = [];
   }
 
   async readBalances(): Promise<WalletBalances | null> {
@@ -39,10 +44,19 @@ export class MemoryWalletStore implements WalletStore {
   async writeBalances(balances: WalletBalances | null): Promise<void> {
     this.#balances = balances ? structuredClone(balances) : null;
   }
+
+  async readApprovals(): Promise<ApprovedConnection[]> {
+    return structuredClone(this.#approvals);
+  }
+
+  async writeApprovals(approvals: ApprovedConnection[]): Promise<void> {
+    this.#approvals = structuredClone(approvals);
+  }
 }
 
 const STORAGE_KEY = "shade-wallet/v1";
 const BALANCES_KEY = "shade-wallet/v1/preview-balances";
+const APPROVALS_KEY = "shade-wallet/v1/connector-approvals";
 
 export class ChromeWalletStore implements WalletStore {
   async read(): Promise<StoredWallet | null> {
@@ -56,7 +70,7 @@ export class ChromeWalletStore implements WalletStore {
   }
 
   async clear(): Promise<void> {
-    await chrome.storage.local.remove([STORAGE_KEY, BALANCES_KEY]);
+    await chrome.storage.local.remove([STORAGE_KEY, BALANCES_KEY, APPROVALS_KEY]);
   }
 
   async readBalances(): Promise<WalletBalances | null> {
@@ -71,5 +85,15 @@ export class ChromeWalletStore implements WalletStore {
       return;
     }
     await chrome.storage.local.set({ [BALANCES_KEY]: balances });
+  }
+
+  async readApprovals(): Promise<ApprovedConnection[]> {
+    const result = await chrome.storage.local.get(APPROVALS_KEY);
+    const value = result[APPROVALS_KEY] as ApprovedConnection[] | undefined;
+    return value ?? [];
+  }
+
+  async writeApprovals(approvals: ApprovedConnection[]): Promise<void> {
+    await chrome.storage.local.set({ [APPROVALS_KEY]: approvals });
   }
 }

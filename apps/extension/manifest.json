@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shade Wallet",
   "version": "0.0.1",
-  "description": "Shade Wallet for Midnight. Preview (testnet) only. Syncs unshielded, shielded, and DUST balances. Not mainnet-ready. Do not use with real funds.",
+  "description": "Shade Wallet for Midnight. Preview (testnet) only. Syncs balances and exposes a read-only DApp Connector (window.midnight, API 4.1.0). Does not sign or send. Not mainnet-ready. Do not use with real funds.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Shade Wallet (testnet)",
@@ -30,5 +30,30 @@
     "wss://indexer.preview.midnight.network/*",
     "https://rpc.preview.midnight.network/*",
     "wss://rpc.preview.midnight.network/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject.js",
+        "icons/icon128.png"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ]
+    }
   ]
 }
