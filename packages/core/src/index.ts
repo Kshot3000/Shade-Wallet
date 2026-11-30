@@ -87,3 +87,12 @@ export {
   importWallet,
   unlockWallet,
 } from "./session.js";
+
+export {
+  type WalletAddresses,
+  type DecodedAddress,
+  codecNetworkId,
+  midnightNetworkFromCodec,
+  encodeWalletAddresses,
+  decodeAddress,
+} from "./address-codec.js";
