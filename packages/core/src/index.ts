@@ -185,6 +185,36 @@ export {
 } from "./connector.js";
 
 export {
+  CONNECTOR_TX_METHODS,
+  CONNECTOR_PROVE_METHODS,
+  type ConnectorTxMethod,
+  type ConnectorProveMethod,
+  type ConnectorTxSummary,
+  type ConnectorTxOutputSummary,
+  type ParsedConnectorTxArg,
+  type SimulatedConnectorTxExecutor,
+  type SimulatedConnectorTxResult,
+  type SimulatedConnectorProver,
+  isConnectorTxMethod,
+  isConnectorProveMethod,
+  isUnsupportedConnectorSignMethod,
+  unsupportedConnectorSignRefusal,
+  parseConnectorTxArg,
+  assertConnectorTxAllowed,
+  summarizeConnectorTransaction,
+  executeConnectorTransactionSimulated,
+  defaultSimulatedConnectorProver,
+  bytesToHex,
+  hexToBytes,
+  connectorTxErrorFromUnknown,
+} from "./connector-tx.js";
+
+export {
+  type PreviewConnectorTxResult,
+  executePreviewConnectorTransaction,
+} from "./connector-tx-execute.js";
+
+export {
   type PreviewTransaction,
   type PreviewTxOutput,
   lookupPreviewTransaction,

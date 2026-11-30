@@ -120,10 +120,15 @@ on Preview, verified from indexer reads on both sides.
 
 ## Phase 4 — DApp connect + approve
 
-- Started 2026-11-30: a read-only Preview (testnet) connector is in
-  the extension (`window.midnight`, API 4.1.0, rdns `dev.kshot.shade`).
+- Started 2026-11-30: a Preview (testnet) connector is in the
+  extension (`window.midnight`, API 4.1.0, rdns `dev.kshot.shade`).
   Connect shows an approval screen. `connect('mainnet')` is refused.
-  This build does not sign or send.
+  Balancing, proving, and submitting a dapp-provided transaction
+  each go through a second per-origin approval screen with a
+  plain-language summary. Mainnet destinations are refused.
+  `makeTransfer`, `makeIntent`, and `signData` are still out of
+  scope for this slice. Unit tests use a labelled simulated
+  executor; live proving uses the local proof server on :6301.
 - DApp Connector-compatible connect flow: site sees only what the
   user approves (which address, which network)
 - Transaction approval screen that decodes what is being signed into

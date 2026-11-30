@@ -1,12 +1,14 @@
+import { connectorTxErrorFromUnknown, serializeAPIError } from "@shade-wallet/core";
 import { ExtensionWallet } from "../controller.js";
 import { ChromeWalletStore } from "../storage.js";
-import type { ConnectRequest } from "../connector/host.js";
+import type { ConnectRequest, PendingRequest, TransactionRequest } from "../connector/host.js";
 
 const params = new URLSearchParams(window.location.search);
 const requestId = params.get("requestId") ?? "";
 const screens = document.getElementById("screens") as HTMLElement;
 const errorEl = document.getElementById("error") as HTMLElement;
 const banner = document.getElementById("banner") as HTMLElement;
+const titleEl = document.querySelector("title");
 const wallet = new ExtensionWallet(new ChromeWalletStore());
 
 function showError(message: string): void {
@@ -22,17 +24,17 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-async function loadRequest(): Promise<ConnectRequest | null> {
+async function loadRequest(): Promise<PendingRequest | null> {
   const response = (await chrome.runtime.sendMessage({
     type: "shade.connector.pending",
     requestId,
-  })) as { ok?: boolean; request?: ConnectRequest | null };
+  })) as { ok?: boolean; request?: PendingRequest | null };
   return response.request ?? null;
 }
 
-function renderLocked(request: ConnectRequest, needsVault: boolean): void {
+function renderLockedConnect(request: ConnectRequest, needsVault: boolean): void {
   banner.textContent =
-    "Unlock your Preview (testnet) wallet to review this connection. The site will not see your seed.";
+    "Unlock your Preview (testnet) wallet to review this connection. The site will not see your seed. A later transaction will ask again before anything is signed or submitted.";
   screens.innerHTML = needsVault
     ? `<div class="stack">
         <h2>No wallet found</h2>
@@ -41,7 +43,7 @@ function renderLocked(request: ConnectRequest, needsVault: boolean): void {
       </div>`
     : `<div class="stack">
         <h2>Connection request</h2>
-        <p class="note">${escapeHtml(request.networkLabel)}. This site wants to read your addresses and cached balances. This build will not sign or send.</p>
+        <p class="note">${escapeHtml(request.networkLabel)}. This site wants to read your addresses and cached balances. Each later transaction still needs its own approval.</p>
         <div class="origin">${escapeHtml(request.origin)}</div>
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" />
@@ -57,7 +59,7 @@ function renderLocked(request: ConnectRequest, needsVault: boolean): void {
       showError("");
       try {
         await wallet.unlock(password);
-        renderUnlocked(request);
+        renderUnlockedConnect(request);
       } catch (err) {
         showError(err instanceof Error ? err.message : "Unlock failed.");
       }
@@ -65,10 +67,10 @@ function renderLocked(request: ConnectRequest, needsVault: boolean): void {
   });
 }
 
-function renderUnlocked(request: ConnectRequest): void {
+function renderUnlockedConnect(request: ConnectRequest): void {
   const addresses = wallet.snapshot().addresses;
   banner.textContent =
-    "Approve only if you trust this site. It will see your Preview (testnet) addresses and any cached balances. This build will not sign or send.";
+    "Approve only if you trust this site. It will see your Preview (testnet) addresses and any cached balances. A later transaction still needs a separate approval before Shade will balance, prove, or submit.";
   screens.innerHTML = `
     <div class="stack">
       <h2>Connection request</h2>
@@ -83,10 +85,101 @@ function renderUnlocked(request: ConnectRequest): void {
       </div>
     </div>`;
   document.getElementById("do-reject")?.addEventListener("click", () => void reject());
-  document.getElementById("do-approve")?.addEventListener("click", () => void approve());
+  document.getElementById("do-approve")?.addEventListener("click", () => void approveConnect());
 }
 
-async function approve(): Promise<void> {
+function renderLockedTx(request: TransactionRequest, needsVault: boolean): void {
+  banner.textContent =
+    "Unlock your Preview (testnet) wallet to review this transaction. The site will not see your seed. Mainnet is refused.";
+  screens.innerHTML = needsVault
+    ? `<div class="stack">
+        <h2>No wallet found</h2>
+        <p class="note">Open the Shade Wallet popup, create or import a Preview (testnet) wallet, then try the DApp again.</p>
+        <button id="do-reject" class="secondary" type="button">Reject</button>
+      </div>`
+    : `<div class="stack">
+        <h2>Transaction request</h2>
+        ${renderSummary(request)}
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        <div class="actions">
+          <button id="do-unlock" type="button">Unlock to review</button>
+          <button id="do-reject" class="secondary" type="button">Reject</button>
+        </div>
+      </div>`;
+  document.getElementById("do-reject")?.addEventListener("click", () => void reject());
+  document.getElementById("do-unlock")?.addEventListener("click", () => {
+    const password = (document.getElementById("password") as HTMLInputElement | null)?.value ?? "";
+    void (async () => {
+      showError("");
+      try {
+        await wallet.unlock(password);
+        renderUnlockedTx(request);
+      } catch (err) {
+        showError(err instanceof Error ? err.message : "Unlock failed.");
+      }
+    })();
+  });
+}
+
+function renderSummary(request: TransactionRequest): string {
+  const summary = request.summary;
+  const rows: string[] = [
+    `<div class="summary-row"><span>Network</span><strong>${escapeHtml(summary.networkLabel)}</strong></div>`,
+    `<div class="summary-row"><span>Origin</span><strong class="mono">${escapeHtml(summary.origin)}</strong></div>`,
+    `<div class="summary-row"><span>Request</span><strong>${escapeHtml(summary.methodLabel)}</strong></div>`,
+  ];
+  if (summary.recipient) {
+    rows.push(
+      `<div class="summary-row"><span>Recipient (${escapeHtml(summary.outputs[0]?.type ?? "address")})</span><strong class="mono">${escapeHtml(summary.recipient)}</strong></div>`,
+    );
+  }
+  if (summary.outputs[0]?.amount) {
+    rows.push(
+      `<div class="summary-row"><span>Amount</span><strong>${escapeHtml(summary.outputs[0].amount)}${summary.outputs[0].token ? ` ${escapeHtml(summary.outputs[0].token)}` : ""}</strong></div>`,
+    );
+  }
+  if (summary.contract) {
+    rows.push(
+      `<div class="summary-row"><span>Contract</span><strong class="mono">${escapeHtml(summary.contract)}</strong></div>`,
+    );
+  }
+  if (summary.stage) {
+    rows.push(`<div class="summary-row"><span>Stage</span><strong>${escapeHtml(summary.stage)}</strong></div>`);
+  }
+  rows.push(
+    `<div class="summary-row"><span>DUST fee</span><strong>${escapeHtml(summary.fee ?? "Not specified by the dApp")}</strong></div>`,
+  );
+  if (summary.txPreview) {
+    rows.push(
+      `<div class="summary-row"><span>Transaction</span><strong class="mono tx-hex">${escapeHtml(summary.txPreview)}</strong></div>`,
+    );
+  }
+  return `
+    <p class="note">${escapeHtml(summary.action)}</p>
+    <div class="origin">${escapeHtml(request.origin)}</div>
+    <div class="summary">${rows.join("")}</div>
+    <ul class="notes">${summary.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>
+  `;
+}
+
+function renderUnlockedTx(request: TransactionRequest): void {
+  banner.textContent =
+    "Approve only if you trust this site and the summary below is what you expect. Preview (testnet) only. Mainnet is refused.";
+  screens.innerHTML = `
+    <div class="stack">
+      <h2>Transaction request</h2>
+      ${renderSummary(request)}
+      <div class="actions">
+        <button id="do-approve" type="button">Approve</button>
+        <button id="do-reject" class="secondary" type="button">Reject</button>
+      </div>
+    </div>`;
+  document.getElementById("do-reject")?.addEventListener("click", () => void reject());
+  document.getElementById("do-approve")?.addEventListener("click", () => void approveTransaction(request));
+}
+
+async function approveConnect(): Promise<void> {
   showError("");
   try {
     const addresses = wallet.connectorAddresses();
@@ -102,6 +195,37 @@ async function approve(): Promise<void> {
   }
 }
 
+async function approveTransaction(request: TransactionRequest): Promise<void> {
+  showError("");
+  const approveBtn = document.getElementById("do-approve") as HTMLButtonElement | null;
+  const rejectBtn = document.getElementById("do-reject") as HTMLButtonElement | null;
+  if (approveBtn) approveBtn.disabled = true;
+  if (rejectBtn) rejectBtn.disabled = true;
+  banner.textContent = "Working on this Preview (testnet) request. This can take a while if Shade needs to sync or prove.";
+  try {
+    const result = await wallet.executeConnectorTransaction(request.method, request.args);
+    const completed = (await chrome.runtime.sendMessage({
+      type: "shade.connector.completeTx",
+      requestId,
+      ok: true,
+      result,
+    })) as { ok?: boolean };
+    if (!completed.ok) throw new Error("The result could not be returned to the dApp.");
+    window.close();
+  } catch (err) {
+    const apiError = serializeAPIError(connectorTxErrorFromUnknown(err));
+    await chrome.runtime.sendMessage({
+      type: "shade.connector.completeTx",
+      requestId,
+      ok: false,
+      error: apiError,
+    });
+    showError(err instanceof Error ? err.message : "The transaction could not be completed.");
+    if (approveBtn) approveBtn.disabled = false;
+    if (rejectBtn) rejectBtn.disabled = false;
+  }
+}
+
 async function reject(): Promise<void> {
   await chrome.runtime.sendMessage({ type: "shade.connector.reject", requestId });
   window.close();
@@ -110,11 +234,18 @@ async function reject(): Promise<void> {
 await wallet.hydrate();
 const request = await loadRequest();
 if (!request) {
-  screens.innerHTML = `<div class="stack"><h2>Request expired</h2><p class="note">This connection request is no longer pending.</p></div>`;
+  screens.innerHTML = `<div class="stack"><h2>Request expired</h2><p class="note">This request is no longer pending.</p></div>`;
+} else if (request.kind === "transaction") {
+  if (titleEl) titleEl.textContent = "Shade Wallet — Transaction request";
+  const heading = document.querySelector("h1");
+  if (heading) heading.textContent = "Shade Wallet";
+  if (!wallet.snapshot().hasVault) renderLockedTx(request, true);
+  else if (wallet.snapshot().locked) renderLockedTx(request, false);
+  else renderUnlockedTx(request);
 } else if (!wallet.snapshot().hasVault) {
-  renderLocked(request, true);
+  renderLockedConnect(request, true);
 } else if (wallet.snapshot().locked) {
-  renderLocked(request, false);
+  renderLockedConnect(request, false);
 } else {
-  renderUnlocked(request);
+  renderUnlockedConnect(request);
 }

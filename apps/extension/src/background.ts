@@ -3,6 +3,7 @@
  * approval window, never here. This worker brokers DApp Connector
  * connect / RPC messages and stores approved origins + public addresses.
  */
+import { isConnectorProveMethod, isConnectorTxMethod, isUnsupportedConnectorSignMethod } from "@shade-wallet/core";
 import { ConnectorHost } from "./connector/host.js";
 import { ChromeWalletStore } from "./storage.js";
 
@@ -61,6 +62,9 @@ type ConnectorMessage = {
   args?: unknown[];
   requestId?: string;
   addresses?: import("./connector/host.js").ApprovedConnection["addresses"];
+  ok?: boolean;
+  result?: unknown;
+  error?: unknown;
 };
 
 async function handle(message: unknown): Promise<unknown> {
@@ -84,7 +88,30 @@ async function handle(message: unknown): Promise<unknown> {
     return result;
   }
   if (msg.type === "shade.connector.rpc") {
-    return host.dispatchRpc(msg.origin ?? "", msg.method ?? "", msg.args ?? []);
+    const method = msg.method ?? "";
+    const origin = msg.origin ?? "";
+    const args = msg.args ?? [];
+    if (isConnectorProveMethod(method)) {
+      return host.dispatchProve(origin, method, args);
+    }
+    if (isConnectorTxMethod(method) || isUnsupportedConnectorSignMethod(method)) {
+      const { request, decision } = host.requestTransaction(origin, method, args);
+      if (!request) return decision;
+      const window = await chrome.windows.create({
+        url: chrome.runtime.getURL(`approve.html?requestId=${encodeURIComponent(request.requestId)}`),
+        type: "popup",
+        width: 380,
+        height: 720,
+        focused: true,
+      });
+      if (window.id != null) requestWindows.set(window.id, request.requestId);
+      const result = await decision;
+      for (const [id, pending] of requestWindows) {
+        if (pending === request.requestId) requestWindows.delete(id);
+      }
+      return result;
+    }
+    return host.dispatchRpc(origin, method, args);
   }
   if (msg.type === "shade.connector.pending") {
     return { ok: true, request: host.pendingRequest(msg.requestId ?? "") };
@@ -96,6 +123,25 @@ async function handle(message: unknown): Promise<unknown> {
     const connection = host.approve(msg.requestId, msg.addresses);
     await store.writeApprovals(host.listApprovals());
     return { ok: true, connection };
+  }
+  if (msg.type === "shade.connector.completeTx") {
+    if (!msg.requestId) throw new Error("A transaction completion is missing a request id.");
+    const ok = msg.ok !== false;
+    host.completeTransaction(
+      msg.requestId,
+      ok
+        ? { ok: true, result: msg.result }
+        : {
+            ok: false,
+            error: (msg.error as import("@shade-wallet/core").SerializedAPIError) ?? {
+              type: "DAppConnectorAPIError",
+              code: "InternalError",
+              reason: "The transaction could not be completed.",
+              message: "The transaction could not be completed.",
+            },
+          },
+    );
+    return { ok: true };
   }
   if (msg.type === "shade.connector.reject") {
     if (msg.requestId) host.reject(msg.requestId);

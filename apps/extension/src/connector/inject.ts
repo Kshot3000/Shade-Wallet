@@ -54,7 +54,22 @@ function connectedApi(): ConnectedAPI {
     makeIntent: (inputs, outputs, options) => call("makeIntent", inputs, outputs, options),
     signData: (data, options) => call("signData", data, options),
     submitTransaction: (tx) => call("submitTransaction", tx),
-    getProvingProvider: (provider) => call("getProvingProvider", provider),
+    getProvingProvider: async (_provider) => {
+      await call("getProvingProvider");
+      const api: import("@midnightntwrk/dapp-connector-api").ProvingProvider = {
+        check: async (serializedPreimage, keyLocation) => {
+          const result = await call("checkCircuit", toHex(serializedPreimage), keyLocation);
+          return (result as (string | null)[]).map((value) => (value == null ? undefined : BigInt(value)));
+        },
+        prove: async (serializedPreimage, keyLocation, overwriteBindingInput) => {
+          const args: unknown[] = [toHex(serializedPreimage), keyLocation];
+          if (overwriteBindingInput !== undefined) args.push(overwriteBindingInput.toString());
+          const hex = (await call("proveCircuit", ...args)) as string;
+          return fromHex(hex);
+        },
+      };
+      return Object.freeze(api);
+    },
     getConfiguration: () => call("getConfiguration"),
     getConnectionStatus: () => call("getConnectionStatus"),
     hintUsage: (methods) => call("hintUsage", methods),
@@ -69,3 +84,17 @@ installShadeInitialApi(window, {
     return connectedApi();
   },
 });
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function fromHex(hex: string): Uint8Array {
+  const normalized = hex.trim().toLowerCase().replace(/^0x/, "");
+  const bytes = new Uint8Array(normalized.length / 2);
+  for (let i = 0; i < bytes.length; i += 1) {
+    bytes[i] = Number.parseInt(normalized.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+

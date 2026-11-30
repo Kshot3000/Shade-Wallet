@@ -281,7 +281,7 @@ export function previewUnshieldedReceiver(encoded: string): UnshieldedAddress {
 
 export { lookupPreviewTransaction, waitForPreviewTransaction };
 
-async function openFacade(
+export async function openFacade(
   config: ReturnType<typeof buildPreviewSyncConfig>,
   keystore: UnshieldedKeystore,
 ): Promise<WalletFacade> {
@@ -313,7 +313,7 @@ async function openFacade(
   });
 }
 
-async function waitForSync(facade: WalletFacade, timeoutMs: number, signal?: AbortSignal): Promise<FacadeState> {
+export async function waitForSync(facade: WalletFacade, timeoutMs: number, signal?: AbortSignal): Promise<FacadeState> {
   return new Promise<FacadeState>((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new SyncError(`Preview (testnet) sync timed out after ${timeoutMs}ms before send.`));
@@ -354,7 +354,7 @@ function nightBalance(state: FacadeState): bigint {
 }
 
 
-async function ensureSpendableDust(
+export async function ensureSpendableDust(
   facade: WalletFacade,
   report: (status: PreviewSendStatus) => void,
   timeoutMs: number,
@@ -439,7 +439,7 @@ function unregisteredNight(state: FacadeState): FacadeState["unshielded"]["avail
   return nightCoins(state, false);
 }
 
-async function registerDustIfNeeded(
+export async function registerDustIfNeeded(
   facade: WalletFacade,
   keystore: UnshieldedKeystore,
   initial: FacadeState,
