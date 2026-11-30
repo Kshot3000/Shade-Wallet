@@ -9,7 +9,7 @@ import {
   type PreviewChainHead,
   type WalletBalances,
 } from "@shade-wallet/core";
-import { ExtensionWallet, type ShellScreen } from "../controller.js";
+import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
 import { copyAddress, qrDataUrl } from "./qr.js";
 import { ChromeWalletStore } from "../storage.js";
 
@@ -183,7 +183,7 @@ function renderScreen(screen: PopupScreen): string {
     <div class="stack">
       <h2>Balances</h2>
       ${renderBalances(snap.balances, snap.syncing, snap.chainHead)}
-      ${renderDustPanel(snap.balances)}
+      ${renderDustPanel(snap)}
       ${renderActivity(snap.balances)}
       <p class="sync-meta">${escapeHtml(syncStatus(snap.balances, snap.syncing, snap.syncError, snap.chainHead))}</p>
       <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
@@ -268,7 +268,8 @@ function formatActivityTime(iso: string): string {
   }).format(date);
 }
 
-function renderDustPanel(balances: WalletBalances | null): string {
+function renderDustPanel(snap: ShellSnapshot): string {
+  const balances = snap.balances;
   if (!balances) {
     return `<div class="dust-panel"><h2>DUST</h2><p class="note">Sync Preview balances to see DUST registration and generation.</p></div>`;
   }
@@ -286,12 +287,30 @@ function renderDustPanel(balances: WalletBalances | null): string {
     const pct = gen.percentToCap === null ? "—" : `${gen.percentToCap.toFixed(2)}%`;
     progress = `Generated ${formatDustAmount(gen.generatedNow)} of ${formatDustAmount(gen.maxCap)} (${pct}; ${eta}).`;
   }
+  const needsRegistration = dust.registration === "unregistered" || dust.registration === "mixed";
+  let action = "";
+  if (snap.registeringDust) {
+    action = `<p class="note">Registering tNIGHT for DUST generation on Preview (testnet)… Keep this popup open.</p>`;
+  } else if (snap.lastDustRegistration) {
+    const last = snap.lastDustRegistration;
+    action =
+      last.outcome === "registered"
+        ? `<p class="note">Registered for DUST generation on Preview (testnet). Registration id: ${escapeHtml(last.txId ?? "")}</p>`
+        : `<p class="note">No registration was needed: ${escapeHtml(registrationLabel(dust.registration))}.</p>`;
+  } else if (needsRegistration) {
+    action = `<button id="register-dust" type="button">Register tNIGHT for DUST generation</button>`;
+  }
+  const error = snap.dustRegisterError
+    ? `<p class="note">${escapeHtml(snap.dustRegisterError)}</p>`
+    : "";
   return `
     <div class="dust-panel">
       <h2>DUST</h2>
       <div class="confirm-row"><span>Registration</span>${escapeHtml(registrationLabel(dust.registration))}</div>
       <div class="confirm-row"><span>Spendable</span>${escapeHtml(spendable)} (${escapeHtml(formatSubunits(dust.amount))} specks)</div>
       <p class="note">${escapeHtml(progress)} Unregistered tNIGHT generates nothing until it is registered. Fees are paid from spendable DUST coins, not from the projection alone.</p>
+      ${action}
+      ${error}
     </div>`;
 }
 
@@ -412,6 +431,13 @@ function bind(screen: PopupScreen): void {
     wallet.lock();
     render();
   });
+  on("register-dust", () =>
+    void run(async () => {
+      const pending = wallet.registerDust();
+      render();
+      await pending;
+    }),
+  );
   on("do-sync", () =>
     void run(async () => {
       const pending = wallet.syncBalances();

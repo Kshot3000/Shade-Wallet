@@ -255,3 +255,14 @@ export {
   estimateShieldedPreviewFee,
   estimateShieldedPreviewFeeSimulated,
 } from "./preview-send.js";
+
+export {
+  type DustRegistrationOutcome,
+  type PreviewDustRegistrationResult,
+  type NightRegistrationCounts,
+  type SimulatedDustRegistrar,
+  countNightRegistration,
+  noRegistrationOutcomeFor,
+  registerPreviewDust,
+  registerPreviewDustSimulated,
+} from "./preview-dust-register.js";

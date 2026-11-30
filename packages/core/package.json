@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./sync": "./src/preview-sync.ts",
     "./connector": "./src/connector.ts",
-    "./send": "./src/preview-send.ts"
+    "./send": "./src/preview-send.ts",
+    "./register": "./src/preview-dust-register.ts"
   },
   "scripts": {
     "test": "vitest run --config ../../vitest.config.ts",

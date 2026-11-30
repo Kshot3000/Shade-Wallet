@@ -86,9 +86,13 @@ popup. Live facade tests are skipped unless `SHADE_LIVE_PREVIEW=1`
 (`npm run test:preview`). Receive addresses (unshielded, shielded, and
 DUST) have a popup screen with an on-device QR and a copy-address
 button. DUST registration status, spendable DUST, and generation progress
-are shown in the popup. Remaining in this phase: a live fee-paying
-send once spendable DUST is visible, and a DUST registration action
-when Night is still unregistered.
+are shown in the popup. A standalone DUST registration action is in
+the popup's DUST panel (shown when tNIGHT is unregistered or mixed):
+it registers without sending, through the same facade path the send
+flows use. Remaining in this phase: a live fee-paying send once
+spendable DUST is visible, and a live run of that registration action
+(it is unit-tested with a labelled simulated registrar; a live run
+needs the local proof server on :6301).
 
 - Sync against Preview; show unshielded, shielded, and DUST balances
   as three clearly labelled numbers

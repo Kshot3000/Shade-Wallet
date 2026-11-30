@@ -251,3 +251,50 @@ describe("extension wallet controller", () => {
     await expect(wallet.sendShielded(to, 1n)).rejects.toThrow(/Unlock/);
   });
 });
+
+describe("extension wallet controller — DUST registration action", () => {
+  it("registers DUST through the injected fn and exposes the result in the snapshot", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, {
+      registerDust: async (_mnemonic, options) => {
+        options?.onStatus?.("registering-dust");
+        return {
+          networkId: "preview",
+          networkLabel: "Preview (testnet)",
+          kind: "testnet",
+          outcome: "registered",
+          registeredNightCount: 0,
+          unregisteredNightCount: 1,
+          txId: "00dustreg123",
+        };
+      },
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    const result = await wallet.registerDust();
+    expect(result.outcome).toBe("registered");
+    expect(result.txId).toBe("00dustreg123");
+    const snap = wallet.snapshot();
+    expect(snap.registeringDust).toBe(false);
+    expect(snap.lastDustRegistration?.txId).toBe("00dustreg123");
+    wallet.lock();
+    expect(wallet.snapshot().lastDustRegistration).toBeNull();
+    await expect(wallet.registerDust()).rejects.toThrow(/Unlock/);
+  });
+
+  it("surfaces a registration failure without claiming success", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, {
+      registerDust: async () => {
+        throw new Error("Preview (testnet) DUST registration failed: boom");
+      },
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    await expect(wallet.registerDust()).rejects.toThrow(/DUST registration failed/);
+    const snap = wallet.snapshot();
+    expect(snap.registeringDust).toBe(false);
+    expect(snap.dustRegisterError).toMatch(/DUST registration failed/);
+    expect(snap.lastDustRegistration).toBeNull();
+  });
+});

@@ -73,6 +73,15 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **CLAUDE-SHADE-DUST-REGISTER** (`claude/phase2-dust-register-action`) —
+  standalone DUST registration action (Phase 2): core
+  `registerPreviewDust` on the facade path (proving :6301, mainnet
+  refused, no-op outcomes already-registered / no-night), popup DUST
+  panel button when tNIGHT is unregistered or mixed, controller
+  wiring with status/error/result in the snapshot. Unit tests use a
+  labelled simulated registrar. A live registration run still needs
+  the local proof server on :6301 and is NOT claimed here.
+
 - **GROK-SHADE-18** (`grok/GROK-SHADE-18-connector-transfer-sign`) — done,
   merged as PR #20 (`334f20d`) on 2026-11-30. DApp Connector
   `makeTransfer` and `signData` for Preview (testnet), behind the

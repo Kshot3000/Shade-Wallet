@@ -3,6 +3,7 @@ import {
   type EncryptedVaultV1,
   type PreviewChainHead,
   type PreviewFeeEstimate,
+  type PreviewDustRegistrationResult,
   type PreviewSendResult,
   type PreviewSendStatus,
   type ConnectorTxMethod,
@@ -59,6 +60,15 @@ export type PreviewFeeFn = (
   },
 ) => Promise<PreviewFeeEstimate>;
 
+export type PreviewDustRegisterFn = (
+  mnemonic: string,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+) => Promise<PreviewDustRegistrationResult>;
+
 export type ConnectorTxFn = (
   mnemonic: string,
   method: ConnectorTxMethod,
@@ -92,6 +102,10 @@ export type ShellSnapshot = {
   feeEstimating: boolean;
   feeEstimate: PreviewFeeEstimate | null;
   feeError: string | null;
+  registeringDust: boolean;
+  dustRegisterStatus: PreviewSendStatus | null;
+  dustRegisterError: string | null;
+  lastDustRegistration: PreviewDustRegistrationResult | null;
   /** Honest capability note for the UI. */
   note: string;
 };
@@ -110,6 +124,7 @@ export class ExtensionWallet {
   #connectorTxFn: ConnectorTxFn | undefined;
   #sendShieldedFn: PreviewSendFn | undefined;
   #shieldedFeeFn: PreviewFeeFn | undefined;
+  #registerDustFn: PreviewDustRegisterFn | undefined;
   #session: UnlockedSession | null = null;
   #lastActivity = 0;
   #pendingMnemonic: string | null = null;
@@ -129,6 +144,11 @@ export class ExtensionWallet {
   #feeEstimate: PreviewFeeEstimate | null = null;
   #feeError: string | null = null;
   #feeAbort: AbortController | null = null;
+  #registeringDust = false;
+  #dustRegisterStatus: PreviewSendStatus | null = null;
+  #dustRegisterError: string | null = null;
+  #lastDustRegistration: PreviewDustRegistrationResult | null = null;
+  #dustAbort: AbortController | null = null;
 
   constructor(
     store: WalletStore,
@@ -142,6 +162,7 @@ export class ExtensionWallet {
       executeConnectorTx?: ConnectorTxFn;
       sendShielded?: PreviewSendFn;
       estimateShieldedFee?: PreviewFeeFn;
+      registerDust?: PreviewDustRegisterFn;
     } = {},
   ) {
     this.#store = store;
@@ -154,6 +175,7 @@ export class ExtensionWallet {
     this.#connectorTxFn = options.executeConnectorTx;
     this.#sendShieldedFn = options.sendShielded;
     this.#shieldedFeeFn = options.estimateShieldedFee;
+    this.#registerDustFn = options.registerDust;
   }
 
   async hydrate(): Promise<void> {
@@ -193,6 +215,10 @@ export class ExtensionWallet {
     this.#sendAbort?.abort();
     this.#sendAbort = null;
     this.#sending = false;
+    this.#dustAbort?.abort();
+    this.#dustAbort = null;
+    this.#registeringDust = false;
+    this.#dustRegisterStatus = null;
     this.#feeAbort?.abort();
     this.#feeAbort = null;
     this.#feeEstimating = false;
@@ -480,6 +506,53 @@ export class ExtensionWallet {
     }
   }
 
+  /**
+   * Standalone DUST registration on Preview (testnet): register
+   * unregistered tNIGHT for DUST generation without sending. Requires
+   * an unlocked session. Proving uses :6301. The popup must stay open
+   * for the duration.
+   */
+  async registerDust(): Promise<PreviewDustRegistrationResult> {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    if (this.#registeringDust) {
+      throw new Error("A Preview (testnet) DUST registration is already running.");
+    }
+    if (this.#sending) {
+      throw new Error("A Preview (testnet) send is already running.");
+    }
+    const registerFn = this.#registerDustFn ?? defaultRegisterDustFn;
+    const mnemonic = this.#session.revealMnemonic();
+    this.#dustAbort = new AbortController();
+    this.#registeringDust = true;
+    this.#dustRegisterError = null;
+    this.#dustRegisterStatus = "starting";
+    this.touch();
+    try {
+      const result = await registerFn(mnemonic, {
+        signal: this.#dustAbort.signal,
+        syncTimeoutMs: 12 * 60 * 1000,
+        onStatus: (status) => {
+          this.#dustRegisterStatus = status;
+        },
+      });
+      this.#lastDustRegistration = result;
+      this.#balances = null;
+      this.#dustRegisterStatus = null;
+      this.touch();
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Preview (testnet) DUST registration failed.";
+      this.#dustRegisterError = message;
+      throw err;
+    } finally {
+      this.#registeringDust = false;
+      this.#dustAbort = null;
+    }
+  }
+
   async executeConnectorTransaction(method: string, args: unknown[] = []): Promise<unknown> {
     this.checkAutoLock();
     if (!this.#session) {
@@ -540,7 +613,13 @@ export class ExtensionWallet {
       feeEstimating: this.#feeEstimating,
       feeEstimate: locked ? null : this.#feeEstimate,
       feeError: locked ? null : this.#feeError,
-      note: this.#sending
+      registeringDust: this.#registeringDust,
+      dustRegisterStatus: locked ? null : this.#dustRegisterStatus,
+      dustRegisterError: locked ? null : this.#dustRegisterError,
+      lastDustRegistration: locked ? null : this.#lastDustRegistration,
+      note: this.#registeringDust
+        ? sendNote(this.#dustRegisterStatus)
+        : this.#sending
         ? sendNote(this.#sendStatus)
         : this.#syncing
           ? "Syncing unshielded, shielded, and DUST balances from Preview (testnet)…"
@@ -626,6 +705,18 @@ async function defaultShieldedFeeFn(
 ): Promise<PreviewFeeEstimate> {
   const { estimateShieldedPreviewFee } = await import("@shade-wallet/core/send");
   return estimateShieldedPreviewFee(mnemonic, destination, amount, options);
+}
+
+async function defaultRegisterDustFn(
+  mnemonic: string,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+): Promise<PreviewDustRegistrationResult> {
+  const { registerPreviewDust } = await import("@shade-wallet/core/register");
+  return registerPreviewDust(mnemonic, options);
 }
 
 async function defaultConnectorTxFn(
