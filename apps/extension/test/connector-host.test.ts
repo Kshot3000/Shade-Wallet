@@ -96,6 +96,7 @@ describe("DApp Connector approval host", () => {
         shielded: { tokens: [] },
         dust: { amount: "1", coinCount: 0, registration: "no-night", registeredNightCount: 0, unregisteredNightCount: 0, generation: null },
         progress: { unshielded: null, shielded: null, dust: null },
+        activity: [],
       }),
     });
     const pending = host.requestConnect("https://dapp.example", "preview");

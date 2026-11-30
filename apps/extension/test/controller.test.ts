@@ -102,6 +102,7 @@ describe("extension wallet controller", () => {
         shielded: { tokens: [] },
         dust: { amount: "0", coinCount: 0, registration: "no-night", registeredNightCount: 0, unregisteredNightCount: 0, generation: null },
         progress: { unshielded: null, shielded: null, dust: null },
+        activity: [],
       }),
     });
     await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);

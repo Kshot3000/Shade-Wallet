@@ -5,6 +5,7 @@ import {
   nightAmount,
   parseNightAmount,
   registrationLabel,
+  type PreviewActivityEntry,
   type PreviewChainHead,
   type WalletBalances,
 } from "@shade-wallet/core";
@@ -177,6 +178,7 @@ function renderScreen(screen: PopupScreen): string {
       <h2>Balances</h2>
       ${renderBalances(snap.balances, snap.syncing, snap.chainHead)}
       ${renderDustPanel(snap.balances)}
+      ${renderActivity(snap.balances)}
       <p class="sync-meta">${escapeHtml(syncStatus(snap.balances, snap.syncing, snap.syncError, snap.chainHead))}</p>
       <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
       <h2>Addresses</h2>
@@ -218,6 +220,47 @@ function renderBalances(
   </div>`;
 }
 
+
+
+function renderActivity(balances: WalletBalances | null): string {
+  const rows = balances?.activity ?? [];
+  if (!balances) {
+    return `<div class="activity-panel"><h2>Activity</h2><p class="note">Sync Preview balances to load recent transactions from the indexer via the facade.</p></div>`;
+  }
+  if (rows.length === 0) {
+    return `<div class="activity-panel"><h2>Activity</h2><p class="note">No transactions were recorded in this Preview (testnet) sync yet.</p></div>`;
+  }
+  const items = rows.map(activityRow).join("");
+  return `<div class="activity-panel"><h2>Activity</h2><p class="note">Recent Preview (testnet) transactions recorded during the last facade sync.</p>${items}</div>`;
+}
+
+function activityRow(entry: PreviewActivityEntry): string {
+  const when = entry.timestamp ? formatActivityTime(entry.timestamp) : "Time unknown";
+  const block = entry.blockHeight !== null ? `Block ${entry.blockHeight.toLocaleString("en-US")}` : "Unconfirmed";
+  const created = entry.unshieldedCreated ? `${formatSubunits(entry.unshieldedCreated)} created` : null;
+  const spent = entry.unshieldedSpent ? `${formatSubunits(entry.unshieldedSpent)} spent` : null;
+  const amounts = [created, spent].filter(Boolean).join(" · ") || "No unshielded amounts";
+  const id = entry.identifiers[0] ?? entry.hash;
+  return `<div class="activity-row">
+    <div class="confirm-row"><span>${escapeHtml(entry.lifecycle)}${entry.status ? ` · ${escapeHtml(entry.status)}` : ""} · ${escapeHtml(when)}</span>
+      <div class="txid">${escapeHtml(id)}</div>
+      <div>${escapeHtml(block)} · ${escapeHtml(amounts)}</div>
+    </div>
+  </div>`;
+}
+
+function formatActivityTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(date);
+}
 
 function renderDustPanel(balances: WalletBalances | null): string {
   if (!balances) {

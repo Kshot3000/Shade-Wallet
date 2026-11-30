@@ -1,4 +1,5 @@
 import { nativeToken } from "@midnightntwrk/ledger-v9";
+import { type PreviewActivityEntry, summarizePreviewActivity } from "./preview-activity.js";
 import { summarizeDustStatus } from "./dust-status.js";
 import { formatNetworkLabel } from "./networks.js";
 
@@ -57,6 +58,8 @@ export type WalletBalances = {
     shielded: SyncProgressSnapshot | null;
     dust: SyncProgressSnapshot | null;
   };
+  /** Recent Preview (testnet) transactions recorded by the facade during this sync. */
+  activity: PreviewActivityEntry[];
 };
 
 export type ProgressLike = {
@@ -100,6 +103,7 @@ export type BalanceSnapshotInput = {
     coins: import("./dust-status.js").DustNightUtxo[],
     now: Date,
   ) => readonly import("./dust-status.js").DustGenerationRow[];
+  historyEntries?: readonly import("./preview-activity.js").WalletHistoryEntryLike[];
 };
 
 export const PREVIEW_BALANCES_LABEL = formatNetworkLabel("preview") as "Preview (testnet)";
@@ -160,6 +164,7 @@ export function summarizeBalances(
       shielded: snapshotProgress(input.shielded?.progress),
       dust: snapshotProgress(input.dust?.progress),
     },
+    activity: summarizePreviewActivity(input.historyEntries ?? []),
   };
 }
 
