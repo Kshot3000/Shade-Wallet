@@ -24,6 +24,18 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   treat her lane as available. Queued test packets live in
   [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), marked parked.
 
+## Midnight team tie-in
+
+Shade sits next to the Midnight Dapps project for the team
+(Kyle, 2026-11-30): same seats, same hourly team rhythm
+(`midnight-dapps-builder-loop` + the 30-min Muse builder there;
+`shade-wallet-builder-loop` here), one shared verified stack, and
+one shared Preview test wallet — never double-booked across the
+two boards. Shade's Phase 4 connect/approve testing targets the
+Midnight Dapps apps that are live-verified on Preview first.
+Attribution rules differ per project: the Midnight Dapps
+donation-address footer does not apply to Shade surfaces.
+
 ## Merge rules
 
 - **Grok may merge Grok PRs when tests are green.** Kshot, 2026-11-30,
