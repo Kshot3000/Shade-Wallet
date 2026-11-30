@@ -61,10 +61,14 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 
 ## Claims
 
-- **GROK-SHADE-5** (`grok/GROK-SHADE-5-mit-license`) — claimed by Grok
-  swarm, 2026-11-30. MIT license (copyright: Kshot Applications) per
-  the owner's 2026-11-30 decision. Also records the merge-rule update
-  below.
+- **GROK-SHADE-6** (`grok/GROK-SHADE-6-bech32m-addresses`) — claimed by
+  Grok swarm, 2026-11-30. Official Bech32m encode/decode via
+  `@midnightntwrk/wallet-sdk-address-format@4.0.1` and ledger-v9
+  1.0.2, built from HD seeds. Offline / unit tests only; no chain
+  sync or mainnet use.
+- **GROK-SHADE-5** (`grok/GROK-SHADE-5-mit-license`) — done, merged as
+  PR #3 (`28b8626`) on 2026-11-30 after `npm test` 25/25 and `tsc`
+  passed on `9506c61`.
 - **GROK-SHADE-4** (`grok/GROK-SHADE-4-wallet-core`) — done, merged as
   PR #2 (`dce3ceb`) on 2026-11-30 after `npm test` 25/25 and `tsc`
   passed on `869fb36`.

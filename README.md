@@ -32,8 +32,9 @@ clean, and what must be fixed before any public or live use.
 
 - Docs and Phase 0 decisions, as above.
 - [`packages/core`](packages/core) (`@shade-wallet/core`) — create / import a
-  24-word mnemonic, encrypt it at rest, derive Midnight HD seeds, and
-  refuse mainnet sync / sign / broadcast. Covered by `npm test`.
+  24-word mnemonic, encrypt it at rest, derive Midnight HD seeds, encode
+  and decode official Bech32m addresses, and refuse mainnet sync / sign /
+  broadcast. Covered by `npm test`.
 - No browser extension, no indexer sync, no send, and no DApp connector
   yet. Those are later Phase 1–4 work.
 

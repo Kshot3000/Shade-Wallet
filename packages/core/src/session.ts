@@ -4,6 +4,7 @@ import {
   deriveWalletSeeds,
   wipeDerivedSeeds,
 } from "./derive.js";
+import { type WalletAddresses, encodeWalletAddresses } from "./address-codec.js";
 import { generateWalletMnemonic } from "./mnemonic.js";
 import {
   type ShadeNetworkId,
@@ -85,6 +86,19 @@ export class UnlockedSession {
   get proofServerUrl(): string {
     this.#requireOpen();
     return this.#proofServerUrl;
+  }
+
+  /**
+   * Official Bech32m payment addresses for the current network.
+   * Refused when locked, on Simulated (not a chain), and on mainnet
+   * (gated).
+   */
+  addresses(): WalletAddresses {
+    const seeds = this.#requireSeeds();
+    if (this.#networkId === "mainnet") {
+      assertActionAllowed(this.#networkId, "sync");
+    }
+    return encodeWalletAddresses(seeds, this.#networkId);
   }
 
   /**

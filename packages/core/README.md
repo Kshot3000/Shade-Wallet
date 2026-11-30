@@ -7,6 +7,7 @@ Core, network-free logic for Shade Wallet:
 - HD seeds via `@midnightntwrk/wallet-sdk-hd@4.0.0`
 - Network catalog with honest labels and a mainnet gate
 - Local proof-server default `http://127.0.0.1:6301` (never port 6300)
+- Official Bech32m encode/decode for unshielded, shielded, and DUST addresses
 
 This package does not talk to a chain, does not sign transactions, and
 does not enable mainnet. Preview is a testnet. Simulated is simulated.

@@ -81,8 +81,7 @@ under GROK-SHADE-1 if wanted.
 
 ## GROK-SHADE-5 — MIT license
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-5-mit-license`.
+**Status:** done, merged as PR #3 (`28b8626`) on 2026-11-30.
 
 **Deliverable:** root `LICENSE` (MIT, copyright 2026 Kshot
 Applications), `"license": "MIT"` in package manifests, and docs /
@@ -91,4 +90,18 @@ ADR / board updates. The owner chose MIT on 2026-11-30.
 This PR also records the owner's 2026-11-30 instruction: "You can
 merge Shade PRs when tests are green," which overrides the board's
 earlier owner-merges line for Grok PRs.
+
+
+## GROK-SHADE-6 — Official Bech32m address encode / decode
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-6-bech32m-addresses`.
+
+**Deliverable:** `@shade-wallet/core` encodes and decodes unshielded,
+shielded, and DUST addresses with
+`@midnightntwrk/wallet-sdk-address-format@4.0.1` and
+`@midnightntwrk/ledger-v9@1.0.2`, from HD seeds already in the core.
+Unit tests only, labelled by network (Preview = testnet; mainnet
+prefix coverage is offline on the public BIP39 test vector, never
+synced or signed). Simulated has no addresses.
 
