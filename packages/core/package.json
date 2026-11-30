@@ -1,0 +1,26 @@
+{
+  "name": "@shade-wallet/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shade Wallet core: mnemonic, encrypted vault, HD seeds, and gated networks",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --config ../../vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@midnightntwrk/wallet-sdk-hd": "4.0.0",
+    "@noble/ciphers": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@scure/bip39": "2.4.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

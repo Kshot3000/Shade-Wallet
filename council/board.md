@@ -52,9 +52,19 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 - **Kyle-only gates:** mainnet anything, pricing / legal, account
   sign-ups, API keys, and starting Hermes' test lane.
 
+
+## Claims
+
+- **GROK-SHADE-4** (`grok/GROK-SHADE-4-wallet-core`) — claimed by Grok
+  swarm, 2026-11-30. Core package: 24-word BIP39 mnemonic, scrypt +
+  AES-256-GCM vault, HD seeds via `@midnightntwrk/wallet-sdk-hd@4.0.0`,
+  network catalog with mainnet gated, proof-server default `:6301`.
+  Requested as wallet build work. Opens as a PR; not merged by this
+  seat (board merge rule: the owner merges).
+
 ## Queue (in order)
 
-1. Phase 0 decisions + threat model (`docs/PLAN.md`)
+1. Phase 0 decisions + threat model — done in PR #1 (`docs/PLAN.md`, ADR, gap audit, threat model)
 2. Phase 1 extension shell + local vault (testnet keys only)
 3. Phase 2 Preview balances — unshielded / shielded / DUST
 4. Phase 3 send / receive on Preview, verified live

@@ -7,14 +7,16 @@ open it, see your balances at a glance, connect to a dApp in one click,
 and approve a transaction with full clarity about what you're signing —
 including the shielded parts.
 
-> **Status: Plan + Phase 0 (2026-11-30)**
-> This repo contains the plan in [`docs/PLAN.md`](docs/PLAN.md), a
-> design reference under [`design/`](design/), a [gap audit](docs/GAP_AUDIT.md),
+> **Status: Phase 0 recorded; Phase 1 core started (2026-11-30)**
+> This repo contains the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
 > [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
-> and [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md).
-> No wallet code, no binaries, and no working wallet yet. Nothing here
-> should be used with real funds. Preview is a testnet; mainnet stays
-> gated until Phase 5 and an explicit owner decision.
+> [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), and a local
+> core package ([`packages/core`](packages/core)) for mnemonic, vault,
+> HD seeds, and a gated network catalog.
+> There is no extension UI, no chain sync, and no working end-user
+> wallet yet. Nothing here should be used with real funds. Preview is
+> a testnet; mainnet stays gated until Phase 5 and an explicit owner
+> decision.
 
 ## Design
 
@@ -25,6 +27,15 @@ reference for the real build. It is a **mock with invented demo
 data — not a wallet**. Read [`design/AUDIT.md`](design/AUDIT.md)
 before using anything from it: it records what was adopted, what was
 clean, and what must be fixed before any public or live use.
+
+## What's here now
+
+- Docs and Phase 0 decisions, as above.
+- [`packages/core`](packages/core) (`@shade-wallet/core`) — create / import a
+  24-word mnemonic, encrypt it at rest, derive Midnight HD seeds, and
+  refuse mainnet sync / sign / broadcast. Covered by `npm test`.
+- No browser extension, no indexer sync, no send, and no DApp connector
+  yet. Those are later Phase 1–4 work.
 
 ## What it will be
 
