@@ -1,0 +1,191 @@
+import { ExtensionWallet, type ShellScreen } from "../controller.js";
+import { ChromeWalletStore } from "../storage.js";
+
+const AUTO_LOCK_CHECK_MS = 1_000;
+
+const wallet = new ExtensionWallet(new ChromeWalletStore());
+const screens = document.getElementById("screens") as HTMLElement;
+const errorEl = document.getElementById("error") as HTMLElement;
+const banner = document.getElementById("banner") as HTMLElement;
+const networkLabel = document.getElementById("network-label") as HTMLElement;
+
+function showError(message: string): void {
+  errorEl.hidden = !message;
+  errorEl.textContent = message;
+}
+
+function field(id: string): string {
+  return (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement).value;
+}
+
+async function run(action: () => Promise<void>): Promise<void> {
+  showError("");
+  try {
+    await action();
+    render();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Something went wrong.";
+    showError(message);
+  }
+}
+
+function renderScreen(screen: ShellScreen): string {
+  const snap = wallet.snapshot();
+  if (screen === "welcome") {
+    return `
+      <div class="stack">
+        <h2>Get started</h2>
+        <p class="note">Create a new testnet wallet, or import a 24-word phrase. Do not use a seed that holds real funds.</p>
+        <button id="go-create" type="button">Create wallet</button>
+        <button id="go-import" class="secondary" type="button">Import wallet</button>
+      </div>`;
+  }
+  if (screen === "create-password") {
+    return `
+      <div class="stack">
+        <h2>Create a password</h2>
+        <label for="password">Password (at least 8 characters)</label>
+        <input id="password" type="password" autocomplete="new-password" />
+        <label for="password2">Confirm password</label>
+        <input id="password2" type="password" autocomplete="new-password" />
+        <button id="do-create" type="button">Create testnet wallet</button>
+        <button id="back-welcome" class="secondary" type="button">Back</button>
+      </div>`;
+  }
+  if (screen === "show-backup") {
+    return `
+      <div class="stack">
+        <h2>Write down your secret phrase</h2>
+        <p class="note">Shown once until you confirm it. Never share it, and never use this phrase on mainnet.</p>
+        <pre class="mnemonic">${escapeHtml(snap.mnemonicToConfirm ?? "")}</pre>
+        <button id="go-confirm" type="button">I have written it down</button>
+      </div>`;
+  }
+  if (screen === "confirm-backup") {
+    return `
+      <div class="stack">
+        <h2>Confirm your secret phrase</h2>
+        <label for="confirm-phrase">Type the 24 words</label>
+        <textarea id="confirm-phrase" spellcheck="false"></textarea>
+        <button id="do-confirm" type="button">Confirm backup</button>
+      </div>`;
+  }
+  if (screen === "import") {
+    return `
+      <div class="stack">
+        <h2>Import a testnet wallet</h2>
+        <label for="import-phrase">24-word secret phrase</label>
+        <textarea id="import-phrase" spellcheck="false"></textarea>
+        <label for="password">Password (at least 8 characters)</label>
+        <input id="password" type="password" autocomplete="new-password" />
+        <button id="do-import" type="button">Import</button>
+        <button id="back-welcome" class="secondary" type="button">Back</button>
+      </div>`;
+  }
+  if (screen === "unlock") {
+    return `
+      <div class="stack">
+        <h2>Unlock</h2>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        <button id="do-unlock" type="button">Unlock</button>
+      </div>`;
+  }
+  const a = snap.addresses;
+  return `
+    <div class="stack">
+      <h2>Addresses</h2>
+      <p class="note">Balances are not synced in this build. These are your Preview (testnet) addresses.</p>
+      <div class="addr"><span>Unshielded</span>${escapeHtml(a?.unshielded ?? "Unavailable")}</div>
+      <div class="addr shielded"><span>Shielded</span>${escapeHtml(a?.shielded ?? "Unavailable")}</div>
+      <div class="addr dust"><span>DUST</span>${escapeHtml(a?.dust ?? "Unavailable")}</div>
+      <button id="do-lock" class="secondary" type="button">Lock</button>
+    </div>`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+let overrideScreen: ShellScreen | null = null;
+
+function render(): void {
+  wallet.checkAutoLock();
+  const snap = wallet.snapshot();
+  const screen = overrideScreen && (snap.screen === "welcome" || overrideScreen === "import" || overrideScreen === "create-password")
+    ? overrideScreen
+    : snap.screen;
+  if (snap.screen !== "welcome") overrideScreen = null;
+  networkLabel.textContent = snap.networkLabel;
+  banner.textContent = snap.note;
+  screens.innerHTML = renderScreen(screen);
+  bind(screen);
+}
+
+function bind(screen: ShellScreen): void {
+  const on = (id: string, handler: () => void) => {
+    document.getElementById(id)?.addEventListener("click", handler);
+  };
+  on("go-create", () => {
+    overrideScreen = "create-password";
+    showError("");
+    screens.innerHTML = renderScreen("create-password");
+    bind("create-password");
+  });
+  on("go-import", () => {
+    overrideScreen = "import";
+    showError("");
+    screens.innerHTML = renderScreen("import");
+    bind("import");
+  });
+  on("back-welcome", () => {
+    overrideScreen = null;
+    render();
+  });
+  on("do-create", () =>
+    void run(async () => {
+      const password = field("password");
+      if (password !== field("password2")) {
+        throw new Error("Passwords do not match.");
+      }
+      await wallet.create(password);
+      overrideScreen = null;
+    }),
+  );
+  on("go-confirm", () => {
+    const show = document.querySelector("#screens");
+    if (show) {
+      // Move from "shown once" to typed confirmation without leaving the phrase in a later snapshot.
+      screens.innerHTML = renderScreen("confirm-backup");
+      bind("confirm-backup");
+    }
+  });
+  on("do-confirm", () => void run(async () => wallet.confirmBackup(field("confirm-phrase"))));
+  on("do-import", () =>
+    void run(async () => {
+      await wallet.importFromMnemonic(field("import-phrase"), field("password"));
+      overrideScreen = null;
+    }),
+  );
+  on("do-unlock", () => void run(async () => wallet.unlock(field("password"))));
+  on("do-lock", () => {
+    wallet.lock();
+    render();
+  });
+  // Keep the unused param referenced for clarity when binding the home screen.
+  void screen;
+}
+
+document.addEventListener("click", () => wallet.touch());
+document.addEventListener("keydown", () => wallet.touch());
+window.addEventListener("pagehide", () => wallet.lock());
+
+await wallet.hydrate();
+render();
+setInterval(() => {
+  if (wallet.checkAutoLock()) render();
+}, AUTO_LOCK_CHECK_MS);

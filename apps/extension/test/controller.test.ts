@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { isEncryptedVault } from "@shade-wallet/core";
+import { ExtensionWallet } from "../src/controller.js";
+import { MemoryWalletStore } from "../src/storage.js";
+
+/** Public BIP39 24-word test vector. Test-only — not a funded wallet. */
+const TEST_ONLY_MNEMONIC_24 =
+  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art";
+const TEST_PASSWORD = "test-only-password";
+
+describe("extension wallet controller", () => {
+  it("creates a vault, requires backup confirmation, then unlocks on Preview (testnet)", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, { autoLockMs: 15 * 60 * 1000 });
+    await wallet.hydrate();
+    expect(wallet.snapshot().screen).toBe("welcome");
+    expect(wallet.snapshot().networkLabel).toBe("Preview (testnet)");
+    expect(wallet.snapshot().note).toMatch(/testnet/i);
+
+    await wallet.create(TEST_PASSWORD);
+    const shown = wallet.pendingMnemonic();
+    expect(shown?.split(" ")).toHaveLength(24);
+    expect(wallet.snapshot().screen).toBe("show-backup");
+    expect(wallet.snapshot().mnemonicToConfirm).toBe(shown);
+
+    const stored = await store.read();
+    expect(stored).not.toBeNull();
+    expect(isEncryptedVault(stored!.vault)).toBe(true);
+    expect(JSON.stringify(stored).includes(shown!)).toBe(false);
+    expect(stored!.backupConfirmed).toBe(false);
+    expect(stored!.networkId).toBe("preview");
+
+    await expect(wallet.confirmBackup("abandon abandon abandon")).rejects.toThrow(/does not match/i);
+    await wallet.confirmBackup(shown!);
+    expect((await store.read())!.backupConfirmed).toBe(true);
+
+    wallet.lock();
+    expect(wallet.snapshot().screen).toBe("unlock");
+    await wallet.unlock(TEST_PASSWORD);
+    const snap = wallet.snapshot();
+    expect(snap.screen).toBe("home");
+    expect(snap.locked).toBe(false);
+    expect(snap.networkLabel).toBe("Preview (testnet)");
+    expect(snap.addresses?.unshielded.startsWith("mn_addr_preview1")).toBe(true);
+    expect(snap.addresses?.shielded.startsWith("mn_shield-addr_preview1")).toBe(true);
+    expect(snap.addresses?.dust.startsWith("mn_dust_preview1")).toBe(true);
+  });
+
+  it("imports the test-vector mnemonic and auto-locks after idle time", async () => {
+    const store = new MemoryWalletStore();
+    let now = 1_000_000;
+    const wallet = new ExtensionWallet(store, {
+      autoLockMs: 1_000,
+      now: () => now,
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().screen).toBe("home");
+    expect(wallet.snapshot().addresses?.unshielded.startsWith("mn_addr_preview1")).toBe(true);
+
+    now += 999;
+    expect(wallet.checkAutoLock()).toBe(false);
+    expect(wallet.snapshot().locked).toBe(false);
+
+    now += 2;
+    expect(wallet.checkAutoLock()).toBe(true);
+    expect(wallet.snapshot().screen).toBe("unlock");
+    expect(wallet.snapshot().addresses).toBeNull();
+  });
+
+  it("rejects a wrong unlock password and does not store the mnemonic", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await expect(wallet.unlock("wrong-password")).rejects.toThrow();
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
+    expect(stored.toLowerCase().includes(TEST_PASSWORD.toLowerCase())).toBe(false);
+  });
+});

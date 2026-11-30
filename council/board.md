@@ -61,11 +61,13 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 
 ## Claims
 
-- **GROK-SHADE-6** (`grok/GROK-SHADE-6-bech32m-addresses`) — claimed by
-  Grok swarm, 2026-11-30. Official Bech32m encode/decode via
-  `@midnightntwrk/wallet-sdk-address-format@4.0.1` and ledger-v9
-  1.0.2, built from HD seeds. Offline / unit tests only; no chain
-  sync or mainnet use.
+- **GROK-SHADE-7** (`grok/GROK-SHADE-7-extension-shell`) — claimed by
+  Grok swarm, 2026-11-30. MV3 extension shell: create / import /
+  backup-confirm / lock / unlock / auto-lock on `@shade-wallet/core`.
+  Preview (testnet) only. No chain sync, no send, no mainnet.
+- **GROK-SHADE-6** (`grok/GROK-SHADE-6-bech32m-addresses`) — done,
+  merged as PR #4 (`f02f679`) on 2026-11-30 after `npm test` 29/29 and
+  `tsc` passed on `e571e7a`.
 - **GROK-SHADE-5** (`grok/GROK-SHADE-5-mit-license`) — done, merged as
   PR #3 (`28b8626`) on 2026-11-30 after `npm test` 25/25 and `tsc`
   passed on `9506c61`.
@@ -76,7 +78,7 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 ## Queue (in order)
 
 1. Phase 0 decisions + threat model — done in PR #1; MIT license in GROK-SHADE-5
-2. Phase 1 local vault — core package merged in PR #2; extension shell still open
+2. Phase 1 local vault — core package merged in PR #2; extension shell in GROK-SHADE-7
 3. Phase 2 Preview balances — unshielded / shielded / DUST
 4. Phase 3 send / receive on Preview, verified live
 5. Phase 4 dApp connect + approve

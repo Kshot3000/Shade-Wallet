@@ -94,8 +94,7 @@ earlier owner-merges line for Grok PRs.
 
 ## GROK-SHADE-6 — Official Bech32m address encode / decode
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-6-bech32m-addresses`.
+**Status:** done, merged as PR #4 (`f02f679`) on 2026-11-30.
 
 **Deliverable:** `@shade-wallet/core` encodes and decodes unshielded,
 shielded, and DUST addresses with
@@ -104,4 +103,17 @@ shielded, and DUST addresses with
 Unit tests only, labelled by network (Preview = testnet; mainnet
 prefix coverage is offline on the public BIP39 test vector, never
 synced or signed). Simulated has no addresses.
+
+
+## GROK-SHADE-7 — Extension shell (MV3)
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-7-extension-shell`.
+
+**Deliverable:** a Chrome / Brave Manifest V3 extension that uses
+`@shade-wallet/core` for create, import, backup confirmation, lock,
+unlock, and a 15-minute auto-lock. Network is Preview, labelled
+testnet. No indexer sync, no send, no mainnet, no invented balances.
+
+Load unpacked from `apps/extension/dist` after `npm run build:extension`.
 
