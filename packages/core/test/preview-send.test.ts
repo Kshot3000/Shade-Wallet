@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MainnetGatedError, SendError } from "../src/errors.js";
 import { resolveProofServerUrl } from "../src/proof-server.js";
-import { assertPreviewSendAllowed, assertPreviewUnshieldedAddress, previewUnshieldedReceiver, sendUnshieldedPreviewSimulated } from "../src/preview-send.js";
+import { assertPreviewSendAllowed, assertPreviewUnshieldedAddress, previewUnshieldedReceiver, sendUnshieldedPreviewSimulated, estimateUnshieldedPreviewFeeSimulated } from "../src/preview-send.js";
 
 const PREVIEW = "mn_addr_preview19kxg8sxrsty37elmm6yd68tuy7prryjst2r48eapf2fdtd8z4gpq8xczf2";
 const MAINNET = "mn_addr19kxg8sxrsty37elmm6yd68tuy7prryjst2r48eapf2fdtd8z4gpqunjqeq";
@@ -45,6 +45,32 @@ describe("Preview (testnet) send with a simulated prover", () => {
       sendUnshieldedPreviewSimulated(MAINNET, 1_000_000n, {
         kind: "simulated",
         proveAndSubmit: async () => "should-not-run",
+      }),
+    ).rejects.toThrow(MainnetGatedError);
+  });
+});
+
+describe("Preview (testnet) DUST fee estimate with a simulated estimator", () => {
+  it("returns a labelled simulated fee and does not contact a proof server", async () => {
+    const result = await estimateUnshieldedPreviewFeeSimulated(PREVIEW, 1_000_000n, {
+      kind: "simulated",
+      estimateFee: async ({ to, amount }) => {
+        expect(to).toBe(PREVIEW);
+        expect(amount).toBe(1_000_000n);
+        return 42_000_000_000_000n;
+      },
+    });
+    expect(result.kind).toBe("simulated");
+    expect(result.source).toBe("simulated");
+    expect(result.networkLabel).toBe("Preview (testnet)");
+    expect(result.fee).toBe("42000000000000");
+  });
+
+  it("refuses a mainnet destination even when the estimator is simulated", async () => {
+    await expect(
+      estimateUnshieldedPreviewFeeSimulated(MAINNET, 1_000_000n, {
+        kind: "simulated",
+        estimateFee: async () => 1n,
       }),
     ).rejects.toThrow(MainnetGatedError);
   });

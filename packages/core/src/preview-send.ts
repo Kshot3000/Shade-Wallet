@@ -478,3 +478,145 @@ async function registerDustIfNeeded(
   await new Promise((resolve) => setTimeout(resolve, 15_000));
   return txId;
 }
+
+export type PreviewFeeEstimate = {
+  networkId: "preview";
+  networkLabel: "Preview (testnet)";
+  kind: "testnet" | "simulated";
+  source: "facade-estimate" | "simulated";
+  fee: string;
+  to: string;
+  amount: string;
+};
+
+export type SimulatedPreviewFeeEstimator = {
+  kind: "simulated";
+  estimateFee: (input: { to: string; amount: bigint }) => Promise<bigint>;
+};
+
+/**
+ * Estimate the DUST fee for an unshielded Preview transfer through a
+ * clearly labelled simulated estimator. Unit tests use this so they do
+ * not start a proof server or touch the indexer. Mainnet is refused.
+ */
+export async function estimateUnshieldedPreviewFeeSimulated(
+  destination: string,
+  amount: bigint,
+  estimator: SimulatedPreviewFeeEstimator,
+): Promise<PreviewFeeEstimate> {
+  if (estimator.kind !== "simulated") {
+    throw new SendError("This helper only accepts a clearly labelled simulated fee estimator.");
+  }
+  assertPreviewSendAllowed();
+  if (amount <= 0n) {
+    throw new SendError("The send amount must be greater than zero.");
+  }
+  const to = assertPreviewUnshieldedAddress(destination);
+  const fee = await estimator.estimateFee({ to, amount });
+  if (fee < 0n) {
+    throw new SendError("The simulated fee estimator returned a negative fee.");
+  }
+  return {
+    networkId: "preview",
+    networkLabel: "Preview (testnet)",
+    kind: "simulated",
+    source: "simulated",
+    fee: fee.toString(),
+    to,
+    amount: amount.toString(),
+  };
+}
+
+/**
+ * Build an unshielded Preview transfer without paying fees, ask the
+ * facade for the total DUST fee (transfer plus balancing), then revert
+ * the recipe so nothing is signed or submitted. Mainnet is refused.
+ * Proving is not required for this estimate.
+ */
+export async function estimateUnshieldedPreviewFee(
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options: PreviewSendOptions = {},
+): Promise<PreviewFeeEstimate> {
+  assertPreviewSendAllowed();
+  if (amount <= 0n) {
+    throw new SendError("The send amount must be greater than zero.");
+  }
+  const to = assertPreviewUnshieldedAddress(destination);
+  const config = buildPreviewSyncConfig(
+    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
+  );
+  const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
+  const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
+  const report = options.onStatus ?? (() => undefined);
+  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
+  const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
+  const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
+  let facade: WalletFacade | undefined;
+  report("starting");
+  try {
+    facade = await openFacade(config, keystore);
+    await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+    report("syncing");
+    const state = await waitForSync(facade, syncTimeoutMs, options.signal);
+    const available = nightBalance(state);
+    if (available < amount) {
+      throw new SendError(
+        `Insufficient Preview (testnet) tNIGHT: available ${available} subunits, tried to estimate a send of ${amount}.`,
+      );
+    }
+    report("building");
+    const now = options.now ?? Date.now;
+    const ttl = new Date(now() + ttlMs);
+    const receiver = previewUnshieldedReceiver(to);
+    const recipe = await facade.transferTransaction(
+      [
+        {
+          type: "unshielded",
+          outputs: [{ type: NIGHT_RAW, receiverAddress: receiver, amount }],
+        },
+      ],
+      { ttl, payFees: false },
+    );
+    try {
+      const tx = "transaction" in recipe ? recipe.transaction : undefined;
+      if (!tx) {
+        throw new SendError("The facade did not return a transaction to estimate a fee for.");
+      }
+      const fee = await facade.estimateTransactionFee(tx, { ttl, currentTime: new Date(now()) });
+      return {
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "testnet",
+        source: "facade-estimate",
+        fee: fee.toString(),
+        to,
+        amount: amount.toString(),
+      };
+    } finally {
+      try {
+        await facade.revert(recipe, "Shade fee estimate only; nothing was signed.");
+      } catch {
+        // A failed revert should not hide the estimate.
+      }
+    }
+  } catch (err) {
+    if (err instanceof SendError || err instanceof NetworkError || err instanceof MainnetGatedError) {
+      throw err;
+    }
+    const message = err instanceof Error ? err.message : "unknown error";
+    throw new SendError(`Preview (testnet) fee estimate failed: ${message}`);
+  } finally {
+    wipeBytes(masterSeed);
+    wipeDerivedSeeds(roleSeeds);
+    if (facade) {
+      try {
+        await facade.stop();
+      } catch {
+        // Stopping a half-started facade should not hide the estimate error.
+      }
+    }
+  }
+}
+
