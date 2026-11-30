@@ -187,3 +187,4 @@ export async function registerPreviewDustSimulated(
 }
 
 export type { PreviewSendStatus };
+export type { NightCoinLike };
