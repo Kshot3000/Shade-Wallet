@@ -49,3 +49,33 @@ backup confirmation, wrong-password handling, lock / auto-lock,
 unlock, import with a testnet seed, address display. Each item:
 steps, expected result, and how Hermes could run it on a real PC
 later. Testnet seeds only — invent example flows, never real seeds.
+
+## GROK-SHADE-4 — Wallet core: vault, HD seeds, network gate
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-4-wallet-core`.
+
+**Deliverable:** `@shade-wallet/core` via PR, with unit tests.
+
+- 24-word BIP39 create / validate / import (English wordlist)
+- Encrypted vault at rest: scrypt + AES-256-GCM, no plaintext seed in
+  the stored document
+- HD derivation through `@midnightntwrk/wallet-sdk-hd@4.0.0`
+  (`WalletSeeds.fromMasterSeed`, coin type 2400)
+- Network catalog: `undeployed` (local), `preview` / `preprod`
+  (testnet), `simulated` (simulated, Shade-only, offline), `mainnet`
+  catalogued but gated (no sync / sign / broadcast)
+- Local proof-server default `http://127.0.0.1:6301`; reject `:6300`
+- Test mnemonics are official BIP39 test vectors only, labelled
+  test-only
+
+This starts Plan Phase 1 (vault / keys) without an extension shell yet.
+Preview / testnet only. No mainnet funds, no real seeds, no API keys.
+
+**Note on GROK-SHADE-1:** the 2026-11-30 stack sweep, official package
+pins, and the SDK-inside-Shade + Connector-for-dApps recommendation
+are already in `docs/STACK.md`, `docs/GAP_AUDIT.md`, and
+`docs/adr/0001-phase-0-decisions.md` (PR #1). A remaining public-info
+look at how Lace structures its extension can still be a follow-up
+under GROK-SHADE-1 if wanted.
+

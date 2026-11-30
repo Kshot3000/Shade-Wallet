@@ -17,3 +17,7 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+# Tooling
+coverage/
+*.tsbuildinfo
