@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Shade \u2014 Cardano Midnight Privacy Wallet",
+  "short_name": "Shade",
+  "version": "1.0.0",
+  "description": "A Phantom-inspired zero-knowledge privacy wallet for Cardano's Midnight Network (NIGHT, DUST, Zswap, Selective Disclosure).",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Shade \u2014 Midnight Privacy Wallet",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ]
+}

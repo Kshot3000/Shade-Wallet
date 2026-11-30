@@ -22,6 +22,15 @@ not when the UI renders or a simulator passes.
 - No token swaps, staking, or in-wallet dApp store
 - No custodial anything — keys stay on the user's device
 
+## Design reference
+
+Adopted 2026-11-30: Gemini's design suite in
+[`design/gemini-suite/`](../design/gemini-suite/) is Shade's visual
+reference — design tokens, DUST Fee Battery, shielded / unshielded
+filtering, ZK IDs surface, popup layout. Audit and adoption terms:
+[`design/AUDIT.md`](../design/AUDIT.md). Design reference only; the
+real wallet is built fresh against Preview.
+
 ## Phase 0 — Decisions & threat model
 
 Decisions to make and record here before code:

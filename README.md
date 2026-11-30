@@ -9,9 +9,20 @@ including the shielded parts.
 
 > **Status: Plan / scaffold only (2026-11-30)**
 > This repo was created on 2026-11-30 and currently contains only this
-> README and the plan in [`docs/PLAN.md`](docs/PLAN.md).
+> README, the plan in [`docs/PLAN.md`](docs/PLAN.md), and a design
+> reference under [`design/`](design/).
 > No wallet code, no binaries, and no working wallet yet. Nothing here
 > should be used with real funds.
+
+## Design
+
+Gemini's multi-platform design suite (website / desktop / extension /
+Android frames, shared design tokens, and the DUST Fee Battery UI) is
+kept in [`design/gemini-suite/`](design/gemini-suite/) as the visual
+reference for the real build. It is a **mock with invented demo
+data — not a wallet**. Read [`design/AUDIT.md`](design/AUDIT.md)
+before using anything from it: it records what was adopted, what was
+clean, and what must be fixed before any public or live use.
 
 ## What it will be
 

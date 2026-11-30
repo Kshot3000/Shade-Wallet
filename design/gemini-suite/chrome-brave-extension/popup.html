@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shade — Midnight Privacy Wallet</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <button id="accBtn" class="acc-btn" title="Switch Account">
+      <span id="accAvatar" class="avatar">S1</span>
+      <span id="accName">Main Vault</span>
+      <span>▾</span>
+    </button>
+    <div class="hdr-actions">
+      <button id="copyBtn" class="icon-btn" title="Copy Shielded Address">❐</button>
+      <button id="maskBtn" class="icon-btn" title="Toggle Balance Privacy">👁</button>
+    </div>
+  </header>
+
+  <main id="content" class="content"></main>
+
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="home"><span>⌂</span><span>Home</span></button>
+    <button class="nav-btn" data-tab="zk"><span>◈</span><span>ZK IDs</span></button>
+    <button class="nav-btn" data-tab="swap"><span>⇄</span><span>Swap</span></button>
+    <button class="nav-btn" data-tab="activity"><span>⚡</span><span>Activity</span></button>
+    <button class="nav-btn" data-tab="settings"><span>⚙</span><span>Prefs</span></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

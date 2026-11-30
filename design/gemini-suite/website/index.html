@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shade — Cardano Midnight Privacy Wallet & Design Suite</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0A0A0F',
+            surface: '#13131D',
+            card: '#1B1B29',
+            cardHover: '#232336',
+            phantom: '#AB9FF2',
+            phantomDeep: '#7C6BFF',
+            shield: '#38BDF8',
+            dust: '#34D399',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #0A0A0F;
+      --bg-surface: #13131D;
+      --bg-card: #1B1B29;
+      --phantom: #AB9FF2;
+      --phantom-deep: #7C6BFF;
+      --shield: #38BDF8;
+      --dust: #34D399;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0A0A0F;
+      color: #F4F4FA;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass-panel {
+      background: rgba(19, 19, 29, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(171, 159, 242, 0.14);
+    }
+    .hero-glow {
+      background:
+        radial-gradient(650px circle at 18% 12%, rgba(124, 107, 255, 0.22), transparent 60%),
+        radial-gradient(520px circle at 84% 22%, rgba(56, 189, 248, 0.15), transparent 55%),
+        radial-gradient(500px circle at 50% 85%, rgba(52, 211, 153, 0.09), transparent 60%);
+    }
+    .phantom-btn {
+      background: linear-gradient(135deg, #AB9FF2 0%, #7C6BFF 100%);
+      color: #0B0A14;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.15s ease;
+    }
+    .phantom-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px -6px rgba(124, 107, 255, 0.55);
+    }
+    .phantom-btn:active { transform: translateY(0); }
+    .privacy-blur {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(171, 159, 242, 0.22); border-radius: 999px; }
+    .dust-bar-fill {
+      background: linear-gradient(90deg, #34D399 0%, #38BDF8 60%, #AB9FF2 100%);
+      transition: width 0.35s ease;
+    }
+    .device-shadow {
+      box-shadow:
+        0 30px 90px -20px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(171, 159, 242, 0.18),
+        0 0 60px -15px rgba(124, 107, 255, 0.25);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    .animate-soft-pulse { animation: pulseGlow 2.8s ease-in-out infinite; }
+    input[type="range"] {
+      accent-color: #AB9FF2;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-slate-100">
+
+  <!-- TOP STUDIO SWITCHER BAR -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#0B0B12]/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-phantom to-phantomDeep shadow-lg shadow-phantomDeep/30">
+          <svg class="h-5 w-5 text-[#0B0A14]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.8 2 3 6.1 3 11.4V20c0 .9 1 1.4 1.7.9l2.4-1.7c.5-.3 1.1-.3 1.6 0l1.9 1.4c.8.6 1.9.6 2.7 0l1.9-1.4c.5-.3 1.1-.3 1.6 0l2.4 1.7c.7.5 1.7 0 1.7-.9v-8.6C21 6.1 17.2 2 12 2zm-2.8 9.2c-1 0-1.7-.8-1.7-1.8s.8-1.8 1.7-1.8 1.7.8 1.7 1.8-.7 1.8-1.7 1.8zm5.6 0c-1 0-1.7-.8-1.7-1.8s.8-1.8 1.7-1.8 1.7.8 1.7 1.8-.7 1.8-1.7 1.8z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-extrabold tracking-tight text-white">SHADE</span>
+            <span class="rounded-full bg-phantom/15 px-2 py-0.5 text-[10px] font-semibold text-phantom">Midnight ZK</span>
+          </div>
+          <p class="hidden text-[11px] text-slate-400 sm:block">Cardano Midnight Privacy Wallet Suite</p>
+        </div>
+      </div>
+
+      <!-- Platform Mode Switcher -->
+      <nav aria-label="Platform view switcher" class="flex items-center gap-1 rounded-xl border border-white/10 bg-surface p-1">
+        <button data-platform="website" class="platform-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">Website</button>
+        <button data-platform="desktop" class="platform-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">Desktop App</button>
+        <button data-platform="extension" class="platform-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">Chrome / Brave</button>
+        <button data-platform="android" class="platform-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-all">Android Mobile</button>
+      </nav>
+
+      <!-- Global Quick Controls -->
+      <div class="hidden items-center gap-2 lg:flex">
+        <button id="globalPrivacyBtn" class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-card px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-phantom/40 hover:text-white">
+          <svg class="h-3.5 w-3.5 text-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span id="globalPrivacyLabel">Balances Visible</span>
+        </button>
+        <select id="globalNetworkSelect" aria-label="Select Midnight Network" class="rounded-lg border border-white/10 bg-card px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:border-phantom focus:outline-none">
+          <option value="Midnight Mainnet">Midnight Mainnet</option>
+          <option value="Midnight Testnet">Midnight Testnet</option>
+          <option value="Cardano cNIGHT Bridge">Cardano cNIGHT Bridge</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main id="appRoot" class="min-h-[calc(100vh-58px)]"></main>
+
+  <!-- GLOBAL INTERACTIVE MODAL (Send / Receive / ZK Proof) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div id="modalContent" class="w-full max-w-md rounded-3xl border border-phantom/20 bg-surface p-6 shadow-2xl"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-phantom/30 bg-[#1B1B2D] px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-2xl transition-all duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // SHARED REACTIVE WALLET STATE (Grounded in Cardano Midnight Architecture)
+    // =========================================================================
+    const state = {
+      platform: 'website', // website | desktop | extension | android
+      privacyMask: false,
+      network: 'Midnight Mainnet',
+      accountIndex: 0,
+      desktopTab: 'portfolio',
+      extTab: 'home',
+      extFilter: 'all',
+      androidTab: 'home',
+      androidLocked: false,
+      dustDelegation: true,
+      autoConfirmDapps: false,
+      braveShieldsSync: true,
+      simNightInput: 2500,
+      accounts: [
+        {
+          name: 'Main Vault',
+          tag: 'Shielded + Public',
+          avatarBg: 'from-[#AB9FF2] to-[#7C6BFF]',
+          shieldedAddr: 'mn_shield1q9x7k4m2p8v5z0w3r6t8y2u4i6o8p0a2s4d6f8g',
+          unshieldedAddr: 'mn_pub1z4c8v2b6n0m9k7j5h3g1f4d2s8a6q0w2e4r6t',
+          cardanoBridgeAddr: 'addr1q8k9m2p4v7x0z3w6r9t2y5u8i1o4p7a0s3d6f'
+        },
+        {
+          name: 'ZK Trading Desk',
+          tag: 'Zswap Private',
+          avatarBg: 'from-[#38BDF8] to-[#6366F1]',
+          shieldedAddr: 'mn_shield1p2w8e4r6t0y2u4i6o8p0l2k4j6h8g0f2d4s6a',
+          unshieldedAddr: 'mn_pub1x9c7v5b3n1m0q2w4e6r8t0y2u4i6o8p0a2s4d',
+          cardanoBridgeAddr: 'addr1q5m3n7b9v1c3x5z7a9s1d3f5g7h9j1k3l5p7q'
+        },
+        {
+          name: 'SPO Governance',
+          tag: 'Cardano Validator',
+          avatarBg: 'from-[#34D399] to-[#0EA5E9]',
+          shieldedAddr: 'mn_shield1k8j6h4g2f0d8s6a4p2o0i8u6y4t2r0e8w6q4',
+          unshieldedAddr: 'mn_pub1m2n4b6v8c0x2z4l6k8j0h2g4f6d8s0a2p4o6i',
+          cardanoBridgeAddr: 'addr1q2w4e6r8t0y2u4i6o8p0a2s4d6f8g0h2j4k6l'
+        }
+      ],
+      tokens: [
+        {
+          id: 'night',
+          symbol: 'NIGHT',
+          name: 'Midnight Native Token',
+          ledger: 'Unshielded',
+          balance: 4850.00,
+          unitNote: '1 NIGHT = 10^6 STAR',
+          price: 0.42,
+          change: +6.4,
+          color: '#AB9FF2',
+          badge: 'Generates DUST'
+        },
+        {
+          id: 'zusd',
+          symbol: 'zUSD',
+          name: 'Shielded Midnight Dollar',
+          ledger: 'Shielded',
+          balance: 1620.50,
+          unitNote: 'Zswap Private Pool',
+          price: 1.00,
+          change: +0.01,
+          color: '#38BDF8',
+          badge: 'ZK Shielded'
+        },
+        {
+          id: 'cnight',
+          symbol: 'cNIGHT',
+          name: 'Cardano Bridged NIGHT',
+          ledger: 'Unshielded',
+          balance: 1200.00,
+          unitNote: 'DustRegistration Active',
+          price: 0.42,
+          change: +6.4,
+          color: '#818CF8',
+          badge: 'Cardano Bridge'
+        },
+        {
+          id: 'zbtc',
+          symbol: 'zBTC',
+          name: 'Shielded Wrapped BTC',
+          ledger: 'Shielded',
+          balance: 0.042,
+          unitNote: 'Compact Confidential Asset',
+          price: 89400.00,
+          change: +2.1,
+          color: '#F59E0B',
+          badge: 'ZK Shielded'
+        },
+        {
+          id: 'ada',
+          symbol: 'ADA',
+          name: 'Cardano Partner Asset',
+          ledger: 'Unshielded',
+          balance: 940.00,
+          unitNote: 'Cardano L1 Settlement',
+          price: 0.78,
+          change: +3.8,
+          color: '#60A5FA',
+          badge: 'Partner Chain'
+        }
+      ],
+      dust: {
+        current: 21420, // DUST balance (renewable up to 5 DUST per NIGHT)
+        cap: 24250,     // 4850 NIGHT * 5 DUST
+        ratePerHour: 144.3
+      },
+      credentials: [
+        {
+          id: 'cred-1',
+          title: 'Accredited Investor ZK Pass',
+          issuer: 'Midnight Compliance Registry',
+          type: 'Selective Disclosure',
+          status: 'Verified · Reusable',
+          accent: 'from-phantom/30 to-shield/20',
+          hash: 'zkp_9f2a...48c1'
+        },
+        {
+          id: 'cred-2',
+          title: 'Glacier Drop Genesis Badge',
+          issuer: 'Midnight Network Foundation',
+          type: 'Soulbound Shielded NFT',
+          status: 'Claimed · Unexpiring',
+          accent: 'from-dust/30 to-phantomDeep/20',
+          hash: 'nft_4b7e...90d2'
+        },
+        {
+          id: 'cred-3',
+          title: 'Cardano SPO Validator Key',
+          issuer: 'Midnight Partner Consensus',
+          type: 'Compact Governance Proof',
+          status: 'Active Epoch #114',
+          accent: 'from-shield/30 to-indigo-500/20',
+          hash: 'spo_1c8a...77f0'
+        },
+        {
+          id: 'cred-4',
+          title: 'Age & Jurisdiction Proof (18+)',
+          issuer: 'Zero-Knowledge ID Vault',
+          type: 'Selective Disclosure',
+          status: 'Private Local State',
+          accent: 'from-purple-500/30 to-pink-500/20',
+          hash: 'zkid_7e1b...33a4'
+        }
+      ],
+      activity: [
+        {
+          id: 'tx-1',
+          type: 'Shielded Swap',
+          title: 'Zswap Private Swap',
+          detail: '500 NIGHT → 210.00 zUSD',
+          fee: '1.24 DUST (0 NIGHT)',
+          privacy: 'Shielded',
+          time: '12m ago',
+          amountDisplay: '+210.00 zUSD',
+          positive: true
+        },
+        {
+          id: 'tx-2',
+          type: 'DUST Recharge',
+          title: 'DUST Battery Accrued',
+          detail: 'Auto-generated from 4,850 NIGHT UTXOs',
+          fee: 'Protocol Native',
+          privacy: 'Shielded',
+          time: '1h ago',
+          amountDisplay: '+144.3 DUST',
+          positive: true
+        },
+        {
+          id: 'tx-3',
+          type: 'Selective Disclosure',
+          title: 'ZK Eligibility Proof Shared',
+          detail: 'Proved Accredited Status to Compact DEX',
+          fee: '0.45 DUST',
+          privacy: 'ZK Proof',
+          time: '4h ago',
+          amountDisplay: 'Verified',
+          positive: true
+        },
+        {
+          id: 'tx-4',
+          type: 'Cardano Bridge',
+          title: 'cNIGHT DustRegistration',
+          detail: 'Registered Cardano reward key on Midnight',
+          fee: '0.80 DUST',
+          privacy: 'Unshielded',
+          time: 'Yesterday',
+          amountDisplay: '1,200 cNIGHT',
+          positive: true
+        }
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatUsd(val) {
+      return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatNum(val, dec = 2) {
+      return Number(val).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function totalPortfolioUsd() {
+      return state.tokens.reduce((sum, t) => sum + t.balance * t.price, 0);
+    }
+    function currentAccount() {
+      return state.accounts[state.accountIndex];
+    }
+    function shortAddr(addr) {
+      return addr.slice(0, 11) + '…' + addr.slice(-6);
+    }
+    function dustPct() {
+      const cap = Math.max(1, state.dust.cap);
+      return Math.min(100, Math.round((state.dust.current / cap) * 100));
+    }
+    function maskCls() {
+      return state.privacyMask ? 'privacy-blur' : '';
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label + ' copied'); } catch (e) { showToast('Copy ready'); }
+      document.body.removeChild(ta);
+    }
+    function tokenIconSvg(t) {
+      return `<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold text-[#0B0A14] shadow-inner" style="background: linear-gradient(135deg, ${t.color}, #1F1F32); color: #fff; border: 1px solid ${t.color}55;">
+        ${t.symbol.slice(0, 2)}
+      </div>`;
+    }
+    function qrSvgMarkup() {
+      // Deterministic crisp vector QR code matrix for Receive modal
+      const cells = [
+        '11111110101001111111',
+        '10000010010101000001',
+        '10111010111001011101',
+        '10111010001101011101',
+        '10111010100101011101',
+        '10000010110001000001',
+        '11111110101011111111',
+        '00000000110100000000',
+        '10110111001011010110',
+        '01001001110100101001',
+        '11101110101110110101',
+        '00110001010011001010',
+        '10101110111001110111',
+        '00000000100110100010',
+        '11111110011010111001',
+        '10000010100101001110',
+        '10111010111011100101',
+        '10111010010100111010',
+        '10000010101010010111',
+        '11111110110101101001'
+      ];
+      let rects = '';
+      cells.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          if (row[x] === '1') {
+            rects += `<rect x="${x * 8 + 10}" y="${y * 8 + 10}" width="7" height="7" rx="1.5" fill="#0B0A14"/>`;
+          }
+        }
+      });
+      return `<svg viewBox="0 0 180 180" class="mx-auto h-40 w-40 rounded-2xl bg-white p-2 shadow-lg">${rects}</svg>`;
+    }
+
+    // =========================================================================
+    // MODALS (SEND / RECEIVE / SELECTIVE DISCLOSURE PROOF / SWAP CONFIRM)
+    // =========================================================================
+    function openModal(type) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const content = document.getElementById('modalContent');
+      const acc = currentAccount();
+
+      if (type === 'send') {
+        const options = state.tokens.map(t => `<option value="${t.id}">${t.symbol} — ${t.ledger} (Bal: ${formatNum(t.balance, t.id === 'zbtc' ? 4 : 2)})</option>`).join('');
+        content.innerHTML = `
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Send Midnight Asset</h3>
+            <button data-close-modal class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
+          </div>
+          <form id="sendForm" class="space-y-3.5">
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-400">Asset & Ledger Pool</label>
+              <select id="sendTokenId" class="w-full rounded-xl border border-white/10 bg-card px-3 py-2.5 text-sm text-white focus:border-phantom focus:outline-none">${options}</select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-400">Recipient Address (Shielded or Unshielded)</label>
+              <input id="sendRecipient" type="text" value="mn_shield1q7x2k9m4p6v8z0w2r4t6y8u0" required class="w-full rounded-xl border border-white/10 bg-card px-3 py-2.5 font-mono text-xs text-white focus:border-phantom focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-400">Amount</label>
+              <input id="sendAmount" type="number" step="any" min="0.0001" value="50" required class="w-full rounded-xl border border-white/10 bg-card px-3 py-2.5 text-sm font-semibold text-white focus:border-phantom focus:outline-none" />
+            </div>
+            <div class="rounded-xl border border-dust/25 bg-dust/10 p-3 text-xs">
+              <div class="flex items-center justify-between text-dust">
+                <span class="font-semibold">Estimated Network Fee</span>
+                <span class="font-mono font-bold">0.85 DUST (0 NIGHT)</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-300">Powered by your renewable DUST battery. Your principal NIGHT balance stays untouched.</p>
+            </div>
+            <button type="submit" class="phantom-btn w-full rounded-xl py-3 text-sm">Sign & Broadcast ZK Transaction</button>
+          </form>
+        `;
+      } else if (type === 'receive') {
+        content.innerHTML = `
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Receive on Midnight</h3>
+            <button data-close-modal class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
+          </div>
+          <div class="mb-4 text-center">
+            ${qrSvgMarkup()}
+            <p class="mt-2.5 text-xs text-slate-400">${acc.name} · ${state.network}</p>
+          </div>
+          <div class="space-y-2.5">
+            <div class="rounded-xl border border-shield/30 bg-card p-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-shield">Shielded Zswap Address (Private)</span>
+                <button data-copy="${acc.shieldedAddr}" data-copy-label="Shielded address" class="rounded-md bg-shield/15 px-2 py-0.5 text-[11px] font-semibold text-shield hover:bg-shield/25">Copy</button>
+              </div>
+              <p class="mt-1 break-all font-mono text-[11px] text-slate-300">${acc.shieldedAddr}</p>
+            </div>
+            <div class="rounded-xl border border-phantom/25 bg-card p-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-phantom">Unshielded NIGHT Address (Public)</span>
+                <button data-copy="${acc.unshieldedAddr}" data-copy-label="Unshielded address" class="rounded-md bg-phantom/15 px-2 py-0.5 text-[11px] font-semibold text-phantom hover:bg-phantom/25">Copy</button>
+              </div>
+              <p class="mt-1 break-all font-mono text-[11px] text-slate-300">${acc.unshieldedAddr}</p>
+            </div>
+          </div>
+        `;
+      } else if (type === 'proof') {
+        content.innerHTML = `
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Selective Disclosure Proof</h3>
+            <button data-close-modal class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
+          </div>
+          <p class="mb-4 text-xs leading-relaxed text-slate-300">Generate a Compact ZK-SNARK proof to verify compliance or eligibility without revealing your underlying wallet balances or identity.</p>
+          <form id="proofForm" class="space-y-3.5">
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-400">Disclosure Statement</label>
+              <select id="proofType" class="w-full rounded-xl border border-white/10 bg-card px-3 py-2.5 text-sm text-white focus:border-phantom focus:outline-none">
+                <option value="Accredited Investor Eligibility">Accredited Investor Eligibility (No Balance Leak)</option>
+                <option value="Jurisdiction Compliance (US / EU)">Jurisdiction Compliance Proof (Compact ZK)</option>
+                <option value="Auditor Read-Only View Key">Authorized Auditor Selective View Proof</option>
+                <option value="Minimum NIGHT Collateral (>1,000)">Prove Collateral ≥ 1,000 NIGHT (Hidden Exact Amount)</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-400">Verifier DApp / Auditor</label>
+              <input id="proofVerifier" type="text" value="Midnight Private Lending Protocol" required class="w-full rounded-xl border border-white/10 bg-card px-3 py-2.5 text-xs text-white focus:border-phantom focus:outline-none" />
+            </div>
+            <div id="proofResultBox" class="hidden rounded-xl border border-dust/30 bg-dust/10 p-3 font-mono text-[11px] text-dust"></div>
+            <button type="submit" class="phantom-btn w-full rounded-xl py-3 text-sm">Generate Local ZK-SNARK Proof</button>
+          </form>
+        `;
+      }
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      bindModalEvents();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function bindModalEvents() {
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+      document.querySelectorAll('[data-copy]').forEach(b => {
+        b.addEventListener('click', () => copyText(b.dataset.copy, b.dataset.copyLabel || 'Value'));
+      });
+      const sendForm = document.getElementById('sendForm');
+      if (sendForm) {
+        sendForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const tokenId = document.getElementById('sendTokenId').value;
+          const amount = parseFloat(document.getElementById('sendAmount').value);
+          const recipient = document.getElementById('sendRecipient').value.trim();
+          const token = state.tokens.find(t => t.id === tokenId);
+          if (!token || isNaN(amount) || amount <= 0) return;
+          if (amount > token.balance) {
+            showToast('Insufficient ' + token.symbol + ' balance');
+            return;
+          }
+          token.balance = Math.max(0, +(token.balance - amount).toFixed(4));
+          state.dust.current = Math.max(0, +(state.dust.current - 0.85).toFixed(2));
+          state.activity.unshift({
+            id: 'tx-' + Date.now(),
+            type: token.ledger === 'Shielded' ? 'Shielded Send' : 'Unshielded Send',
+            title: `Sent ${token.symbol}`,
+            detail: `To ${shortAddr(recipient)}`,
+            fee: '0.85 DUST (0 NIGHT)',
+            privacy: token.ledger,
+            time: 'Just now',
+            amountDisplay: `-${formatNum(amount, token.id === 'zbtc' ? 4 : 2)} ${token.symbol}`,
+            positive: false
+          });
+          closeModal();
+          render();
+          showToast(`Sent ${amount} ${token.symbol} using 0.85 DUST`);
+        });
+      }
+      const proofForm = document.getElementById('proofForm');
+      if (proofForm) {
+        proofForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const pType = document.getElementById('proofType').value;
+          const verifier = document.getElementById('proofVerifier').value.trim();
+          const hash = 'zkp_0x' + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
+          state.dust.current = Math.max(0, +(state.dust.current - 0.42).toFixed(2));
+          state.activity.unshift({
+            id: 'tx-' + Date.now(),
+            type: 'Selective Disclosure',
+            title: pType,
+            detail: `Verified for ${verifier}`,
+            fee: '0.42 DUST',
+            privacy: 'ZK Proof',
+            time: 'Just now',
+            amountDisplay: 'Verified',
+            positive: true
+          });
+          const box = document.getElementById('proofResultBox');
+          box.classList.remove('hidden');
+          box.innerHTML = `<div class="font-semibold text-white">Proof Generated Locally (Zero Data Exposed)</div><div class="mt-1 break-all">${hash}</div>`;
+          render();
+          showToast('Selective Disclosure Proof logged');
+        });
+      }
+    }
+
+    function executeQuickSwap(fromId, toId, fromAmount) {
+      const fromTok = state.tokens.find(t => t.id === fromId);
+      const toTok = state.tokens.find(t => t.id === toId);
+      if (!fromTok || !toTok || fromId === toId) {
+        showToast('Choose two different tokens');
+        return;
+      }
+      const amt = parseFloat(fromAmount);
+      if (isNaN(amt) || amt <= 0 || amt > fromTok.balance) {
+        showToast('Enter a valid amount within balance');
+        return;
+      }
+      const outAmt = (amt * fromTok.price) / toTok.price;
+      fromTok.balance = +(fromTok.balance - amt).toFixed(4);
+      toTok.balance = +(toTok.balance + outAmt).toFixed(4);
+      state.dust.current = Math.max(0, +(state.dust.current - 1.15).toFixed(2));
+      state.activity.unshift({
+        id: 'tx-' + Date.now(),
+        type: 'Shielded Swap',
+        title: `Swapped ${fromTok.symbol} → ${toTok.symbol}`,
+        detail: `${formatNum(amt, 2)} ${fromTok.symbol} via Zswap Pool`,
+        fee: '1.15 DUST (0 NIGHT)',
+        privacy: 'Shielded',
+        time: 'Just now',
+        amountDisplay: `+${formatNum(outAmt, toTok.id === 'zbtc' ? 4 : 2)} ${toTok.symbol}`,
+        positive: true
+      });
+      render();
+      showToast(`Swapped ${amt} ${fromTok.symbol} → ${formatNum(outAmt, 2)} ${toTok.symbol}`);
+    }
+
+    // =========================================================================
+    // VIEW 1: MARKETING WEBSITE
+    // =========================================================================
+    function renderWebsite() {
+      const simDustCap = state.simNightInput * 5; // 5 DUST per NIGHT cap per Midnight docs
+      const simTxPerWeek = Math.floor(simDustCap / 0.85);
+      const acc = currentAccount();
+      return `
+        <div class="hero-glow">
+          <!-- HERO -->
+          <section class="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:pt-20">
+            <div class="grid items-center gap-12 lg:grid-cols-12">
+              <div class="lg:col-span-7">
+                <div class="inline-flex items-center gap-2 rounded-full border border-phantom/25 bg-phantom/10 px-3.5 py-1.5 text-xs font-semibold text-phantom">
+                  <span class="h-2 w-2 rounded-full bg-dust animate-soft-pulse"></span>
+                  Built for Cardano's Midnight Privacy Chain
+                </div>
+                <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+                  The <span class="bg-gradient-to-r from-phantom via-shield to-dust bg-clip-text text-transparent">Phantom-smooth</span> wallet for programmable privacy.
+                </h1>
+                <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                  Shade brings effortless self-custody to the <a href="https://midnight.network/" target="_blank" rel="noopener" class="text-phantom underline decoration-phantom/40 hover:text-white">Midnight Network</a>. Hold unshielded <strong class="text-white">NIGHT</strong>, regenerate renewable <strong class="text-dust">DUST</strong> automatically, transact confidentially with <strong class="text-shield">Zswap ZK proofs</strong>, and share selective disclosure credentials—across Desktop, Chrome & Brave, and Android.
+                </p>
+
+                <div class="mt-8 flex flex-wrap items-center gap-3">
+                  <button data-jump-platform="extension" class="phantom-btn inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3h8.5M3.9 7.5l4.2 7.3M15.9 16.5L12 21"/></svg>
+                    Try Chrome / Brave Extension
+                  </button>
+                  <button data-jump-platform="desktop" class="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-card px-5 py-3.5 text-sm font-semibold text-white hover:border-phantom/40 hover:bg-cardHover">
+                    Desktop App Preview
+                  </button>
+                  <button data-jump-platform="android" class="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-card px-5 py-3.5 text-sm font-semibold text-white hover:border-shield/40 hover:bg-cardHover">
+                    Android Mobile GUI
+                  </button>
+                </div>
+
+                <!-- Grounded Midnight Metrics Strip -->
+                <div class="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+                  <div>
+                    <div class="text-xl font-extrabold text-white sm:text-2xl">24B NIGHT</div>
+                    <div class="text-xs text-slate-400">Unshielded Native Supply</div>
+                  </div>
+                  <div>
+                    <div class="text-xl font-extrabold text-dust sm:text-2xl">5 DUST / NIGHT</div>
+                    <div class="text-xs text-slate-400">Renewable Fee Battery Cap</div>
+                  </div>
+                  <div>
+                    <div class="text-xl font-extrabold text-shield sm:text-2xl">ZK-SNARKs</div>
+                    <div class="text-xs text-slate-400">Kachina & Compact Contracts</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Mini Phantom-Style Interactive Card -->
+              <div class="lg:col-span-5">
+                <div class="device-shadow mx-auto max-w-[370px] rounded-[30px] border border-phantom/20 bg-surface p-5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${acc.avatarBg} text-xs font-extrabold text-obsidian">S1</div>
+                      <div>
+                        <div class="text-xs font-bold text-white">${acc.name}</div>
+                        <div class="font-mono text-[10px] text-slate-400">${shortAddr(acc.shieldedAddr)}</div>
+                      </div>
+                    </div>
+                    <span class="rounded-full bg-dust/15 px-2.5 py-1 text-[10px] font-semibold text-dust">● ${state.network}</span>
+                  </div>
+
+                  <div class="mt-6 text-center">
+                    <div class="text-xs font-medium text-slate-400">Total Dual-Ledger Balance</div>
+                    <div class="mt-1 text-3xl font-extrabold tracking-tight text-white ${maskCls()}">${formatUsd(totalPortfolioUsd())}</div>
+                    <div class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+                      +$248.12 (+3.4%)
+                    </div>
+                  </div>
+
+                  <!-- Mini DUST Battery -->
+                  <div class="mt-5 rounded-2xl border border-white/10 bg-card p-3">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="font-semibold text-dust">⚡ DUST Fee Battery</span>
+                      <span class="font-mono text-slate-300">${formatNum(state.dust.current, 0)} / ${formatNum(state.dust.cap, 0)} DUST</span>
+                    </div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/50">
+                      <div class="dust-bar-fill h-full rounded-full" style="width:${dustPct()}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Quick Actions -->
+                  <div class="mt-4 grid grid-cols-4 gap-2">
+                    <button data-open-modal="receive" class="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-phantom">
+                      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-phantom/15 text-phantom">↓</span>Receive
+                    </button>
+                    <button data-open-modal="send" class="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-phantom">
+                      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-phantom/15 text-phantom">↑</span>Send
+                    </button>
+                    <button data-jump-platform="extension" class="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-shield">
+                      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-shield/15 text-shield">⇄</span>Swap
+                    </button>
+                    <button data-open-modal="proof" class="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-dust">
+                      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-dust/15 text-dust">◈</span>Proof
+                    </button>
+                  </div>
+
+                  <!-- Mini Token List -->
+                  <div class="mt-4 space-y-2">
+                    ${state.tokens.slice(0, 3).map(t => `
+                      <div class="flex items-center justify-between rounded-2xl bg-card/80 px-3 py-2.5">
+                        <div class="flex items-center gap-2.5">
+                          ${tokenIconSvg(t)}
+                          <div>
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-white">
+                              ${t.symbol}
+                              <span class="rounded px-1.5 py-0.5 text-[9px] font-semibold ${t.ledger === 'Shielded' ? 'bg-shield/15 text-shield' : 'bg-phantom/15 text-phantom'}">${t.ledger}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 ${maskCls()}">${formatNum(t.balance, 2)} ${t.symbol}</div>
+                          </div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-xs font-bold text-white ${maskCls()}">${formatUsd(t.balance * t.price)}</div>
+                          <div class="text-[10px] text-emerald-400">+${t.change}%</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- INTERACTIVE DUST BATTERY SIMULATOR -->
+          <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8">
+              <div class="grid items-center gap-8 lg:grid-cols-12">
+                <div class="lg:col-span-6">
+                  <span class="text-xs font-bold uppercase tracking-wider text-dust">Token-Generates-Resource Model</span>
+                  <h2 class="mt-2 text-2xl font-extrabold text-white sm:text-3xl">Transact without burning your capital.</h2>
+                  <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    On Midnight, holding <strong class="text-white">NIGHT</strong> automatically regenerates <strong class="text-dust">DUST</strong>—a shielded, non-transferable fee resource that acts like a rechargeable battery (up to ~5 DUST per NIGHT after one week). Slide below to estimate your weekly private transaction capacity.
+                  </p>
+                  <div class="mt-6">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                      <span class="text-slate-300">Simulated NIGHT Holdings</span>
+                      <span class="font-mono text-sm text-phantom">${formatNum(state.simNightInput, 0)} NIGHT</span>
+                    </div>
+                    <input id="nightSimSlider" type="range" min="100" max="25000" step="100" value="${state.simNightInput}" class="mt-2 w-full cursor-pointer" />
+                    <div class="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
+                      <span>100 NIGHT</span>
+                      <span>12,500 NIGHT</span>
+                      <span>25,000 NIGHT</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+                  <div class="rounded-2xl border border-dust/25 bg-card p-5">
+                    <div class="text-xs font-semibold text-dust">Max DUST Battery Cap</div>
+                    <div class="mt-2 font-mono text-2xl font-extrabold text-white">${formatNum(simDustCap, 0)} DUST</div>
+                    <div class="mt-1 text-[11px] text-slate-400">1 DUST = 10¹⁵ SPECK · Shielded</div>
+                  </div>
+                  <div class="rounded-2xl border border-shield/25 bg-card p-5">
+                    <div class="text-xs font-semibold text-shield">Estimated Private Txs</div>
+                    <div class="mt-2 font-mono text-2xl font-extrabold text-white">~${formatNum(simTxPerWeek, 0)} txs</div>
+                    <div class="mt-1 text-[11px] text-slate-400">At full charge · 0 NIGHT spent</div>
+                  </div>
+                  <div class="rounded-2xl border border-white/10 bg-card p-5 sm:col-span-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-semibold text-white">Self-Funding DApp Delegation</span>
+                      <span class="rounded-full bg-phantom/15 px-2 py-0.5 text-[10px] font-semibold text-phantom">Compact Ready</span>
+                    </div>
+                    <p class="mt-1.5 text-xs text-slate-400">Delegate DUST without transferring NIGHT ownership so your users interact with zero upfront fees.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MULTI-PLATFORM DESIGN SUITE CARDS -->
+          <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-phantom">One Unified Design System</span>
+                <h2 class="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">Explore Every Platform GUI Live</h2>
+              </div>
+              <p class="max-w-md text-xs text-slate-400">Every button, swap, send, and ZK selective disclosure flow is interactive across all three wallet clients.</p>
+            </div>
+
+            <div class="grid gap-5 md:grid-cols-3">
+              <div class="glass-panel flex flex-col justify-between rounded-3xl p-6 transition hover:border-phantom/40">
+                <div>
+                  <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-phantom/15 text-phantom">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  </div>
+                  <h3 class="mt-4 text-lg font-bold text-white">Desktop Wallet App</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-slate-400">Full-screen macOS, Windows & Linux vault with multi-account sidebar, portfolio analytics, DUST delegation, and Compact DApp permissions.</p>
+                </div>
+                <button data-jump-platform="desktop" class="mt-6 w-full rounded-xl border border-phantom/30 bg-phantom/10 py-2.5 text-xs font-bold text-phantom hover:bg-phantom hover:text-obsidian">Launch Desktop GUI →</button>
+              </div>
+
+              <div class="glass-panel flex flex-col justify-between rounded-3xl p-6 transition hover:border-shield/40">
+                <div>
+                  <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-shield/15 text-shield">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3h8.5M3.9 7.5l4.2 7.3M15.9 16.5L12 21"/></svg>
+                  </div>
+                  <h3 class="mt-4 text-lg font-bold text-white">Chrome & Brave Extension</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-slate-400">Authentic 360×600px Phantom-clone Manifest V3 extension ready to load unpacked in Chrome or Brave with Shields-friendly local ZK proving.</p>
+                </div>
+                <button data-jump-platform="extension" class="mt-6 w-full rounded-xl border border-shield/30 bg-shield/10 py-2.5 text-xs font-bold text-shield hover:bg-shield hover:text-obsidian">Open Extension Popup →</button>
+              </div>
+
+              <div class="glass-panel flex flex-col justify-between rounded-3xl p-6 transition hover:border-dust/40">
+                <div>
+                  <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-dust/15 text-dust">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+                  </div>
+                  <h3 class="mt-4 text-lg font-bold text-white">Android Mobile Wallet</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-slate-400">Material-You dark Android app with fingerprint biometric unlock, bottom navigation, QR receive sheets, and mobile Zswap execution.</p>
+                </div>
+                <button data-jump-platform="android" class="mt-6 w-full rounded-xl border border-dust/30 bg-dust/10 py-2.5 text-xs font-bold text-dust hover:bg-dust hover:text-obsidian">Open Android GUI →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- FOOTER WITH GROUNDED MIDNIGHT LINKS -->
+          <footer class="mt-10 border-t border-white/10 bg-[#07070B] py-10">
+            <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+              <div>
+                <div class="text-sm font-extrabold text-white">SHADE · Midnight Privacy Wallet</div>
+                <p class="mt-1 text-xs text-slate-500">Phantom-inspired UI/UX concept & interactive suite for Cardano's Midnight Network.</p>
+              </div>
+              <div class="flex flex-wrap gap-4 text-xs text-slate-400">
+                <a href="https://midnight.network/" target="_blank" rel="noopener" class="hover:text-phantom">Midnight Network ↗</a>
+                <a href="https://midnight.network/night" target="_blank" rel="noopener" class="hover:text-phantom">NIGHT Tokenomics ↗</a>
+                <a href="https://docs.midnight.network/tokens/overview" target="_blank" rel="noopener" class="hover:text-phantom">Tokens Docs ↗</a>
+                <a href="https://docs.midnight.network/concepts/dust-architecture" target="_blank" rel="noopener" class="hover:text-phantom">DUST Architecture ↗</a>
+              </div>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 2: DESKTOP WALLET APP GUI
+    // =========================================================================
+    function renderDesktop() {
+      const acc = currentAccount();
+      const navItems = [
+        { id: 'portfolio', label: 'Portfolio', icon: '◉' },
+        { id: 'swap', label: 'Zswap Swap', icon: '⇄' },
+        { id: 'credentials', label: 'ZK Credentials & NFTs', icon: '◈' },
+        { id: 'dust', label: 'DUST Battery', icon: '⚡' },
+        { id: 'activity', label: 'Activity', icon: '◷' },
+        { id: 'settings', label: 'Settings', icon: '⚙' }
+      ];
+
+      let mainPanel = '';
+      if (state.desktopTab === 'portfolio') {
+        mainPanel = `
+          <div class="grid gap-5 lg:grid-cols-12">
+            <div class="rounded-3xl border border-white/10 bg-card p-6 lg:col-span-8">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div class="text-xs font-medium text-slate-400">Combined Dual-State Net Worth</div>
+                  <div class="mt-1 text-4xl font-extrabold tracking-tight text-white ${maskCls()}">${formatUsd(totalPortfolioUsd())}</div>
+                  <div class="mt-2 flex items-center gap-2">
+                    <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">+$248.12 (+3.4%) 24h</span>
+                    <span class="rounded-full bg-shield/15 px-2.5 py-0.5 text-xs font-semibold text-shield">ZK Local Prover Ready</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button data-open-modal="receive" class="rounded-xl border border-white/10 bg-surface px-4 py-2 text-xs font-bold text-white hover:border-phantom/40">↓ Receive</button>
+                  <button data-open-modal="send" class="phantom-btn rounded-xl px-4 py-2 text-xs">↑ Send</button>
+                  <button data-open-modal="proof" class="rounded-xl border border-dust/30 bg-dust/10 px-4 py-2 text-xs font-bold text-dust hover:bg-dust/20">◈ ZK Proof</button>
+                </div>
+              </div>
+              <!-- Smooth Inline SVG Area Chart -->
+              <div class="mt-6 h-36 w-full">
+                <svg viewBox="0 0 600 130" class="h-full w-full" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="deskChartGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#AB9FF2" stop-opacity="0.38"/>
+                      <stop offset="100%" stop-color="#AB9FF2" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0,105 C60,98 95,82 150,86 C210,90 250,55 310,60 C370,65 420,34 480,38 C535,41 565,20 600,14 L600,130 L0,130 Z" fill="url(#deskChartGrad)"/>
+                  <path d="M0,105 C60,98 95,82 150,86 C210,90 250,55 310,60 C370,65 420,34 480,38 C535,41 565,20 600,14" fill="none" stroke="#AB9FF2" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="600" cy="14" r="4.5" fill="#34D399"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- DUST Battery Widget -->
+            <div class="flex flex-col justify-between rounded-3xl border border-dust/20 bg-card p-6 lg:col-span-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-dust">⚡ DUST Battery</span>
+                  <span class="rounded-full bg-dust/15 px-2 py-0.5 text-[10px] font-bold text-dust">${dustPct()}% Charged</span>
+                </div>
+                <div class="mt-3 font-mono text-2xl font-extrabold text-white">${formatNum(state.dust.current, 0)} <span class="text-xs font-normal text-slate-400">DUST</span></div>
+                <p class="mt-1 text-xs text-slate-400">Cap: ${formatNum(state.dust.cap, 0)} DUST (+${state.dust.ratePerHour}/hr)</p>
+                <div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-black/50">
+                  <div class="dust-bar-fill h-full rounded-full" style="width:${dustPct()}%"></div>
+                </div>
+              </div>
+              <div class="mt-5 space-y-2 rounded-2xl bg-surface p-3 text-[11px] text-slate-300">
+                <div class="flex justify-between"><span>Shielded State</span><span class="font-semibold text-shield">Non-Transferable</span></div>
+                <div class="flex justify-between"><span>DApp Delegation</span><span class="font-semibold text-dust">${state.dustDelegation ? 'Enabled' : 'Paused'}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assets Table -->
+          <div class="mt-5 rounded-3xl border border-white/10 bg-card p-5">
+            <div class="mb-4 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Midnight & Cardano Assets</h3>
+              <span class="text-xs text-slate-400">Separate Shielded & Unshielded UTXO Pools</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-white/10 text-[11px] uppercase text-slate-400">
+                  <tr>
+                    <th class="pb-3">Asset</th>
+                    <th class="pb-3">Ledger Pool</th>
+                    <th class="pb-3 text-right">Balance</th>
+                    <th class="pb-3 text-right">Value (USD)</th>
+                    <th class="pb-3 text-right">24h</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${state.tokens.map(t => `
+                    <tr class="hover:bg-white/[0.02]">
+                      <td class="py-3.5">
+                        <div class="flex items-center gap-3">
+                          ${tokenIconSvg(t)}
+                          <div>
+                            <div class="font-bold text-white">${t.name}</div>
+                            <div class="text-[11px] text-slate-400">${t.symbol} · ${t.unitNote}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3.5">
+                        <span class="rounded-full px-2.5 py-1 text-[10px] font-semibold ${t.ledger === 'Shielded' ? 'bg-shield/15 text-shield' : 'bg-phantom/15 text-phantom'}">${t.ledger}</span>
+                      </td>
+                      <td class="py-3.5 text-right font-mono font-semibold text-white ${maskCls()}">${formatNum(t.balance, t.id === 'zbtc' ? 4 : 2)} ${t.symbol}</td>
+                      <td class="py-3.5 text-right font-mono font-bold text-white ${maskCls()}">${formatUsd(t.balance * t.price)}</td>
+                      <td class="py-3.5 text-right font-semibold text-emerald-400">+${t.change}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.desktopTab === 'swap') {
+        mainPanel = renderSwapWidget('desktop');
+      } else if (state.desktopTab === 'credentials') {
+        mainPanel = `
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">ZK Credentials & Shielded Collectibles</h3>
+              <p class="text-xs text-slate-400">Stored locally in encrypted Compact private state. Prove attributes without exposing raw documents.</p>
+            </div>
+            <button data-open-modal="proof" class="phantom-btn rounded-xl px-4 py-2 text-xs">+ Generate Proof</button>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            ${state.credentials.map(c => `
+              <div class="rounded-3xl border border-white/10 bg-gradient-to-br ${c.accent} p-5">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-black/40 px-2.5 py-1 text-[10px] font-semibold text-white">${c.type}</span>
+                  <span class="font-mono text-[10px] text-slate-300">${c.hash}</span>
+                </div>
+                <h4 class="mt-4 text-base font-bold text-white">${c.title}</h4>
+                <p class="mt-1 text-xs text-slate-300">${c.issuer}</p>
+                <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                  <span class="text-[11px] font-semibold text-dust">● ${c.status}</span>
+                  <button data-open-modal="proof" class="rounded-lg bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20">Share Proof</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.desktopTab === 'dust') {
+        mainPanel = `
+          <div class="grid gap-5 md:grid-cols-2">
+            <div class="rounded-3xl border border-dust/25 bg-card p-6">
+              <span class="text-xs font-bold uppercase text-dust">Renewable Resource Status</span>
+              <div class="mt-2 font-mono text-3xl font-extrabold text-white">${formatNum(state.dust.current, 2)} DUST</div>
+              <p class="mt-1 text-xs text-slate-400">Generated continuously by your unshielded NIGHT & registered cNIGHT UTXOs.</p>
+              <div class="mt-5 h-3 w-full overflow-hidden rounded-full bg-black/50">
+                <div class="dust-bar-fill h-full rounded-full" style="width:${dustPct()}%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-xs text-slate-400">
+                <span>0 SPECK</span>
+                <span>Cap: ${formatNum(state.dust.cap, 0)} DUST</span>
+              </div>
+              <button id="rechargeDustBtn" class="mt-5 w-full rounded-xl border border-dust/30 bg-dust/15 py-2.5 text-xs font-bold text-dust hover:bg-dust/25">Simulate +250 DUST Recharge</button>
+            </div>
+            <div class="rounded-3xl border border-white/10 bg-card p-6">
+              <h3 class="text-sm font-bold text-white">DApp Fee Delegation & cNIGHT Bridge</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">Delegate DUST to sponsor Compact smart contract calls for your apps while keeping NIGHT in cold storage.</p>
+              <div class="mt-5 space-y-3">
+                <label class="flex cursor-pointer items-center justify-between rounded-2xl bg-surface p-3.5">
+                  <div>
+                    <div class="text-xs font-bold text-white">Self-Funding DApp Delegation</div>
+                    <div class="text-[11px] text-slate-400">Sponsor up to 50 DUST/day for connected DApps</div>
+                  </div>
+                  <input type="checkbox" id="toggleDustDelegation" ${state.dustDelegation ? 'checked' : ''} class="h-4 w-4 accent-phantom" />
+                </label>
+                <div class="rounded-2xl bg-surface p-3.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-white">Cardano cNIGHT Registration</span>
+                    <span class="text-emerald-400">● Active</span>
+                  </div>
+                  <div class="mt-1 font-mono text-[10px] text-slate-400">${shortAddr(acc.cardanoBridgeAddr)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.desktopTab === 'activity') {
+        mainPanel = `
+          <div class="rounded-3xl border border-white/10 bg-card p-5">
+            <h3 class="mb-4 text-sm font-bold text-white">Recent Shielded & Unshielded Activity</h3>
+            <div class="space-y-2.5">
+              ${state.activity.map(a => `
+                <div class="flex items-center justify-between rounded-2xl bg-surface p-3.5">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-white">${a.title}</span>
+                      <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${a.privacy === 'Shielded' || a.privacy === 'ZK Proof' ? 'bg-shield/15 text-shield' : 'bg-phantom/15 text-phantom'}">${a.privacy}</span>
+                    </div>
+                    <div class="mt-0.5 text-[11px] text-slate-400">${a.detail} · Fee: ${a.fee}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-mono text-xs font-bold ${a.positive ? 'text-emerald-400' : 'text-slate-200'}">${a.amountDisplay}</div>
+                    <div class="text-[10px] text-slate-500">${a.time}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        mainPanel = renderSettingsPanel();
+      }
+
+      return `
+        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+          <!-- macOS / Desktop App Window Chrome -->
+          <div class="device-shadow overflow-hidden rounded-3xl border border-white/10 bg-surface">
+            <div class="flex items-center justify-between border-b border-white/10 bg-[#0E0E17] px-4 py-2.5">
+              <div class="flex items-center gap-2">
+                <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
+                <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+                <span class="h-3 w-3 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-3 font-mono text-[11px] text-slate-400">Shade Desktop v1.0 · Cardano Midnight Vault</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-copy="${acc.shieldedAddr}" data-copy-label="Shielded address" class="rounded-lg bg-card px-2.5 py-1 font-mono text-[11px] text-shield hover:bg-cardHover">
+                  Shielded: ${shortAddr(acc.shieldedAddr)} ❐
+                </button>
+              </div>
+            </div>
+
+            <div class="grid min-h-[640px] md:grid-cols-12">
+              <!-- Sidebar -->
+              <aside class="border-b border-white/10 bg-[#10101A] p-4 md:col-span-3 md:border-b-0 md:border-r">
+                <!-- Account Switcher -->
+                <div class="mb-5">
+                  <label class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Vault</label>
+                  <select id="desktopAccountSelect" class="w-full rounded-xl border border-white/10 bg-card px-3 py-2 text-xs font-bold text-white focus:border-phantom focus:outline-none">
+                    ${state.accounts.map((a, i) => `<option value="${i}" ${i === state.accountIndex ? 'selected' : ''}>${a.name} (${a.tag})</option>`).join('')}
+                  </select>
+                </div>
+
+                <nav class="space-y-1">
+                  ${navItems.map(n => `
+                    <button data-desktop-tab="${n.id}" class="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${state.desktopTab === n.id ? 'bg-phantom/15 text-phantom' : 'text-slate-400 hover:bg-white/5 hover:text-white'}">
+                      <span class="text-sm">${n.icon}</span>
+                      <span>${n.label}</span>
+                    </button>
+                  `).join('')}
+                </nav>
+
+                <div class="mt-8 rounded-2xl border border-phantom/20 bg-phantom/5 p-3.5">
+                  <div class="text-[11px] font-bold text-phantom">Local ZK Prover</div>
+                  <p class="mt-1 text-[10px] leading-relaxed text-slate-400">Proofs are generated client-side on your machine. Private keys & Compact state never leave disk.</p>
+                </div>
+              </aside>
+
+              <!-- Main Desktop Content -->
+              <div class="p-5 md:col-span-9">
+                ${mainPanel}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 3: CHROME & BRAVE EXTENSION POPUP (360x600 Phantom Clone)
+    // =========================================================================
+    function renderExtension() {
+      const acc = currentAccount();
+      const filteredTokens = state.tokens.filter(t => {
+        if (state.extFilter === 'shielded') return t.ledger === 'Shielded';
+        if (state.extFilter === 'unshielded') return t.ledger === 'Unshielded';
+        return true;
+      });
+
+      let extBody = '';
+      if (state.extTab === 'home') {
+        extBody = `
+          <div class="px-4 pt-3 text-center">
+            <div class="text-3xl font-extrabold tracking-tight text-white ${maskCls()}">${formatUsd(totalPortfolioUsd())}</div>
+            <div class="mt-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-400">
+              <span>+$248.12</span>
+              <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px]">+3.4%</span>
+            </div>
+          </div>
+
+          <!-- Phantom 4-Action Row -->
+          <div class="mt-4 grid grid-cols-4 gap-2 px-4">
+            <button data-open-modal="receive" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-phantom">
+              <span class="text-base text-phantom">↓</span>Receive
+            </button>
+            <button data-open-modal="send" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-phantom">
+              <span class="text-base text-phantom">↑</span>Send
+            </button>
+            <button data-ext-tab="swap" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-shield">
+              <span class="text-base text-shield">⇄</span>Swap
+            </button>
+            <button data-open-modal="proof" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[11px] font-semibold text-slate-200 hover:bg-cardHover hover:text-dust">
+              <span class="text-base text-dust">◈</span>Proof
+            </button>
+          </div>
+
+          <!-- Compact DUST Bar -->
+          <div class="mx-4 mt-3.5 rounded-2xl border border-dust/20 bg-card px-3 py-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-dust">⚡ DUST Battery</span>
+              <span class="font-mono text-[10px] text-slate-300">${formatNum(state.dust.current, 0)} DUST (${dustPct()}%)</span>
+            </div>
+            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/50">
+              <div class="dust-bar-fill h-full rounded-full" style="width:${dustPct()}%"></div>
+            </div>
+          </div>
+
+          <!-- Shielded / Unshielded Filter Pills -->
+          <div class="mt-3.5 flex items-center gap-1.5 px-4">
+            ${['all', 'shielded', 'unshielded'].map(f => `
+              <button data-ext-filter="${f}" class="rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize transition ${state.extFilter === f ? 'bg-phantom text-obsidian' : 'bg-card text-slate-400 hover:text-white'}">${f}</button>
+            `).join('')}
+          </div>
+
+          <!-- Token List -->
+          <div class="mt-2.5 space-y-2 px-4 pb-4">
+            ${filteredTokens.map(t => `
+              <div class="flex items-center justify-between rounded-2xl bg-card px-3 py-2.5 transition hover:bg-cardHover">
+                <div class="flex items-center gap-2.5">
+                  ${tokenIconSvg(t)}
+                  <div>
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-white">
+                      ${t.symbol}
+                      <span class="rounded px-1 py-0.5 text-[9px] ${t.ledger === 'Shielded' ? 'bg-shield/15 text-shield' : 'bg-phantom/15 text-phantom'}">${t.ledger}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 ${maskCls()}">${formatNum(t.balance, t.id === 'zbtc' ? 4 : 2)} ${t.symbol}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-bold text-white ${maskCls()}">${formatUsd(t.balance * t.price)}</div>
+                  <div class="text-[10px] text-emerald-400">+${t.change}%</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.extTab === 'collectibles') {
+        extBody = `
+          <div class="p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-xs font-bold text-white">ZK Credentials & NFTs</span>
+              <button data-open-modal="proof" class="rounded-lg bg-phantom/15 px-2 py-1 text-[10px] font-bold text-phantom">+ Prove</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${state.credentials.map(c => `
+                <div class="rounded-2xl border border-white/10 bg-gradient-to-br ${c.accent} p-3">
+                  <div class="text-[9px] font-semibold uppercase tracking-wide text-slate-300">${c.type}</div>
+                  <div class="mt-2 text-xs font-bold leading-snug text-white">${c.title}</div>
+                  <div class="mt-2 font-mono text-[9px] text-dust">${c.hash}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.extTab === 'swap') {
+        extBody = `<div class="p-4">${renderSwapWidget('compact')}</div>`;
+      } else if (state.extTab === 'activity') {
+        extBody = `
+          <div class="space-y-2 p-4">
+            <div class="mb-2 text-xs font-bold text-white">Recent Activity</div>
+            ${state.activity.map(a => `
+              <div class="rounded-2xl bg-card p-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white">${a.title}</span>
+                  <span class="font-mono text-[11px] font-bold ${a.positive ? 'text-emerald-400' : 'text-slate-200'}">${a.amountDisplay}</span>
+                </div>
+                <div class="mt-1 flex items-center justify-between text-[10px] text-slate-400">
+                  <span>${a.privacy} · ${a.fee}</span>
+                  <span>${a.time}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        extBody = `<div class="p-4">${renderSettingsPanel(true)}</div>`;
+      }
+
+      return `
+        <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div class="grid items-start gap-8 lg:grid-cols-12">
+            <!-- Left Info Column -->
+            <div class="lg:col-span-5">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-shield/15 px-3 py-1 text-xs font-bold text-shield">Manifest V3 Ready</span>
+              <h2 class="mt-3 text-2xl font-extrabold text-white sm:text-3xl">Chrome & Brave Browser Extension</h2>
+              <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                Engineered as a crisp <strong class="text-white">360×600px Phantom-clone popup</strong> with Manifest V3 architecture. Included as a ready-to-load unpacked extension folder inside your downloadable ZIP archive.
+              </p>
+              <div class="mt-5 space-y-2.5 text-xs text-slate-300">
+                <div class="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-card p-3">
+                  <span class="text-base text-phantom">🦁</span>
+                  <div><strong class="text-white">Brave Shields Native:</strong> Runs local ZK proofs without third-party trackers or RPC telemetry leaks.</div>
+                </div>
+                <div class="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-card p-3">
+                  <span class="text-base text-shield">🔌</span>
+                  <div><strong class="text-white">Compact DApp Connector:</strong> Injects a Midnight provider for shielded swaps and selective disclosure sign-ins.</div>
+                </div>
+                <div class="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-card p-3">
+                  <span class="text-base text-dust">📦</span>
+                  <div><strong class="text-white">Load Unpacked:</strong> Open <code class="font-mono text-phantom">chrome://extensions</code> or <code class="font-mono text-phantom">brave://extensions</code> and load <code class="font-mono text-dust">chrome-brave-extension/</code>.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Interactive Browser Frame + Extension Popup -->
+            <div class="lg:col-span-7">
+              <div class="mx-auto max-w-[440px] rounded-3xl border border-white/10 bg-[#12121B] p-3 shadow-2xl">
+                <!-- Mock Chrome / Brave Toolbar -->
+                <div class="mb-3 flex items-center justify-between rounded-2xl bg-[#1A1A26] px-3 py-2 text-[11px] text-slate-400">
+                  <div class="flex items-center gap-1.5">
+                    <span class="h-2.5 w-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-amber-400/70"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/70"></span>
+                  </div>
+                  <div class="rounded-lg bg-black/40 px-3 py-1 font-mono text-[10px] text-slate-300">https://dex.midnight.network</div>
+                  <div class="flex items-center gap-1.5">
+                    <span title="Brave Shields Up" class="rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-bold text-orange-400">🦁</span>
+                    <span title="Shade Extension Active" class="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-phantom to-phantomDeep text-[10px] font-black text-obsidian ring-2 ring-phantom/50">S</span>
+                  </div>
+                </div>
+
+                <!-- 360x600 Extension Popup Container -->
+                <div class="device-shadow mx-auto flex h-[590px] w-full max-w-[360px] flex-col overflow-hidden rounded-[24px] border border-phantom/25 bg-surface">
+                  <!-- Popup Header -->
+                  <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                    <button id="extCycleAccount" class="flex items-center gap-2 rounded-xl bg-card px-2.5 py-1.5 hover:bg-cardHover" title="Click to switch account">
+                      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${acc.avatarBg} text-[10px] font-extrabold text-obsidian">S${state.accountIndex + 1}</span>
+                      <span class="text-xs font-bold text-white">${acc.name}</span>
+                      <span class="text-[10px] text-slate-400">▾</span>
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button data-copy="${acc.shieldedAddr}" data-copy-label="Shielded address" class="rounded-lg bg-card p-1.5 text-xs text-slate-300 hover:text-phantom" title="Copy Shielded Address">❐</button>
+                      <button id="extPrivacyToggle" class="rounded-lg bg-card p-1.5 text-xs text-slate-300 hover:text-shield" title="Toggle Privacy Blur">${state.privacyMask ? '🙈' : '👁'}</button>
+                    </div>
+                  </div>
+
+                  <!-- Scrollable Popup Body -->
+                  <div class="custom-scroll flex-1 overflow-y-auto">
+                    ${extBody}
+                  </div>
+
+                  <!-- Phantom 5-Tab Bottom Bar -->
+                  <nav class="grid grid-cols-5 border-t border-white/10 bg-[#10101A] py-2">
+                    ${[
+                      { id: 'home', icon: '⌂', label: 'Home' },
+                      { id: 'collectibles', icon: '◈', label: 'ZK IDs' },
+                      { id: 'swap', icon: '⇄', label: 'Swap' },
+                      { id: 'activity', icon: '⚡', label: 'Activity' },
+                      { id: 'settings', icon: '⚙', label: 'Prefs' }
+                    ].map(tab => `
+                      <button data-ext-tab="${tab.id}" class="flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold transition ${state.extTab === tab.id ? 'text-phantom' : 'text-slate-500 hover:text-slate-200'}">
+                        <span class="text-sm">${tab.icon}</span>
+                        <span>${tab.label}</span>
+                      </button>
+                    `).join('')}
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 4: ANDROID MOBILE WALLET GUI
+    // =========================================================================
+    function renderAndroid() {
+      const acc = currentAccount();
+      let screenContent = '';
+
+      if (state.androidLocked) {
+        screenContent = `
+          <div class="flex h-full flex-col items-center justify-between px-6 py-12 text-center">
+            <div>
+              <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-phantom to-phantomDeep shadow-xl shadow-phantomDeep/40">
+                <svg class="h-9 w-9 text-obsidian" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.8 2 3 6.1 3 11.4V20c0 .9 1 1.4 1.7.9l2.4-1.7c.5-.3 1.1-.3 1.6 0l1.9 1.4c.8.6 1.9.6 2.7 0l1.9-1.4c.5-.3 1.1-.3 1.6 0l2.4 1.7c.7.5 1.7 0 1.7-.9v-8.6C21 6.1 17.2 2 12 2z"/></svg>
+              </div>
+              <h3 class="mt-5 text-xl font-extrabold text-white">Shade Vault Locked</h3>
+              <p class="mt-2 text-xs text-slate-400">Encrypted with Android StrongBox Keystore</p>
+            </div>
+            <div class="w-full space-y-3">
+              <button id="androidUnlockBtn" class="phantom-btn flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm">
+                <span>👆</span> Unlock with Biometrics
+              </button>
+              <p class="text-[10px] text-slate-500">Tap to simulate Android fingerprint authentication</p>
+            </div>
+          </div>
+        `;
+      } else {
+        let body = '';
+        if (state.androidTab === 'home') {
+          body = `
+            <div class="px-4 pt-3 text-center">
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[10px] font-semibold text-dust">
+                ● ${state.network}
+              </div>
+              <div class="mt-3 text-3xl font-extrabold tracking-tight text-white ${maskCls()}">${formatUsd(totalPortfolioUsd())}</div>
+              <div class="mt-1 text-xs font-semibold text-emerald-400">+$248.12 (+3.4%) today</div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-4 gap-2 px-4">
+              <button data-open-modal="receive" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[10px] font-semibold text-white">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-phantom/15 text-phantom">↓</span>Receive
+              </button>
+              <button data-open-modal="send" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[10px] font-semibold text-white">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-phantom/15 text-phantom">↑</span>Send
+              </button>
+              <button data-android-tab="swap" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[10px] font-semibold text-white">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-shield/15 text-shield">⇄</span>Swap
+              </button>
+              <button data-open-modal="proof" class="flex flex-col items-center gap-1 rounded-2xl bg-card py-2.5 text-[10px] font-semibold text-white">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-dust/15 text-dust">◈</span>Proof
+              </button>
+            </div>
+
+            <div class="mx-4 mt-4 rounded-2xl border border-dust/25 bg-card p-3">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-dust">⚡ DUST Battery</span>
+                <span class="font-mono text-[10px] text-slate-300">${formatNum(state.dust.current, 0)} / ${formatNum(state.dust.cap, 0)}</span>
+              </div>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/50">
+                <div class="dust-bar-fill h-full rounded-full" style="width:${dustPct()}%"></div>
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-2 px-4 pb-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tokens</div>
+              ${state.tokens.map(t => `
+                <div class="flex items-center justify-between rounded-2xl bg-card px-3 py-2.5">
+                  <div class="flex items-center gap-2.5">
+                    ${tokenIconSvg(t)}
+                    <div>
+                      <div class="flex items-center gap-1 text-xs font-bold text-white">
+                        ${t.symbol}
+                        <span class="rounded px-1 text-[9px] ${t.ledger === 'Shielded' ? 'bg-shield/15 text-shield' : 'bg-phantom/15 text-phantom'}">${t.ledger}</span>
+                      </div>
+                      <div class="text-[10px] text-slate-400 ${maskCls()}">${formatNum(t.balance, t.id === 'zbtc' ? 4 : 2)} ${t.symbol}</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs font-bold text-white ${maskCls()}">${formatUsd(t.balance * t.price)}</div>
+                    <div class="text-[10px] text-emerald-400">+${t.change}%</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (state.androidTab === 'vault') {
+          body = `
+            <div class="space-y-2.5 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">ZK Identity Vault</span>
+                <button data-open-modal="proof" class="rounded-lg bg-phantom/15 px-2.5 py-1 text-[10px] font-bold text-phantom">+ New Proof</button>
+              </div>
+              ${state.credentials.map(c => `
+                <div class="rounded-2xl border border-white/10 bg-gradient-to-br ${c.accent} p-3.5">
+                  <div class="text-[10px] font-semibold text-slate-300">${c.type}</div>
+                  <div class="mt-1 text-xs font-bold text-white">${c.title}</div>
+                  <div class="mt-2 flex items-center justify-between text-[10px]">
+                    <span class="text-dust">● ${c.status}</span>
+                    <span class="font-mono text-slate-300">${c.hash}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (state.androidTab === 'swap') {
+          body = `<div class="p-4">${renderSwapWidget('compact')}</div>`;
+        } else {
+          body = `
+            <div class="space-y-2 p-4">
+              <div class="text-xs font-bold text-white">Activity Feed</div>
+              ${state.activity.map(a => `
+                <div class="rounded-2xl bg-card p-3">
+                  <div class="flex justify-between text-xs">
+                    <span class="font-bold text-white">${a.title}</span>
+                    <span class="font-mono font-bold ${a.positive ? 'text-emerald-400' : 'text-slate-200'}">${a.amountDisplay}</span>
+                  </div>
+                  <div class="mt-1 flex justify-between text-[10px] text-slate-400">
+                    <span>${a.detail}</span>
+                    <span>${a.time}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        screenContent = `
+          <!-- Android Top App Bar -->
+          <div class="flex items-center justify-between px-4 py-2.5">
+            <div class="flex items-center gap-2">
+              <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${acc.avatarBg} text-[10px] font-extrabold text-obsidian">S${state.accountIndex + 1}</div>
+              <div>
+                <div class="text-xs font-bold text-white">${acc.name}</div>
+                <div class="font-mono text-[9px] text-slate-400">${shortAddr(acc.shieldedAddr)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="androidLockBtn" class="rounded-full bg-card px-2.5 py-1 text-[10px] font-semibold text-slate-300 hover:text-phantom" title="Test Biometric Lock">🔒 Lock</button>
+            </div>
+          </div>
+
+          <div class="custom-scroll flex-1 overflow-y-auto">${body}</div>
+
+          <!-- Android Bottom Navigation Bar -->
+          <nav class="grid grid-cols-4 border-t border-white/10 bg-[#10101A] px-2 py-2">
+            ${[
+              { id: 'home', icon: '⌂', label: 'Wallet' },
+              { id: 'vault', icon: '◈', label: 'ZK Vault' },
+              { id: 'swap', icon: '⇄', label: 'Swap' },
+              { id: 'activity', icon: '⚡', label: 'Activity' }
+            ].map(tab => `
+              <button data-android-tab="${tab.id}" class="flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold ${state.androidTab === tab.id ? 'bg-phantom/15 text-phantom' : 'text-slate-500'}">
+                <span class="text-sm">${tab.icon}</span>
+                <span>${tab.label}</span>
+              </button>
+            `).join('')}
+          </nav>
+        `;
+      }
+
+      return `
+        <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div class="grid items-center gap-8 lg:grid-cols-12">
+            <!-- Android Device Frame -->
+            <div class="flex justify-center lg:col-span-6">
+              <div class="device-shadow flex h-[690px] w-[340px] flex-col overflow-hidden rounded-[44px] border-[6px] border-[#262638] bg-surface">
+                <!-- Android Status Bar + Punch Hole -->
+                <div class="flex items-center justify-between bg-[#0E0E17] px-6 pb-2 pt-3 text-[10px] font-semibold text-slate-300">
+                  <span>9:41</span>
+                  <div class="h-3.5 w-3.5 rounded-full bg-black ring-1 ring-white/10"></div>
+                  <div class="flex items-center gap-1.5">
+                    <span>5G</span>
+                    <span>98%</span>
+                  </div>
+                </div>
+
+                ${screenContent}
+
+                <!-- Android Gesture Pill -->
+                <div class="flex justify-center bg-[#10101A] pb-2 pt-1">
+                  <div class="h-1 w-28 rounded-full bg-white/25"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Android Features Column -->
+            <div class="lg:col-span-6">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-dust/15 px-3 py-1 text-xs font-bold text-dust">Android 14+ · Material You Dark</span>
+              <h2 class="mt-3 text-2xl font-extrabold text-white sm:text-3xl">Android Mobile Privacy Wallet</h2>
+              <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                Designed for one-handed Phantom ergonomics on Android. Includes StrongBox biometric lock simulation, instant Shielded QR receiving, and zero-NIGHT DUST battery tracking.
+              </p>
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-2xl border border-white/10 bg-card p-4">
+                  <div class="text-xs font-bold text-white">👆 Biometric Lock</div>
+                  <p class="mt-1 text-[11px] text-slate-400">Tap "🔒 Lock" inside the Android phone above to test the fingerprint lock screen.</p>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-card p-4">
+                  <div class="text-xs font-bold text-white">📱 Installable PWA</div>
+                  <p class="mt-1 text-[11px] text-slate-400">Includes <code class="font-mono text-phantom">manifest.webmanifest</code> inside the ZIP for standalone Android home-screen testing.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // REUSABLE SUB-PANELS (ZSWAP + SETTINGS)
+    // =========================================================================
+    function renderSwapWidget(mode) {
+      const opts = state.tokens.map(t => `<option value="${t.id}">${t.symbol} (${t.ledger})</option>`).join('');
+      const optsTo = state.tokens.map((t, i) => `<option value="${t.id}" ${i === 1 ? 'selected' : ''}>${t.symbol} (${t.ledger})</option>`).join('');
+      return `
+        <div class="${mode === 'desktop' ? 'mx-auto max-w-lg rounded-3xl border border-white/10 bg-card p-6' : ''}">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Zswap Private Swap</h3>
+              <p class="text-[11px] text-slate-400">Order size & execution stay confidential</p>
+            </div>
+            <span class="rounded-full bg-shield/15 px-2 py-0.5 text-[10px] font-bold text-shield">ZK Pool</span>
+          </div>
+          <form id="swapForm" class="space-y-3">
+            <div class="rounded-2xl border border-white/10 bg-surface p-3.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>You Pay</span>
+                <span>Slippage: 0.3%</span>
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <input id="swapFromAmount" type="number" step="any" min="0.01" value="100" class="w-full bg-transparent text-xl font-extrabold text-white focus:outline-none" />
+                <select id="swapFromId" class="rounded-xl bg-card px-2.5 py-2 text-xs font-bold text-white focus:outline-none">${opts}</select>
+              </div>
+            </div>
+            <div class="flex justify-center">
+              <span class="flex h-7 w-7 items-center justify-center rounded-full border border-phantom/30 bg-card text-xs text-phantom">↓</span>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-surface p-3.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>You Receive (Estimated)</span>
+                <span class="text-dust">Fee: 1.15 DUST</span>
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <div id="swapPreviewOut" class="w-full font-mono text-xl font-extrabold text-phantom">42.00</div>
+                <select id="swapToId" class="rounded-xl bg-card px-2.5 py-2 text-xs font-bold text-white focus:outline-none">${optsTo}</select>
+              </div>
+            </div>
+            <button type="submit" class="phantom-btn w-full rounded-2xl py-3 text-xs">Execute Shielded Swap</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderSettingsPanel(compact = false) {
+      return `
+        <div class="${compact ? 'space-y-2.5' : 'max-w-xl space-y-3'}">
+          <h3 class="text-sm font-bold text-white">Privacy & Security Preferences</h3>
+          <label class="flex cursor-pointer items-center justify-between rounded-2xl bg-card p-3.5">
+            <div>
+              <div class="text-xs font-bold text-white">Hide Balances (Privacy Blur)</div>
+              <div class="text-[10px] text-slate-400">Masks USD & token amounts across all screens</div>
+            </div>
+            <input type="checkbox" id="prefPrivacyMask" ${state.privacyMask ? 'checked' : ''} class="h-4 w-4 accent-phantom" />
+          </label>
+          <label class="flex cursor-pointer items-center justify-between rounded-2xl bg-card p-3.5">
+            <div>
+              <div class="text-xs font-bold text-white">Brave Shields Local Proving</div>
+              <div class="text-[10px] text-slate-400">Zero external RPC metadata leakage</div>
+            </div>
+            <input type="checkbox" id="prefBraveShields" ${state.braveShieldsSync ? 'checked' : ''} class="h-4 w-4 accent-phantom" />
+          </label>
+          <label class="flex cursor-pointer items-center justify-between rounded-2xl bg-card p-3.5">
+            <div>
+              <div class="text-xs font-bold text-white">Auto-Confirm Trusted Compact DApps</div>
+              <div class="text-[10px] text-slate-400">Skip popup for micro DUST-sponsored proofs</div>
+            </div>
+            <input type="checkbox" id="prefAutoConfirm" ${state.autoConfirmDapps ? 'checked' : ''} class="h-4 w-4 accent-phantom" />
+          </label>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER & EVENT BINDING
+    // =========================================================================
+    function updateSwapQuote() {
+      const fromEl = document.getElementById('swapFromId');
+      const toEl = document.getElementById('swapToId');
+      const amtEl = document.getElementById('swapFromAmount');
+      const outEl = document.getElementById('swapPreviewOut');
+      if (!fromEl || !toEl || !amtEl || !outEl) return;
+      const fTok = state.tokens.find(t => t.id === fromEl.value);
+      const tTok = state.tokens.find(t => t.id === toEl.value);
+      const amt = parseFloat(amtEl.value) || 0;
+      if (fTok && tTok && tTok.price > 0) {
+        const out = (amt * fTok.price) / tTok.price;
+        outEl.textContent = formatNum(out, tTok.id === 'zbtc' ? 4 : 2);
+      }
+    }
+
+    function render() {
+      // Update top bar active pill
+      document.querySelectorAll('.platform-btn').forEach(btn => {
+        const active = btn.dataset.platform === state.platform;
+        btn.className = active
+          ? 'platform-btn rounded-lg bg-gradient-to-r from-phantom to-phantomDeep px-3 py-1.5 text-xs font-bold text-obsidian shadow'
+          : 'platform-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white';
+      });
+      const privLabel = document.getElementById('globalPrivacyLabel');
+      if (privLabel) privLabel.textContent = state.privacyMask ? 'Balances Masked' : 'Balances Visible';
+
+      const root = document.getElementById('appRoot');
+      if (state.platform === 'website') root.innerHTML = renderWebsite();
+      else if (state.platform === 'desktop') root.innerHTML = renderDesktop();
+      else if (state.platform === 'extension') root.innerHTML = renderExtension();
+      else root.innerHTML = renderAndroid();
+
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      document.querySelectorAll('[data-jump-platform]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.platform = b.dataset.jumpPlatform;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          render();
+        });
+      });
+      document.querySelectorAll('[data-open-modal]').forEach(b => {
+        b.addEventListener('click', () => openModal(b.dataset.openModal));
+      });
+      document.querySelectorAll('[data-copy]').forEach(b => {
+        b.addEventListener('click', () => copyText(b.dataset.copy, b.dataset.copyLabel || 'Address'));
+      });
+      document.querySelectorAll('[data-desktop-tab]').forEach(b => {
+        b.addEventListener('click', () => { state.desktopTab = b.dataset.desktopTab; render(); });
+      });
+      document.querySelectorAll('[data-ext-tab]').forEach(b => {
+        b.addEventListener('click', () => { state.extTab = b.dataset.extTab; render(); });
+      });
+      document.querySelectorAll('[data-ext-filter]').forEach(b => {
+        b.addEventListener('click', () => { state.extFilter = b.dataset.extFilter; render(); });
+      });
+      document.querySelectorAll('[data-android-tab]').forEach(b => {
+        b.addEventListener('click', () => { state.androidTab = b.dataset.androidTab; render(); });
+      });
+
+      const slider = document.getElementById('nightSimSlider');
+      if (slider) {
+        slider.addEventListener('input', e => {
+          state.simNightInput = parseInt(e.target.value, 10) || 100;
+          render();
+        });
+      }
+
+      const deskAcc = document.getElementById('desktopAccountSelect');
+      if (deskAcc) {
+        deskAcc.addEventListener('change', e => {
+          state.accountIndex = parseInt(e.target.value, 10) || 0;
+          render();
+          showToast('Switched to ' + currentAccount().name);
+        });
+      }
+
+      const extCycle = document.getElementById('extCycleAccount');
+      if (extCycle) {
+        extCycle.addEventListener('click', () => {
+          state.accountIndex = (state.accountIndex + 1) % state.accounts.length;
+          render();
+          showToast('Switched to ' + currentAccount().name);
+        });
+      }
+
+      const extPriv = document.getElementById('extPrivacyToggle');
+      if (extPriv) {
+        extPriv.addEventListener('click', () => {
+          state.privacyMask = !state.privacyMask;
+          render();
+        });
+      }
+
+      const lockBtn = document.getElementById('androidLockBtn');
+      if (lockBtn) lockBtn.addEventListener('click', () => { state.androidLocked = true; render(); });
+      const unlockBtn = document.getElementById('androidUnlockBtn');
+      if (unlockBtn) unlockBtn.addEventListener('click', () => { state.androidLocked = false; render(); showToast('Biometric authentication verified'); });
+
+      const rechargeBtn = document.getElementById('rechargeDustBtn');
+      if (rechargeBtn) {
+        rechargeBtn.addEventListener('click', () => {
+          state.dust.current = Math.min(state.dust.cap, state.dust.current + 250);
+          render();
+          showToast('Recharged +250 DUST from NIGHT UTXOs');
+        });
+      }
+
+      const toggleDeleg = document.getElementById('toggleDustDelegation');
+      if (toggleDeleg) {
+        toggleDeleg.addEventListener('change', e => {
+          state.dustDelegation = e.target.checked;
+          showToast(state.dustDelegation ? 'DApp DUST delegation enabled' : 'DApp DUST delegation paused');
+        });
+      }
+
+      const prefPriv = document.getElementById('prefPrivacyMask');
+      if (prefPriv) prefPriv.addEventListener('change', e => { state.privacyMask = e.target.checked; render(); });
+      const prefBrave = document.getElementById('prefBraveShields');
+      if (prefBrave) prefBrave.addEventListener('change', e => { state.braveShieldsSync = e.target.checked; showToast('Brave Shields preference saved'); });
+      const prefAuto = document.getElementById('prefAutoConfirm');
+      if (prefAuto) prefAuto.addEventListener('change', e => { state.autoConfirmDapps = e.target.checked; showToast('DApp auto-confirm updated'); });
+
+      const swapForm = document.getElementById('swapForm');
+      if (swapForm) {
+        updateSwapQuote();
+        ['swapFromId', 'swapToId', 'swapFromAmount'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateSwapQuote);
+          if (el) el.addEventListener('change', updateSwapQuote);
+        });
+        swapForm.addEventListener('submit', e => {
+          e.preventDefault();
+          executeQuickSwap(
+            document.getElementById('swapFromId').value,
+            document.getElementById('swapToId').value,
+            document.getElementById('swapFromAmount').value
+          );
+        });
+      }
+    }
+
+    // Static Top Bar Listeners
+    document.querySelectorAll('.platform-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.platform = btn.dataset.platform;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      });
+    });
+    document.getElementById('globalPrivacyBtn').addEventListener('click', () => {
+      state.privacyMask = !state.privacyMask;
+      render();
+    });
+    document.getElementById('globalNetworkSelect').addEventListener('change', e => {
+      state.network = e.target.value;
+      render();
+      showToast('Connected to ' + state.network);
+    });
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Shade — Cardano Midnight Privacy Wallet Design System Tokens */
+:root {
+  /* Surfaces */
+  --shade-bg-obsidian: #0A0A0F;
+  --shade-bg-surface: #13131D;
+  --shade-bg-card: #1B1B29;
+  --shade-bg-card-hover: #232336;
+  --shade-border-subtle: rgba(171, 159, 242, 0.14);
+
+  /* Brand Accents (Phantom-Inspired Midnight Palette) */
+  --shade-accent-phantom: #AB9FF2;
+  --shade-accent-phantom-deep: #7C6BFF;
+  --shade-accent-shielded-cyan: #38BDF8;
+  --shade-accent-dust-mint: #34D399;
+  --shade-accent-amber: #FBBF24;
+
+  /* Typography */
+  --shade-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --shade-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radii */
+  --shade-radius-md: 12px;
+  --shade-radius-lg: 20px;
+  --shade-radius-xl: 28px;
+}
