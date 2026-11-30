@@ -132,10 +132,29 @@ balances. Proof-server URL stays `:6301`. No send, no mainnet, no
 faucet sign-up.
 
 
-## GROK-SHADE-9 — DApp Connector (window.midnight, API 4.1.0)
+## GROK-SHADE-11 — Receive QR and copy-address
 
 **Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-9-dapp-connector`.
+`grok/GROK-SHADE-11-receive-qr`.
+
+**Deliverable:** a Receive screen in the MV3 popup with an on-device
+QR and a copy-address button for Preview (testnet) unshielded,
+shielded, and DUST addresses. Addresses never leave the device to
+build the QR. No send in this task.
+
+## GROK-SHADE-10 — Preview (testnet) unshielded send
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-10-preview-send`.
+
+**Deliverable:** unshielded tNIGHT send on Preview (testnet) through
+the WalletFacade, with a confirmation screen, DUST registration if
+fees need it, and proving only on `:6301`. Mainnet send is refused.
+Unit tests use a clearly labelled simulated prover or mock.
+
+## GROK-SHADE-9 — DApp Connector (window.midnight, API 4.1.0)
+
+**Status:** done, merged as PR #9 (`faf75a0`) on 2026-11-30.
 
 **Deliverable:** inject Shade as a DApp Connector API 4.1.0
 `InitialAPI` under `window.midnight` (fresh UUIDv4, stable rdns

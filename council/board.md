@@ -73,10 +73,17 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-9** (`grok/GROK-SHADE-9-dapp-connector`) — claimed by
-  Grok swarm, 2026-11-30. DApp Connector (`window.midnight`, API
-  4.1.0) with an approval screen. `connect('mainnet')` is refused.
-  Preview (testnet) only. This build does not sign or send.
+- **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — claimed by
+  Grok swarm, 2026-11-30. Receive screen in the popup with an on-device
+  QR and copy-address for Preview (testnet) unshielded, shielded, and
+  DUST addresses. No send in this change.
+- **GROK-SHADE-10** (`grok/GROK-SHADE-10-preview-send`) — claimed by
+  Grok swarm, 2026-11-30. Preview (testnet) unshielded send, DUST
+  registration if fees need it, proving only on :6301. Mainnet send
+  stays refused.
+- **GROK-SHADE-9** (`grok/GROK-SHADE-9-dapp-connector`) — done, merged
+  as PR #9 (`faf75a0`) on 2026-11-30 after `npm test` 51/51, core and
+  extension `tsc`, and `npm run build:extension` on `6da0464`.
 - **GROK-SHADE-3** (`grok/GROK-SHADE-3-qa-checklist`) — done, merged
   as PR #8 (`e4f79d6`) on 2026-11-30 after `npm test` 39/39 on
   `fd69e4b`.

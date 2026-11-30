@@ -14,9 +14,11 @@
   },
   "dependencies": {
     "@shade-wallet/core": "*",
-    "buffer": "6.0.3"
+    "buffer": "6.0.3",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
+    "@types/qrcode": "1.5.5",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   }

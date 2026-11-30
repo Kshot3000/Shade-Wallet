@@ -83,15 +83,16 @@ Progress 2026-11-30: Shade can start WalletFacade 5.0.1 against the
 public Preview (testnet) indexer (no account), summarize unshielded,
 shielded, and DUST balances as ledger subunits, and show them in the
 popup. Live facade tests are skipped unless `SHADE_LIVE_PREVIEW=1`
-(`npm run test:preview`). Remaining in this phase: faucet-funded
-verified balances, DUST registration status / action, and receive QR
-codes.
+(`npm run test:preview`). Receive addresses (unshielded, shielded, and
+DUST) have a popup screen with an on-device QR and a copy-address
+button. Remaining in this phase: faucet-funded verified balances and
+DUST registration status / action.
 
 - Sync against Preview; show unshielded, shielded, and DUST balances
   as three clearly labelled numbers
 - DUST registration status for the wallet's NIGHT, with a plain-English
   explanation and the registration action when unregistered
-- Receive addresses (unshielded + shielded) with QR codes
+- Receive addresses (unshielded, shielded, and DUST) with on-device QR codes and copy-address — in the popup
 - Faucet link / guidance for tNIGHT (5,000 tNIGHT per request, reference)
 
 Exit criteria: a fresh wallet funded from the faucet shows correct

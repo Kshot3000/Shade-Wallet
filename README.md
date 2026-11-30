@@ -7,7 +7,7 @@ open it, see your balances at a glance, connect to a dApp in one click,
 and approve a transaction with full clarity about what you're signing —
 including the shielded parts.
 
-> **Status: Phase 1 shell + Preview sync + read-only DApp Connector (2026-11-30)**
+> **Status: Phase 1 shell + Preview sync + Receive QR + read-only DApp Connector (2026-11-30)**
 > This repo contains the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
 > [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
 > [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), a local core
@@ -40,12 +40,12 @@ clean, and what must be fixed before any public or live use.
   runs the live indexer tests.
 - [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
   backup-confirm / lock / unlock / auto-lock, Preview balance sync,
-  and a read-only DApp Connector). Sites see `window.midnight` (API
+  a Receive screen with a local QR and copy-address, and a read-only DApp Connector). Sites see `window.midnight` (API
   4.1.0, rdns `dev.kshot.shade`). Connect opens an approval screen.
   Only Preview (testnet) is accepted; `connect('mainnet')` is refused
   without a prompt. This build does not sign or send. Load unpacked
   from `apps/extension/dist` after `npm run build:extension`.
-- No send yet. That remains later Phase 3 work.
+- The popup can show a Receive screen with a local QR and a copy-address button for unshielded, shielded, and DUST Preview (testnet) addresses. The QR is generated on-device; addresses are not sent off the device to make it. No send yet. That remains later Phase 3 work.
 
 ## What it will be
 
