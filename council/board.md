@@ -73,6 +73,11 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **GROK-SHADE-16** (`grok/GROK-SHADE-16-connector-tx`) — claimed by
+  Grok swarm on 2026-11-30. DApp Connector 4.1.0 balancing, proving,
+  and submit for Preview (testnet), behind a per-origin approval
+  screen with a clear summary. Mainnet refused.
+
 - **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — done, merged
   as PR #10 (`bc0711a`) on 2026-11-30 after `npm test` 53/53, core and
   extension `tsc`, and `npm run build:extension` on `c6529f0`.

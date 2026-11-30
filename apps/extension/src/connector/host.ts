@@ -1,23 +1,48 @@
 import {
   type ConnectorAddresses,
+  type ConnectorTxMethod,
+  type ConnectorTxSummary,
   type SerializedAPIError,
+  type SimulatedConnectorProver,
+  type WalletBalances,
   ErrorCodes,
   assertConnectorNetwork,
+  assertConnectorTxAllowed,
   connectorErrorFromUnknown,
+  connectorTxErrorFromUnknown,
   createAPIError,
   formatNetworkLabel,
+  isConnectorProveMethod,
+  isConnectorTxMethod,
+  isUnsupportedConnectorSignMethod,
   previewConnectorConfiguration,
   serializeAPIError,
+  summarizeConnectorTransaction,
+  unsupportedConnectorSignRefusal,
 } from "@shade-wallet/core";
-import type { WalletBalances } from "@shade-wallet/core";
 
 export type ConnectRequest = {
+  kind: "connect";
   requestId: string;
   origin: string;
   networkId: "preview";
   networkLabel: string;
   createdAt: number;
 };
+
+export type TransactionRequest = {
+  kind: "transaction";
+  requestId: string;
+  origin: string;
+  networkId: "preview";
+  networkLabel: string;
+  method: ConnectorTxMethod;
+  args: unknown[];
+  summary: ConnectorTxSummary;
+  createdAt: number;
+};
+
+export type PendingRequest = ConnectRequest | TransactionRequest;
 
 export type ApprovedConnection = {
   origin: string;
@@ -48,29 +73,28 @@ const READ_METHODS = new Set([
   "hintUsage",
 ]);
 
-const SIGN_METHODS = new Set([
-  "balanceUnsealedTransaction",
-  "balanceSealedTransaction",
-  "makeTransfer",
-  "makeIntent",
-  "signData",
-  "submitTransaction",
-  "getProvingProvider",
-]);
+type PendingConnect = {
+  request: ConnectRequest;
+  resolve: (decision: ConnectDecision) => void;
+  timer?: ReturnType<typeof setTimeout>;
+};
 
-const SEND_REFUSAL =
-  "Shade Wallet does not sign or send in this build. Preview (testnet) connect is read-only.";
+type PendingTransaction = {
+  request: TransactionRequest;
+  resolve: (decision: RpcResult) => void;
+  timer?: ReturnType<typeof setTimeout>;
+};
 
 export class ConnectorHost {
-  #pending = new Map<
-    string,
-    { request: ConnectRequest; resolve: (decision: ConnectDecision) => void; timer?: ReturnType<typeof setTimeout> }
-  >();
+  #pendingConnect = new Map<string, PendingConnect>();
+  #pendingTx = new Map<string, PendingTransaction>();
   #approved = new Map<string, ApprovedConnection>();
+  #provingGrants = new Set<string>();
   #now: () => number;
   #id: () => string;
   #timeoutMs: number;
   #balances: () => WalletBalances | null;
+  #prover: SimulatedConnectorProver | null;
 
   constructor(
     options: {
@@ -79,15 +103,21 @@ export class ConnectorHost {
       timeoutMs?: number;
       balances?: () => WalletBalances | null;
       approvals?: readonly ApprovedConnection[];
+      prover?: SimulatedConnectorProver;
     } = {},
   ) {
     this.#now = options.now ?? Date.now;
     this.#id = options.id ?? (() => crypto.randomUUID());
     this.#timeoutMs = options.timeoutMs ?? 5 * 60 * 1000;
     this.#balances = options.balances ?? (() => null);
+    this.#prover = options.prover ?? null;
     for (const approval of options.approvals ?? []) {
       this.#approved.set(approval.origin, approval);
     }
+  }
+
+  setProver(prover: SimulatedConnectorProver | null): void {
+    this.#prover = prover;
   }
 
   listApprovals(): ApprovedConnection[] {
@@ -98,8 +128,13 @@ export class ConnectorHost {
     return this.#approved.get(origin) ?? null;
   }
 
+  hasProvingGrant(origin: string): boolean {
+    return this.#provingGrants.has(origin);
+  }
+
   loadApprovals(approvals: readonly ApprovedConnection[]): void {
     this.#approved.clear();
+    this.#provingGrants.clear();
     for (const approval of approvals) this.#approved.set(approval.origin, approval);
   }
 
@@ -107,8 +142,8 @@ export class ConnectorHost {
     this.#balances = balances;
   }
 
-  pendingRequest(requestId: string): ConnectRequest | null {
-    return this.#pending.get(requestId)?.request ?? null;
+  pendingRequest(requestId: string): PendingRequest | null {
+    return this.#pendingConnect.get(requestId)?.request ?? this.#pendingTx.get(requestId)?.request ?? null;
   }
 
   /**
@@ -139,6 +174,7 @@ export class ConnectorHost {
       };
     }
     const request: ConnectRequest = {
+      kind: "connect",
       requestId: this.#id(),
       origin,
       networkId: "preview",
@@ -147,7 +183,7 @@ export class ConnectorHost {
     };
     const decision = new Promise<ConnectDecision>((resolve) => {
       const timer = setTimeout(() => {
-        this.#settle(
+        this.#settleConnect(
           request.requestId,
           {
             ok: false,
@@ -157,13 +193,74 @@ export class ConnectorHost {
           },
         );
       }, this.#timeoutMs);
-      this.#pending.set(request.requestId, { request, resolve, timer });
+      this.#pendingConnect.set(request.requestId, { request, resolve, timer });
+    });
+    return { request, decision };
+  }
+
+  /**
+   * Starts a per-origin approval for balancing, proving, or submitting
+   * a dapp-provided Preview (testnet) transaction. Mainnet destinations,
+   * unknown methods, and disconnected origins are refused with no screen.
+   */
+  requestTransaction(
+    origin: string,
+    method: string,
+    args: unknown[] = [],
+  ): { request: TransactionRequest | null; decision: Promise<RpcResult> } {
+    if (isUnsupportedConnectorSignMethod(method)) {
+      return {
+        request: null,
+        decision: Promise.resolve({ ok: false, error: serializeAPIError(unsupportedConnectorSignRefusal(method)) }),
+      };
+    }
+    try {
+      assertConnectorTxAllowed(method, args);
+    } catch (err) {
+      return {
+        request: null,
+        decision: Promise.resolve({ ok: false, error: serializeAPIError(connectorTxErrorFromUnknown(err)) }),
+      };
+    }
+    const approval = this.#approved.get(origin);
+    if (!approval) {
+      return {
+        request: null,
+        decision: Promise.resolve({
+          ok: false,
+          error: serializeAPIError(
+            createAPIError(ErrorCodes.Disconnected, "The DApp is not connected to Shade Wallet."),
+          ),
+        }),
+      };
+    }
+    const request: TransactionRequest = {
+      kind: "transaction",
+      requestId: this.#id(),
+      origin,
+      networkId: "preview",
+      networkLabel: formatNetworkLabel("preview"),
+      method,
+      args,
+      summary: summarizeConnectorTransaction(origin, method, args),
+      createdAt: this.#now(),
+    };
+    const decision = new Promise<RpcResult>((resolve) => {
+      const timer = setTimeout(() => {
+        this.completeTransaction(request.requestId, {
+          ok: false,
+          error: serializeAPIError(
+            createAPIError(ErrorCodes.Rejected, "The transaction request timed out."),
+          ),
+        });
+      }, this.#timeoutMs);
+      this.#pendingTx.set(request.requestId, { request, resolve, timer });
     });
     return { request, decision };
   }
 
   approve(requestId: string, addresses: ConnectorAddresses): ApprovedConnection {
-    const pending = this.#pending.get(requestId);
+    const pending = this.#pendingConnect.get(requestId);
     if (!pending) {
       throw new Error("No pending connection request.");
     }
@@ -178,23 +275,52 @@ export class ConnectorHost {
       approvedAt: new Date(this.#now()).toISOString(),
     };
     this.#approved.set(connection.origin, connection);
-    this.#settle(requestId, { ok: true, connection });
+    this.#settleConnect(requestId, { ok: true, connection });
     return connection;
   }
 
+  completeTransaction(requestId: string, result: RpcResult): void {
+    const pending = this.#pendingTx.get(requestId);
+    if (!pending) return;
+    this.#pendingTx.delete(requestId);
+    if (pending.timer) clearTimeout(pending.timer);
+    if (result.ok && pending.request.method === "getProvingProvider") {
+      this.#provingGrants.add(pending.request.origin);
+    }
+    pending.resolve(result);
+  }
+
   reject(requestId: string, reason = "The user rejected the connection."): void {
-    this.#settle(requestId, {
+    if (this.#pendingConnect.has(requestId)) {
+      this.#settleConnect(requestId, {
+        ok: false,
+        error: serializeAPIError(createAPIError(ErrorCodes.Rejected, reason)),
+      });
+      return;
+    }
+    this.completeTransaction(requestId, {
       ok: false,
-      error: serializeAPIError(createAPIError(ErrorCodes.Rejected, reason)),
+      error: serializeAPIError(
+        createAPIError(
+          ErrorCodes.Rejected,
+          reason === "The user rejected the connection." ? "The user rejected the transaction." : reason,
+        ),
+      ),
     });
   }
 
   cancel(requestId: string): void {
-    if (!this.#pending.has(requestId)) return;
-    this.reject(requestId, "The connection request was closed.");
+    if (this.#pendingConnect.has(requestId)) {
+      this.reject(requestId, "The connection request was closed.");
+      return;
+    }
+    if (this.#pendingTx.has(requestId)) {
+      this.reject(requestId, "The transaction request was closed.");
+    }
   }
 
   revoke(origin: string): boolean {
+    this.#provingGrants.delete(origin);
     return this.#approved.delete(origin);
   }
 
@@ -206,11 +332,70 @@ export class ConnectorHost {
     }
   }
 
+  async dispatchProve(origin: string, method: string, args: unknown[] = []): Promise<RpcResult> {
+    try {
+      if (!isConnectorProveMethod(method)) {
+        return {
+          ok: false,
+          error: serializeAPIError(createAPIError(ErrorCodes.InvalidRequest, `Unknown method: ${method}.`)),
+        };
+      }
+      const approval = this.#approved.get(origin);
+      if (!approval) {
+        return {
+          ok: false,
+          error: serializeAPIError(
+            createAPIError(ErrorCodes.Disconnected, "The DApp is not connected to Shade Wallet."),
+          ),
+        };
+      }
+      if (!this.#provingGrants.has(origin)) {
+        return {
+          ok: false,
+          error: serializeAPIError(
+            createAPIError(
+              ErrorCodes.InvalidRequest,
+              "This site must be approved as a proving provider before Shade will prove a circuit.",
+            ),
+          ),
+        };
+      }
+      if (!this.#prover) {
+        return {
+          ok: false,
+          error: serializeAPIError(
+            createAPIError(
+              ErrorCodes.InternalError,
+              "No proving provider is configured. Unit tests inject a labelled simulated prover; live proving uses the local proof server at :6301.",
+            ),
+          ),
+        };
+      }
+      const preimageHex = typeof args[0] === "string" ? args[0] : "";
+      const keyLocation = typeof args[1] === "string" ? args[1] : "";
+      if (method === "checkCircuit") {
+        return { ok: true, result: await this.#prover.check(preimageHex, keyLocation) };
+      }
+      const overwrite = typeof args[2] === "string" ? args[2] : undefined;
+      return { ok: true, result: await this.#prover.prove(preimageHex, keyLocation, overwrite) };
+    } catch (err) {
+      return { ok: false, error: serializeAPIError(connectorTxErrorFromUnknown(err)) };
+    }
+  }
+
   #dispatchRpc(origin: string, method: string, args: unknown[] = []): RpcResult {
-    if (SIGN_METHODS.has(method)) {
+    if (isUnsupportedConnectorSignMethod(method)) {
+      return { ok: false, error: serializeAPIError(unsupportedConnectorSignRefusal(method)) };
+    }
+    if (isConnectorTxMethod(method) || isConnectorProveMethod(method)) {
       return {
         ok: false,
-        error: serializeAPIError(createAPIError(ErrorCodes.InvalidRequest, SEND_REFUSAL)),
+        error: serializeAPIError(
+          createAPIError(
+            ErrorCodes.InvalidRequest,
+            `${method} requires a per-origin approval screen.`,
+          ),
+        ),
       };
     }
     if (!READ_METHODS.has(method)) {
@@ -278,10 +463,10 @@ export class ConnectorHost {
     }
   }
 
-  #settle(requestId: string, decision: ConnectDecision): void {
-    const pending = this.#pending.get(requestId);
+  #settleConnect(requestId: string, decision: ConnectDecision): void {
+    const pending = this.#pendingConnect.get(requestId);
     if (!pending) return;
-    this.#pending.delete(requestId);
+    this.#pendingConnect.delete(requestId);
     if (pending.timer) clearTimeout(pending.timer);
     pending.resolve(decision);
   }
@@ -292,4 +477,3 @@ function tokenRecord(tokens: readonly { tokenType: string; amount: string }[]): 
   for (const token of tokens) record[token.tokenType] = BigInt(token.amount);
   return record;
 }
-

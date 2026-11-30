@@ -191,7 +191,7 @@ function renderScreen(screen: PopupScreen): string {
         <button id="go-receive" class="secondary" type="button">Receive</button>
       </div>
       <h2>Connected sites</h2>
-      <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. This build does not sign or send. connect('mainnet') is refused.</p>
+      <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. Balancing, proving, and submitting a transaction still needs a separate approval with a clear summary. connect('mainnet') is refused.</p>
       <div id="connected-sites"><p class="note">Loading…</p></div>
       <button id="do-lock" class="secondary" type="button">Lock</button>
     </div>`;

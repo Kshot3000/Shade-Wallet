@@ -159,7 +159,7 @@ both sides — stays open until a live run lands it.
 
 ## GROK-SHADE-16 — DApp Connector transaction approval (Phase 4 signing)
 
-**Status:** unclaimed.
+**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-16-connector-tx`).
 
 **Deliverable:** extend the read-only DApp Connector
 (GROK-SHADE-9, API 4.1.0) so a connected dApp can request a

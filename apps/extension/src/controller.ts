@@ -5,7 +5,10 @@ import {
   type PreviewFeeEstimate,
   type PreviewSendResult,
   type PreviewSendStatus,
+  type ConnectorTxMethod,
   type UnlockedSession,
+  assertConnectorTxAllowed,
+  isConnectorTxMethod,
   type WalletAddresses,
   type WalletBalances,
   DEFAULT_NETWORK_ID,
@@ -56,6 +59,18 @@ export type PreviewFeeFn = (
   },
 ) => Promise<PreviewFeeEstimate>;
 
+export type ConnectorTxFn = (
+  mnemonic: string,
+  method: ConnectorTxMethod,
+  args?: unknown[],
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+) => Promise<unknown>;
+
+
 export type ShellSnapshot = {
   screen: ShellScreen;
   locked: boolean;
@@ -92,6 +107,7 @@ export class ExtensionWallet {
   #chainHeadFn: ChainHeadFn | undefined;
   #sendFn: PreviewSendFn | undefined;
   #feeFn: PreviewFeeFn | undefined;
+  #connectorTxFn: ConnectorTxFn | undefined;
   #session: UnlockedSession | null = null;
   #lastActivity = 0;
   #pendingMnemonic: string | null = null;
@@ -121,6 +137,7 @@ export class ExtensionWallet {
       readChainHead?: ChainHeadFn;
       sendUnshielded?: PreviewSendFn;
       estimateFee?: PreviewFeeFn;
+      executeConnectorTx?: ConnectorTxFn;
     } = {},
   ) {
     this.#store = store;
@@ -130,6 +147,7 @@ export class ExtensionWallet {
     this.#chainHeadFn = options.readChainHead;
     this.#sendFn = options.sendUnshielded;
     this.#feeFn = options.estimateFee;
+    this.#connectorTxFn = options.executeConnectorTx;
   }
 
   async hydrate(): Promise<void> {
@@ -379,6 +397,22 @@ export class ExtensionWallet {
     }
   }
 
+
+  async executeConnectorTransaction(method: string, args: unknown[] = []): Promise<unknown> {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    assertConnectorTxAllowed(method, args);
+    if (!isConnectorTxMethod(method)) {
+      throw new Error(`Unknown method: ${method}.`);
+    }
+    const executeFn = this.#connectorTxFn ?? defaultConnectorTxFn;
+    const mnemonic = this.#session.revealMnemonic();
+    this.touch();
+    return executeFn(mnemonic, method, args, { syncTimeoutMs: 12 * 60 * 1000 });
+  }
+
   snapshot(): ShellSnapshot {
     this.checkAutoLock();
     const locked = this.#session === null;
@@ -480,6 +514,22 @@ async function defaultFeeFn(
 ): Promise<PreviewFeeEstimate> {
   const { estimateUnshieldedPreviewFee } = await import("@shade-wallet/core/send");
   return estimateUnshieldedPreviewFee(mnemonic, destination, amount, options);
+}
+
+
+async function defaultConnectorTxFn(
+  mnemonic: string,
+  method: ConnectorTxMethod,
+  args: unknown[] = [],
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+): Promise<unknown> {
+  const { executePreviewConnectorTransaction } = await import("@shade-wallet/core");
+  const outcome = await executePreviewConnectorTransaction(mnemonic, method, args, options);
+  return outcome.result;
 }
 
 function sendNote(status: PreviewSendStatus | null): string {
