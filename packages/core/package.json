@@ -3,11 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shade Wallet core: mnemonic, encrypted vault, HD seeds, gated networks, and Preview (testnet) sync",
+  "description": "Shade Wallet core: mnemonic, encrypted vault, HD seeds, gated networks, and Preview (testnet) sync and send",
   "exports": {
     ".": "./src/index.ts",
     "./sync": "./src/preview-sync.ts",
-    "./connector": "./src/connector.ts"
+    "./connector": "./src/connector.ts",
+    "./send": "./src/preview-send.ts"
   },
   "scripts": {
     "test": "vitest run --config ../../vitest.config.ts",

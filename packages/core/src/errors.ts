@@ -75,3 +75,10 @@ export class ConnectorError extends NetworkError {
     this.name = "ConnectorError";
   }
 }
+
+export class SendError extends NetworkError {
+  constructor(message: string) {
+    super(message, "send");
+    this.name = "SendError";
+  }
+}

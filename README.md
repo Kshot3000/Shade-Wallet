@@ -7,7 +7,7 @@ open it, see your balances at a glance, connect to a dApp in one click,
 and approve a transaction with full clarity about what you're signing —
 including the shielded parts.
 
-> **Status: Phase 1 shell + Preview sync + Receive QR + read-only DApp Connector (2026-11-30)**
+> **Status: Phase 1–3 Preview (testnet) sync, send, receive, and read-only DApp Connector (2026-11-30)**
 > This repo contains the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
 > [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
 > [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), a local core
@@ -16,7 +16,7 @@ including the shielded parts.
 > DApp Connector (`window.midnight`, API 4.1.0) with an approval
 > screen. `connect('mainnet')` is refused. Nothing here should be used
 > with real funds. Preview is a testnet; mainnet stays gated until
-> Phase 5 and an explicit owner decision. This build does not send.
+> Phase 5 and an explicit owner decision. Preview send is testnet only.
 
 ## Design
 
@@ -40,12 +40,12 @@ clean, and what must be fixed before any public or live use.
   runs the live indexer tests.
 - [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
   backup-confirm / lock / unlock / auto-lock, Preview balance sync,
-  a Receive screen with a local QR and copy-address, and a read-only DApp Connector). Sites see `window.midnight` (API
+  Send (unshielded tNIGHT, confirmation screen, mainnet refused), a Receive screen with a local QR and copy-address, and a read-only DApp Connector). Sites see `window.midnight` (API
   4.1.0, rdns `dev.kshot.shade`). Connect opens an approval screen.
   Only Preview (testnet) is accepted; `connect('mainnet')` is refused
-  without a prompt. This build does not sign or send. Load unpacked
+  without a prompt. The connector still does not sign or send; unshielded Preview (testnet) send is a user action in the popup. Load unpacked
   from `apps/extension/dist` after `npm run build:extension`.
-- The popup can show a Receive screen with a local QR and a copy-address button for unshielded, shielded, and DUST Preview (testnet) addresses. The QR is generated on-device; addresses are not sent off the device to make it. No send yet. That remains later Phase 3 work.
+- Unshielded tNIGHT can be sent on Preview (testnet) through WalletFacade 5.0.1, proved on a local proof server at `:6301`. The popup has Send with a confirmation screen and Receive with a QR. Mainnet stays refused. Default unit tests use a clearly labelled simulated prover; they do not start a proof server.
 
 ## What it will be
 
@@ -97,7 +97,7 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 0. Decisions & threat model — recorded in [`docs/adr/0001-phase-0-decisions.md`](docs/adr/0001-phase-0-decisions.md) (license: MIT)
 1. Extension shell + local key vault (testnet keys only)
 2. Preview balances — unshielded, shielded, DUST (testnet) — sync path in place; faucet funding and DUST registration still open
-3. Send / receive on Preview, verified live (testnet)
+3. Send / receive on Preview, verified live (testnet) — unshielded tNIGHT send / receive is in the popup; a live indexer-verified send is still the remaining Phase 3 check, and shielded send is still open
 4. DApp connect + approve flow — Preview (testnet) read-only connector is in place; sign / send still open
 5. Hardening, audits, and only then mainnet consideration
 6. Swaps with a disclosed Shade fee (post-mainnet-decision only;

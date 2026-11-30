@@ -100,6 +100,13 @@ balances read back against the indexer — verified, not simulated.
 
 ## Phase 3 — Send / receive on Preview
 
+Progress 2026-11-30: unshielded tNIGHT send is built through WalletFacade
+5.0.1, with a popup confirmation screen, DUST registration when fees
+need it, and proving only on `:6301`. Receive QR is in the popup.
+Unit tests use a clearly labelled simulated prover. Remaining: a live
+Preview (testnet) send verified on the indexer, fee display in DUST
+before signing, activity history, and shielded send.
+
 - Send unshielded tNIGHT first, then shielded transfers
 - Fee display in DUST before signing, every time
 - Activity history from the indexer, with explorer links

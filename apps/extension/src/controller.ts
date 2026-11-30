@@ -2,6 +2,8 @@ import {
   type ConnectorAddresses,
   type EncryptedVaultV1,
   type PreviewChainHead,
+  type PreviewSendResult,
+  type PreviewSendStatus,
   type UnlockedSession,
   type WalletAddresses,
   type WalletBalances,
@@ -31,6 +33,17 @@ export type PreviewSyncFn = (
 
 export type ChainHeadFn = () => Promise<PreviewChainHead>;
 
+export type PreviewSendFn = (
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+) => Promise<PreviewSendResult>;
+
 export type ShellSnapshot = {
   screen: ShellScreen;
   locked: boolean;
@@ -45,12 +58,16 @@ export type ShellSnapshot = {
   chainHead: PreviewChainHead | null;
   syncing: boolean;
   syncError: string | null;
+  sending: boolean;
+  sendStatus: PreviewSendStatus | null;
+  sendError: string | null;
+  lastSend: PreviewSendResult | null;
   /** Honest capability note for the UI. */
   note: string;
 };
 
 const SHELL_NOTE =
-  "Preview (testnet) only. Sync reads unshielded, shielded, and DUST balances from the public Preview indexer. This build does not send, and mainnet is gated.";
+  "Preview (testnet) only. Sync, send, and receive use the public Preview indexer. Unshielded tNIGHT send is proved on a local proof server at :6301. Mainnet stays gated.";
 
 export class ExtensionWallet {
   #store: WalletStore;
@@ -58,6 +75,7 @@ export class ExtensionWallet {
   #now: () => number;
   #syncFn: PreviewSyncFn | undefined;
   #chainHeadFn: ChainHeadFn | undefined;
+  #sendFn: PreviewSendFn | undefined;
   #session: UnlockedSession | null = null;
   #lastActivity = 0;
   #pendingMnemonic: string | null = null;
@@ -68,6 +86,11 @@ export class ExtensionWallet {
   #syncing = false;
   #syncError: string | null = null;
   #syncAbort: AbortController | null = null;
+  #sending = false;
+  #sendStatus: PreviewSendStatus | null = null;
+  #sendError: string | null = null;
+  #lastSend: PreviewSendResult | null = null;
+  #sendAbort: AbortController | null = null;
 
   constructor(
     store: WalletStore,
@@ -76,6 +99,7 @@ export class ExtensionWallet {
       now?: () => number;
       syncBalances?: PreviewSyncFn;
       readChainHead?: ChainHeadFn;
+      sendUnshielded?: PreviewSendFn;
     } = {},
   ) {
     this.#store = store;
@@ -83,6 +107,7 @@ export class ExtensionWallet {
     this.#now = options.now ?? Date.now;
     this.#syncFn = options.syncBalances;
     this.#chainHeadFn = options.readChainHead;
+    this.#sendFn = options.sendUnshielded;
   }
 
   async hydrate(): Promise<void> {
@@ -119,6 +144,9 @@ export class ExtensionWallet {
     this.#syncAbort?.abort();
     this.#syncAbort = null;
     this.#syncing = false;
+    this.#sendAbort?.abort();
+    this.#sendAbort = null;
+    this.#sending = false;
     this.#session?.lock();
     this.#session = null;
     this.#pendingMnemonic = null;
@@ -242,6 +270,49 @@ export class ExtensionWallet {
     return head;
   }
 
+  /**
+   * Send unshielded tNIGHT on Preview (testnet). Requires an unlocked
+   * session. Proving uses :6301. Mainnet destinations are refused.
+   * The popup must stay open for the duration of the send.
+   */
+  async sendUnshielded(destination: string, amount: bigint): Promise<PreviewSendResult> {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    if (this.#sending) {
+      throw new Error("A Preview (testnet) send is already running.");
+    }
+    const sendFn = this.#sendFn ?? defaultSendFn;
+    const mnemonic = this.#session.revealMnemonic();
+    this.#sendAbort = new AbortController();
+    this.#sending = true;
+    this.#sendError = null;
+    this.#sendStatus = "starting";
+    this.touch();
+    try {
+      const result = await sendFn(mnemonic, destination, amount, {
+        signal: this.#sendAbort.signal,
+        syncTimeoutMs: 12 * 60 * 1000,
+        onStatus: (status) => {
+          this.#sendStatus = status;
+        },
+      });
+      this.#lastSend = result;
+      this.#balances = null;
+      this.#sendStatus = null;
+      this.touch();
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Preview (testnet) send failed.";
+      this.#sendError = message;
+      throw err;
+    } finally {
+      this.#sending = false;
+      this.#sendAbort = null;
+    }
+  }
+
   snapshot(): ShellSnapshot {
     this.checkAutoLock();
     const locked = this.#session === null;
@@ -280,9 +351,15 @@ export class ExtensionWallet {
       chainHead: this.#chainHead,
       syncing: this.#syncing,
       syncError: locked ? null : this.#syncError,
-      note: this.#syncing
-        ? "Syncing unshielded, shielded, and DUST balances from Preview (testnet)…"
-        : SHELL_NOTE,
+      sending: this.#sending,
+      sendStatus: locked ? null : this.#sendStatus,
+      sendError: locked ? null : this.#sendError,
+      lastSend: locked ? null : this.#lastSend,
+      note: this.#sending
+        ? sendNote(this.#sendStatus)
+        : this.#syncing
+          ? "Syncing unshielded, shielded, and DUST balances from Preview (testnet)…"
+          : SHELL_NOTE,
     };
   }
 
@@ -306,4 +383,39 @@ async function defaultSyncFn(
 async function defaultChainHeadFn(): Promise<PreviewChainHead> {
   const { readPreviewChainHead } = await import("@shade-wallet/core");
   return readPreviewChainHead();
+}
+
+async function defaultSendFn(
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+): Promise<PreviewSendResult> {
+  const { sendUnshieldedPreview } = await import("@shade-wallet/core/send");
+  return sendUnshieldedPreview(mnemonic, destination, amount, options);
+}
+
+function sendNote(status: PreviewSendStatus | null): string {
+  switch (status) {
+    case "syncing":
+      return "Syncing the Preview (testnet) wallet before send. Keep this popup open.";
+    case "registering-dust":
+      return "Registering tNIGHT for DUST generation (Preview testnet fees). Keep this popup open.";
+    case "waiting-for-dust":
+      return "Waiting for DUST to generate from registered tNIGHT. Keep this popup open.";
+    case "building":
+      return "Building the Preview (testnet) unshielded transfer.";
+    case "proving":
+      return "Proving the Preview (testnet) transaction on the local proof server at :6301.";
+    case "submitting":
+      return "Submitting the Preview (testnet) transaction.";
+    case "confirming":
+      return "Waiting for the Preview (testnet) indexer to include the transaction.";
+    default:
+      return "Preparing a Preview (testnet) send. Keep this popup open.";
+  }
 }

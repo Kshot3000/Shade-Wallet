@@ -1,6 +1,8 @@
 import {
+  formatNightAmount,
   formatSubunits,
   nightAmount,
+  parseNightAmount,
   type PreviewChainHead,
   type WalletBalances,
 } from "@shade-wallet/core";
@@ -116,6 +118,55 @@ function renderScreen(screen: PopupScreen): string {
         </div>
       </div>`;
   }
+  if (screen === "send") {
+    return `
+      <div class="stack">
+        <h2>Send</h2>
+        <p class="note">Unshielded tNIGHT on Preview (testnet) only. Mainnet is refused. The transaction is proved on a local proof server at :6301. Keep this popup open until it confirms.</p>
+        <label for="send-to">Preview unshielded address</label>
+        <input id="send-to" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(sendDraft.to)}" />
+        <label for="send-amount">Amount (tNIGHT)</label>
+        <input id="send-amount" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(sendDraft.amount)}" />
+        <div class="actions">
+          <button id="go-send-confirm" type="button">Review</button>
+          <button id="back-home" class="secondary" type="button">Cancel</button>
+        </div>
+      </div>`;
+  }
+  if (screen === "send-confirm") {
+    let preview = "";
+    try {
+      preview = formatNightAmount(parseNightAmount(sendDraft.amount));
+    } catch (err) {
+      preview = err instanceof Error ? err.message : "Invalid amount.";
+    }
+    return `
+      <div class="stack">
+        <h2>Confirm send</h2>
+        <p class="note">This is a real Preview (testnet) transaction. If this tNIGHT is not yet registered for DUST, Shade will register it first so fees can be paid. Mainnet is refused.</p>
+        <div class="confirm-row"><span>Network</span>Preview (testnet)</div>
+        <div class="confirm-row"><span>To</span><div class="origin">${escapeHtml(sendDraft.to)}</div></div>
+        <div class="confirm-row"><span>Amount</span>${escapeHtml(preview)} (${escapeHtml(safeSubunits(sendDraft.amount))} subunits)</div>
+        <div class="actions">
+          <button id="do-send" type="button"${wallet.snapshot().sending ? " disabled" : ""}>Confirm send</button>
+          <button id="back-send" class="secondary" type="button">Back</button>
+        </div>
+      </div>`;
+  }
+  if (screen === "send-result") {
+    const sent = snap.lastSend;
+    return `
+      <div class="stack">
+        <h2>Sent</h2>
+        <p class="note">Preview (testnet) transfer. Verify the transaction on the indexer before considering it final.</p>
+        <div class="confirm-row"><span>Amount</span>${sent ? escapeHtml(formatNightAmount(sent.amount)) : "—"}</div>
+        <div class="confirm-row"><span>To</span><div class="origin">${escapeHtml(sent?.to ?? "")}</div></div>
+        <div class="confirm-row"><span>Transaction id</span><div class="txid">${escapeHtml(sent?.txId ?? "")}</div></div>
+        <div class="confirm-row"><span>Block</span>${sent ? escapeHtml(String(sent.transaction.blockHeight)) : "—"}</div>
+        ${sent?.dustRegistrationTxId ? `<div class="confirm-row"><span>DUST registration id</span><div class="txid">${escapeHtml(sent.dustRegistrationTxId)}</div></div>` : ""}
+        <button id="back-home" type="button">Done</button>
+      </div>`;
+  }
   const a = snap.addresses;
   return `
     <div class="stack">
@@ -129,7 +180,8 @@ function renderScreen(screen: PopupScreen): string {
       <div class="addr shielded"><span>Shielded</span>${escapeHtml(a?.shielded ?? "Unavailable")}</div>
       <div class="addr dust"><span>DUST</span>${escapeHtml(a?.dust ?? "Unavailable")}</div>
       <div class="actions">
-        <button id="go-receive" type="button">Receive</button>
+        <button id="go-send" type="button">Send</button>
+        <button id="go-receive" class="secondary" type="button">Receive</button>
       </div>
       <h2>Connected sites</h2>
       <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. This build does not sign or send. connect('mainnet') is refused.</p>
@@ -193,8 +245,9 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-type PopupScreen = ShellScreen | "receive";
+type PopupScreen = ShellScreen | "receive" | "send" | "send-confirm" | "send-result";
 let overrideScreen: PopupScreen | null = null;
+let sendDraft = { to: "", amount: "" };
 let receiveKind: "unshielded" | "shielded" | "dust" = "unshielded";
 
 function render(): void {
@@ -203,7 +256,10 @@ function render(): void {
   const keep =
     overrideScreen === "import" ||
     overrideScreen === "create-password" ||
-    overrideScreen === "receive";
+    overrideScreen === "receive" ||
+    overrideScreen === "send" ||
+    overrideScreen === "send-confirm" ||
+    overrideScreen === "send-result";
   const screen: PopupScreen = overrideScreen && (snap.screen === "welcome" || keep) ? overrideScreen : snap.screen;
   if (snap.screen !== "welcome" && !keep) overrideScreen = null;
   networkLabel.textContent = snap.networkLabel;
@@ -275,10 +331,40 @@ function bind(screen: PopupScreen): void {
     screens.innerHTML = renderScreen("receive");
     bind("receive");
   });
+  on("go-send", () => {
+    overrideScreen = "send";
+    showError("");
+    screens.innerHTML = renderScreen("send");
+    bind("send");
+  });
   on("back-home", () => {
     overrideScreen = null;
     render();
   });
+  on("back-send", () => {
+    overrideScreen = "send";
+    screens.innerHTML = renderScreen("send");
+    bind("send");
+  });
+  on("go-send-confirm", () => {
+    sendDraft = {
+      to: field("send-to"),
+      amount: field("send-amount"),
+    };
+    showError("");
+    overrideScreen = "send-confirm";
+    screens.innerHTML = renderScreen("send-confirm");
+    bind("send-confirm");
+  });
+  on("do-send", () =>
+    void run(async () => {
+      const amount = parseNightAmount(sendDraft.amount);
+      const pending = wallet.sendUnshielded(sendDraft.to, amount);
+      render();
+      await pending;
+      overrideScreen = "send-result";
+    }),
+  );
   on("recv-unshielded", () => {
     receiveKind = "unshielded";
     screens.innerHTML = renderScreen("receive");
@@ -393,5 +479,13 @@ async function fillReceiveQr(): Promise<void> {
     img.alt = `${receiveKind} Preview (testnet) address`;
   } catch {
     img.alt = "QR could not be generated.";
+  }
+}
+
+function safeSubunits(amount: string): string {
+  try {
+    return parseNightAmount(amount).toLocaleString("en-US");
+  } catch {
+    return "—";
   }
 }
