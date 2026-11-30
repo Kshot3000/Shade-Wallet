@@ -7,8 +7,10 @@ import {
   summarizeBalances,
 } from "../src/balances.js";
 import {
+  DEFAULT_PREVIEW_SKIP_LEDGER_V8_DUST_HISTORY,
   PREVIEW_HOST_PERMISSIONS,
   buildPreviewSyncConfig,
+  previewFacadeConfiguration,
   readPreviewChainHead,
 } from "../src/preview-config.js";
 import { SHADE_LOCAL_PROOF_SERVER_URL } from "../src/proof-server.js";
@@ -36,6 +38,21 @@ describe("Preview (testnet) sync config", () => {
     expect(PREVIEW_HOST_PERMISSIONS.some((h) => h.includes("indexer.preview.midnight.network"))).toBe(
       true,
     );
+  });
+
+
+  it("keeps skipLedgerV8DustHistory off by default, allows opt-in, and does not set a cursor probe", () => {
+    expect(DEFAULT_PREVIEW_SKIP_LEDGER_V8_DUST_HISTORY).toBe(false);
+    const off = buildPreviewSyncConfig();
+    expect(off.skipLedgerV8DustHistory).toBe(false);
+    const on = buildPreviewSyncConfig({ skipLedgerV8DustHistory: true });
+    expect(on.skipLedgerV8DustHistory).toBe(true);
+    const facade = previewFacadeConfiguration(on, { kind: "test-storage" });
+    expect(facade.skipLedgerV8DustHistory).toBe(true);
+    expect(facade.txHistoryStorage).toEqual({ kind: "test-storage" });
+    expect("dustTimelineStartProbe" in facade).toBe(false);
+    const offFacade = previewFacadeConfiguration(off, { kind: "test-storage" });
+    expect(offFacade.skipLedgerV8DustHistory).toBe(false);
   });
 
   it("refuses a proof server on port 6300", () => {

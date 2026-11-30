@@ -12,6 +12,20 @@ import {
 
 export const DEFAULT_PREVIEW_SYNC_TIMEOUT_MS = 180_000;
 
+/**
+ * Official DustWallet switch used by midnight-examples. When true, a
+ * fresh start searches for the ledger-v9 dust boundary and skips
+ * ledger-v8 dust history. Best-effort: a chain born on ledger-v9, or
+ * an indexer that cannot be searched, starts as it would without this
+ * option. A fresh Preview (testnet) probe with this switch on
+ * (2026-11-30, 7:27:44 AM America/Chicago) still showed spendable
+ * DUST 0, zero dust coins, and highestIndex 0 — the same as the
+ * default path — so Shade leaves this off by default. Callers can
+ * opt in. Preview appears to be ledger-v9-native, which the official
+ * docs say leaves the start unchanged.
+ */
+export const DEFAULT_PREVIEW_SKIP_LEDGER_V8_DUST_HISTORY = false;
+
 export const PREVIEW_HOST_PERMISSIONS = [
   "https://indexer.preview.midnight.network/*",
   "wss://indexer.preview.midnight.network/*",
@@ -32,14 +46,21 @@ export type PreviewSyncConfig = {
   nodeClientConnection: { nodeURL: string };
   provingServerUrl: URL;
   costParameters: { feeBlocksMargin: number };
+  /** Official DustWallet skip of ledger-v8 dust history on a fresh start. */
+  skipLedgerV8DustHistory: boolean;
 };
 
 /**
  * Preview (testnet) facade settings: public Midnight-hosted indexer
  * and RPC (no account, no token), proof server on :6301, never :6300.
  */
+export type PreviewConfigOptions = {
+  proofServerUrl?: string;
+  skipLedgerV8DustHistory?: boolean;
+};
+
 export function buildPreviewSyncConfig(
-  options: { proofServerUrl?: string } = {},
+  options: PreviewConfigOptions = {},
 ): PreviewSyncConfig {
   const endpoints = prepareEndpoints(DEFAULT_NETWORK_ID);
   if (endpoints.networkId !== "preview") {
@@ -59,6 +80,29 @@ export function buildPreviewSyncConfig(
     nodeClientConnection: { nodeURL: endpoints.nodeWs },
     provingServerUrl: proof.url,
     costParameters: { feeBlocksMargin: 5 },
+    skipLedgerV8DustHistory:
+      options.skipLedgerV8DustHistory ?? DEFAULT_PREVIEW_SKIP_LEDGER_V8_DUST_HISTORY,
+  };
+}
+
+/**
+ * Facade configuration for Preview (testnet), including the official
+ * `skipLedgerV8DustHistory` DustWallet switch. This does not set an
+ * unpublished `dustTimelineStartProbe` cursor.
+ */
+export function previewFacadeConfiguration<TStorage>(
+  config: PreviewSyncConfig,
+  txHistoryStorage: TStorage,
+) {
+  return {
+    networkId: config.networkId,
+    indexerClientConnection: config.indexerClientConnection,
+    relayURL: config.relayURL,
+    nodeClientConnection: config.nodeClientConnection,
+    provingServerUrl: config.provingServerUrl,
+    costParameters: config.costParameters,
+    txHistoryStorage,
+    skipLedgerV8DustHistory: config.skipLedgerV8DustHistory,
   };
 }
 

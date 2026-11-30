@@ -150,10 +150,13 @@ export {
 
 export {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
+  DEFAULT_PREVIEW_SKIP_LEDGER_V8_DUST_HISTORY,
   PREVIEW_HOST_PERMISSIONS,
   type PreviewSyncConfig,
+  type PreviewConfigOptions,
   type PreviewChainHead,
   buildPreviewSyncConfig,
+  previewFacadeConfiguration,
   readPreviewChainHead,
 } from "./preview-config.js";
 

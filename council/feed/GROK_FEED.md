@@ -140,9 +140,22 @@ faucet sign-up.
 by the facade during indexer sync, in the popup. Mainnet stays
 refused.
 
+
+## GROK-SHADE-17 — Official DUST skipLedgerV8DustHistory option
+
+**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-17-dust-skip-history`).
+
+**Deliverable:** expose the official DustWallet switch
+`skipLedgerV8DustHistory` for Preview (testnet) sync and send. Default
+it on for Preview only if a fresh read-only probe against the funded
+test wallet shows it helps (spendable DUST, coins, or `highestIndex`).
+Do not use an unpublished `dustTimelineStartProbe` cursor unless a
+Preview ledger-9 boundary is derived from official sources and labelled
+experimental. Mainnet stays gated.
+
 ## GROK-SHADE-15 — Shielded send on Preview (testnet)
 
-**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-15-shielded-send`).
+**Status:** done, merged as PR #18 (`92e9954`) on 2026-11-30.
 
 **Deliverable:** shielded tNIGHT send on Preview (testnet) through
 the WalletFacade, reusing the GROK-SHADE-10 confirmation screen and
