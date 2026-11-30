@@ -61,3 +61,10 @@ export class SessionError extends ShadeError {
     this.name = "SessionError";
   }
 }
+
+export class SyncError extends NetworkError {
+  constructor(message: string) {
+    super(message, "sync");
+    this.name = "SyncError";
+  }
+}

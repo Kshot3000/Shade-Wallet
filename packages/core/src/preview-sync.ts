@@ -1,0 +1,234 @@
+import { InMemoryTransactionHistoryStorage } from "@midnightntwrk/wallet-sdk-abstractions";
+import { type DustKeysByEpoch, type DustWalletAPI, DustWallet } from "@midnightntwrk/wallet-sdk-dust-wallet";
+import {
+  type FacadeState,
+  WalletEntrySchema,
+  WalletFacade,
+  mergeWalletEntries,
+} from "@midnightntwrk/wallet-sdk-facade";
+import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
+import { type ShieldedKeysByEpoch, type ShieldedWalletAPI, ShieldedWallet } from "@midnightntwrk/wallet-sdk-shielded";
+import {
+  PublicKey,
+  UnshieldedWallet,
+  createKeystore,
+} from "@midnightntwrk/wallet-sdk-unshielded-wallet";
+import {
+  type WalletBalanceView,
+  type WalletBalances,
+  summarizeBalances,
+} from "./balances.js";
+import { NetworkError, SyncError } from "./errors.js";
+import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
+import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
+import {
+  DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
+  buildPreviewSyncConfig,
+} from "./preview-config.js";
+
+export type PreviewSyncOptions = {
+  /** Optional BIP39 passphrase. Never logged. */
+  passphrase?: string;
+  proofServerUrl?: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  now?: Date;
+};
+
+/**
+ * Start WalletFacade 5.0.1 against the public Preview (testnet)
+ * indexer and wait for an unshielded / shielded / DUST balance
+ * snapshot. Always labelled testnet. Refuses mainnet. The proof
+ * server URL is recorded as :6301 but is not contacted for this
+ * read-only path.
+ *
+ * Callers must pass a test-only or user-owned mnemonic; this module
+ * never generates or logs one.
+ */
+export async function syncPreviewBalances(
+  mnemonic: string,
+  options: PreviewSyncOptions = {},
+): Promise<WalletBalances> {
+  const config = buildPreviewSyncConfig(
+    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
+  );
+  const timeoutMs = options.timeoutMs ?? DEFAULT_PREVIEW_SYNC_TIMEOUT_MS;
+  if (options.signal?.aborted) {
+    throw new SyncError("Preview (testnet) sync was cancelled.");
+  }
+
+  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
+  const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
+  let facade: WalletFacade | undefined;
+  const started = Date.now();
+
+  try {
+    const txHistoryStorage = new InMemoryTransactionHistoryStorage(
+      WalletEntrySchema,
+      mergeWalletEntries,
+    );
+    const configuration = {
+      networkId: config.networkId,
+      indexerClientConnection: config.indexerClientConnection,
+      relayURL: config.relayURL,
+      nodeClientConnection: config.nodeClientConnection,
+      provingServerUrl: config.provingServerUrl,
+      costParameters: config.costParameters,
+      txHistoryStorage,
+    };
+
+    const unshieldedKeystore = createKeystore(
+      { kind: "schnorr", secret: roleSeeds.unshielded },
+      config.networkId,
+    );
+    const unshieldedPublicKey = PublicKey.fromKeyStore(unshieldedKeystore);
+
+    facade = await WalletFacade.init({
+      configuration,
+      shielded: (resolved) => {
+        const Wallet = ShieldedWallet(resolved);
+        return Wallet.startEmpty(Wallet) as unknown as ShieldedWalletAPI<ShieldedKeysByEpoch>;
+      },
+      unshielded: (resolved) => {
+        const Wallet = UnshieldedWallet(resolved);
+        return Wallet.startWithPublicKey(unshieldedPublicKey);
+      },
+      dust: (resolved) => {
+        const Wallet = DustWallet(resolved);
+        return Wallet.startEmpty(Wallet) as unknown as DustWalletAPI<DustKeysByEpoch>;
+      },
+    });
+
+    let lastUnshielded: WalletBalanceView | undefined;
+    let lastShielded: WalletBalanceView | undefined;
+    let lastDust:
+      | { balance: (now: Date) => bigint; totalCoins?: readonly unknown[]; progress?: WalletBalanceView["progress"] }
+      | undefined;
+
+    const unsubU = facade.unshielded.state.subscribe((state) => {
+      lastUnshielded = { balances: state.balances, progress: state.progress };
+    });
+    const unsubS = facade.shielded.state.subscribe((state) => {
+      lastShielded = { balances: state.balances, progress: state.progress };
+    });
+    const unsubD = facade.dust.state.subscribe((state) => {
+      lastDust = {
+        balance: (now) => state.balance(now),
+        totalCoins: state.totalCoins,
+        progress: state.progress,
+      };
+    });
+
+    try {
+      await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+      const state = await withTimeout(
+        facade.waitForSyncedState(),
+        timeoutMs,
+        options.signal,
+        () =>
+          new SyncError(
+            `Preview (testnet) sync timed out after ${timeoutMs}ms before the facade reported isSynced.`,
+          ),
+      );
+      return summarizeFromFacade(state, options.now ?? new Date());
+    } catch (err) {
+      if (isSyncTimeout(err) && (lastUnshielded || lastShielded || lastDust)) {
+        return summarizeBalances(
+          {
+            isSynced: false,
+            ...(lastUnshielded ? { unshielded: lastUnshielded } : {}),
+            ...(lastShielded ? { shielded: lastShielded } : {}),
+            ...(lastDust
+              ? {
+                  dust: {
+                    balance: lastDust.balance,
+                    totalCoins: lastDust.totalCoins ?? [],
+                    progress: lastDust.progress ?? null,
+                  },
+                }
+              : {}),
+          },
+          { now: options.now ?? new Date() },
+        );
+      }
+      if (isSyncTimeout(err)) {
+        throw new SyncError(
+          `Preview (testnet) sync timed out after ${Date.now() - started}ms with no wallet state yet.`,
+        );
+      }
+      throw err;
+    } finally {
+      unsubU.unsubscribe();
+      unsubS.unsubscribe();
+      unsubD.unsubscribe();
+    }
+  } catch (err) {
+    if (err instanceof SyncError || err instanceof NetworkError) throw err;
+    const message = err instanceof Error ? err.message : "unknown error";
+    throw new SyncError(`Preview (testnet) sync failed: ${message}`);
+  } finally {
+    wipeBytes(masterSeed);
+    wipeDerivedSeeds(roleSeeds);
+    if (facade) {
+      try {
+        await facade.stop();
+      } catch {
+        // Stopping a half-started facade should not hide the sync error.
+      }
+    }
+  }
+}
+
+function summarizeFromFacade(state: FacadeState, now: Date): WalletBalances {
+  return summarizeBalances(
+    {
+      isSynced: state.isSynced,
+      unshielded: { balances: state.unshielded.balances, progress: state.unshielded.progress },
+      shielded: { balances: state.shielded.balances, progress: state.shielded.progress },
+      dust: {
+        balance: (when) => state.dust.balance(when),
+        totalCoins: state.dust.totalCoins,
+        progress: state.dust.progress,
+      },
+    },
+    { now },
+  );
+}
+
+function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  signal: AbortSignal | undefined,
+  onTimeout: () => SyncError,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(onTimeout()), timeoutMs);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new SyncError("Preview (testnet) sync was cancelled."));
+    };
+    if (signal) {
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
+function isSyncTimeout(err: unknown): boolean {
+  return err instanceof SyncError && /timed out/i.test(err.message);
+}

@@ -23,6 +23,10 @@ await esbuild.build({
   loader: { ".wasm": "file" },
   alias: {
     assert: resolve(root, "src/assert-shim.js"),
+    buffer: "buffer/",
+  },
+  define: {
+    global: "globalThis",
   },
   logLevel: "info",
   sourcemap: false,

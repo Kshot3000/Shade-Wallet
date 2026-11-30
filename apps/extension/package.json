@@ -13,7 +13,8 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@shade-wallet/core": "*"
+    "@shade-wallet/core": "*",
+    "buffer": "6.0.3"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
