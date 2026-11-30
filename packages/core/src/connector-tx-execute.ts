@@ -5,7 +5,7 @@
  * simulated executor instead of this function.
  */
 import { Transaction } from "@midnightntwrk/ledger-v9";
-import { ProtocolVersion, WalletTransaction, type TransactionStage } from "@midnightntwrk/wallet-sdk-abstractions";
+import { ProtocolVersion, Token, WalletTransaction, type TransactionStage } from "@midnightntwrk/wallet-sdk-abstractions";
 import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
 import { createKeystore } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
 import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
@@ -21,15 +21,20 @@ import {
   type ConnectorTxSummary,
   assertConnectorTxAllowed,
   parseConnectorTxArg,
+  parseDesiredOutputs,
+  parseSignDataArgs,
+  prefixMidnightSignedMessage,
   summarizeConnectorTransaction,
 } from "./connector-tx.js";
 import {
   type PreviewSendOptions,
   ensureSpendableDust,
   openFacade,
+  previewUnshieldedReceiver,
   registerDustIfNeeded,
   waitForSync,
 } from "./preview-send.js";
+import { previewShieldedReceiver } from "./preview-shielded-send.js";
 
 export type PreviewConnectorTxResult = {
   networkId: "preview";
@@ -116,6 +121,35 @@ export async function executePreviewConnectorTransaction(
     };
   }
 
+  if (method === "signData") {
+    const request = parseSignDataArgs(args);
+    const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
+    try {
+      const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
+      const signed = keystore.signData(prefixMidnightSignedMessage(request.payload));
+      const verifying = keystore.getPublicKey();
+      const verifyingKey = typeof verifying === "object" && verifying !== null && "value" in verifying
+        ? String((verifying as { value: unknown }).value)
+        : String(verifying);
+      const scheme = signed.tag === "ecdsa" ? "ecdsa_secp256k1_sha256" : "schnorr_bip340";
+      return {
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "testnet",
+        method,
+        summary,
+        result: {
+          scheme,
+          data: request.data,
+          signature: signed.value,
+          verifyingKey,
+        },
+      };
+    } finally {
+      wipeDerivedSeeds(roleSeeds);
+    }
+  }
+
   const config = buildPreviewSyncConfig({
     ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
     ...(options.skipLedgerV8DustHistory === undefined
@@ -132,11 +166,59 @@ export async function executePreviewConnectorTransaction(
   report("starting");
 
   try {
-    const handle = adoptWire(args);
     facade = await openFacade(config, keystore);
     await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
+
+    if (method === "makeTransfer") {
+      const desired = parseDesiredOutputs(args[0]);
+      if (payFeesFrom(args)) {
+        try {
+          await registerDustIfNeeded(facade, keystore, state, report, options.confirmTimeoutMs ?? 180_000);
+          await ensureSpendableDust(facade, report, options.syncTimeoutMs ?? 2 * 60 * 1000, options.signal);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "unknown error";
+          throw new SendError(`Preview (testnet) DUST was not available to pay a connector fee: ${message}`);
+        }
+      }
+      report("building");
+      const ttl = new Date((options.now ?? Date.now)() + ttlMs);
+      const night = typeof Token.night === "string" ? Token.night : String(Token.night);
+      const unshielded = desired
+        .filter((item) => item.kind === "unshielded")
+        .map((item) => ({
+          type: item.type === night || /^0+$/.test(item.type) ? Token.night : item.type,
+          receiverAddress: previewUnshieldedReceiver(item.recipient),
+          amount: item.value,
+        }));
+      const shielded = desired
+        .filter((item) => item.kind === "shielded")
+        .map((item) => ({
+          type: item.type === night || /^0+$/.test(item.type) ? Token.night : item.type,
+          receiverAddress: previewShieldedReceiver(item.recipient),
+          amount: item.value,
+        }));
+      const groups = [
+        ...(unshielded.length > 0 ? [{ type: "unshielded" as const, outputs: unshielded }] : []),
+        ...(shielded.length > 0 ? [{ type: "shielded" as const, outputs: shielded }] : []),
+      ];
+      const transferOptions = payFeesFrom(args) ? { ttl } : { ttl, payFees: false };
+      let recipe = await facade.transferTransaction(groups, transferOptions);
+      recipe = (await facade.signRecipe(recipe, (data) => keystore.signDataAsync(data))) as typeof recipe;
+      report("proving");
+      const finalized = await facade.finalizeRecipe(recipe);
+      return {
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "testnet",
+        method,
+        summary,
+        result: { tx: toWireJson(finalized) },
+      };
+    }
+
+    const handle = adoptWire(args);
 
     if (method !== "submitTransaction" && payFeesFrom(args)) {
       try {

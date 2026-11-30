@@ -141,9 +141,21 @@ by the facade during indexer sync, in the popup. Mainnet stays
 refused.
 
 
+
+## GROK-SHADE-18 — DApp Connector makeTransfer and signData
+
+**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-18-connector-transfer-sign`).
+
+**Deliverable:** implement DApp Connector 4.1.0 `makeTransfer` and
+`signData` for Preview (testnet), each behind the existing per-origin
+approval screen with a clear summary. `signData` uses the official
+`midnight_signed_message:<bytes>:` prefix. Mainnet destinations are
+refused. Unit tests use a labelled simulated executor. `makeIntent`
+stays unsupported unless it is straightforward.
+
 ## GROK-SHADE-17 — Official DUST skipLedgerV8DustHistory option
 
-**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-17-dust-skip-history`).
+**Status:** done, merged as PR #19 (`47d3221`) on 2026-11-30.
 
 **Deliverable:** expose the official DustWallet switch
 `skipLedgerV8DustHistory` for Preview (testnet) sync and send. Default

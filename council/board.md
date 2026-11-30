@@ -73,11 +73,14 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-17** (`grok/GROK-SHADE-17-dust-skip-history`) — claimed by
-  Grok swarm on 2026-11-30. Official DustWallet switch
-  `skipLedgerV8DustHistory` as an opt-in Preview (testnet) sync
-  option. Default on for Preview only if a fresh live probe shows it
-  helps. No unpublished dustTimelineStartProbe cursor.
+- **GROK-SHADE-18** (`grok/GROK-SHADE-18-connector-transfer-sign`) — claimed by
+  Grok swarm on 2026-11-30. DApp Connector `makeTransfer` and
+  `signData` for Preview (testnet), behind the per-origin approval
+  screen. `makeIntent` stays out of this slice. Mainnet refused.
+
+- **GROK-SHADE-17** (`grok/GROK-SHADE-17-dust-skip-history`) — done, merged
+  as PR #19 (`47d3221`) on 2026-11-30 after `npm test` 88/88, core and
+  extension `tsc`, and `npm run build:extension` on `9d7006d`.
 
 - **GROK-SHADE-15** (`grok/GROK-SHADE-15-shielded-send`) — done, merged
   as PR #18 (`92e9954`) on 2026-11-30 after `npm test` 87/87, core and

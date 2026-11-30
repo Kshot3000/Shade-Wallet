@@ -13,6 +13,8 @@ export const CONNECTOR_TX_METHODS = [
   "balanceSealedTransaction",
   "submitTransaction",
   "getProvingProvider",
+  "makeTransfer",
+  "signData",
 ] as const;
 
 export type ConnectorTxMethod = (typeof CONNECTOR_TX_METHODS)[number];
@@ -21,7 +23,7 @@ export type ConnectorTxMethod = (typeof CONNECTOR_TX_METHODS)[number];
 export const CONNECTOR_PROVE_METHODS = ["proveCircuit", "checkCircuit"] as const;
 export type ConnectorProveMethod = (typeof CONNECTOR_PROVE_METHODS)[number];
 
-const UNSUPPORTED_SIGN_METHODS = new Set(["makeTransfer", "makeIntent", "signData"]);
+const UNSUPPORTED_SIGN_METHODS = new Set(["makeIntent"]);
 
 export type ConnectorTxOutputSummary = {
   type: "shielded" | "unshielded" | "dust" | "unknown";
@@ -71,6 +73,16 @@ const METHOD_LABELS: Record<ConnectorTxMethod, { label: string; action: string }
     action:
       "Shade will prove circuit preimages for this site on the local proof server at :6301. Preview (testnet) only. This does not by itself submit a transaction.",
   },
+  makeTransfer: {
+    label: "Create a transfer",
+    action:
+      "Shade will build, prove on the local proof server at :6301, and return a Preview (testnet) transfer for the outputs below. It is not submitted until a later submitTransaction approval.",
+  },
+  signData: {
+    label: "Sign data",
+    action:
+      "Shade will sign this message with your Preview (testnet) unshielded key, after prefixing it with the official midnight_signed_message header so it cannot be mistaken for a transaction. This does not submit a transaction.",
+  },
 };
 
 const MAINNET_ADDRESS = /\b(?:mn_addr|mn_shield-addr|mn_dust)1[0-9a-z]+/i;
@@ -94,7 +106,7 @@ export function isUnsupportedConnectorSignMethod(method: string): boolean {
 export function unsupportedConnectorSignRefusal(method: string): APIError {
   return createAPIError(
     ErrorCodes.InvalidRequest,
-    `Shade Wallet does not support ${method} in this build. Connected Preview (testnet) dApps can request balanceUnsealedTransaction, balanceSealedTransaction, submitTransaction, or getProvingProvider, each behind a per-origin approval screen.`,
+    `Shade Wallet does not support ${method} in this build. Connected Preview (testnet) dApps can request balanceUnsealedTransaction, balanceSealedTransaction, submitTransaction, getProvingProvider, makeTransfer, or signData, each behind a per-origin approval screen.`,
   );
 }
 
@@ -182,10 +194,107 @@ function normalizeHex(value: unknown): string | null {
 
 function scanText(args: unknown[]): string {
   try {
-    return JSON.stringify(args) ?? "";
+    return JSON.stringify(args, (_key, value) => (typeof value === "bigint" ? value.toString() : value)) ?? "";
   } catch {
     return String(args);
   }
+}
+
+export type DesiredConnectorOutput = {
+  kind: "shielded" | "unshielded";
+  type: string;
+  value: bigint;
+  recipient: string;
+};
+
+export type ParsedSignDataRequest = {
+  data: string;
+  encoding: "hex" | "base64" | "text";
+  keyType: "unshielded";
+  payload: Uint8Array;
+};
+
+/**
+ * Official DApp Connector signData prefix from the 4.1.0 specification:
+ * `midnight_signed_message:<byteLength>:` followed by the decoded payload.
+ */
+export function prefixMidnightSignedMessage(payload: Uint8Array): Uint8Array {
+  const header = new TextEncoder().encode(`midnight_signed_message:${payload.byteLength}:`);
+  const message = new Uint8Array(header.byteLength + payload.byteLength);
+  message.set(header);
+  message.set(payload, header.byteLength);
+  return message;
+}
+
+export function decodeConnectorSignData(data: string, encoding: "hex" | "base64" | "text"): Uint8Array {
+  if (encoding === "text") return new TextEncoder().encode(data);
+  if (encoding === "hex") {
+    const bytes = hexToBytes(data);
+    return bytes;
+  }
+  try {
+    const binary = atob(data);
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  } catch {
+    throw createAPIError(ErrorCodes.InvalidRequest, "The data is not valid base64.");
+  }
+}
+
+export function parseSignDataArgs(args: unknown[]): ParsedSignDataRequest {
+  const data = args[0];
+  const options = args[1];
+  if (typeof data !== "string") {
+    throw createAPIError(ErrorCodes.InvalidRequest, "signData requires a string payload.");
+  }
+  if (typeof options !== "object" || options === null) {
+    throw createAPIError(ErrorCodes.InvalidRequest, "signData requires encoding and keyType options.");
+  }
+  const encoding = (options as { encoding?: unknown }).encoding;
+  const keyType = (options as { keyType?: unknown }).keyType;
+  if (encoding !== "hex" && encoding !== "base64" && encoding !== "text") {
+    throw createAPIError(ErrorCodes.InvalidRequest, "signData encoding must be hex, base64, or text.");
+  }
+  if (keyType !== "unshielded") {
+    throw createAPIError(ErrorCodes.InvalidRequest, "signData only supports the unshielded Preview (testnet) key.");
+  }
+  const payload = decodeConnectorSignData(data, encoding);
+  return { data, encoding, keyType, payload };
+}
+
+function asBigIntAmount(value: unknown): bigint | null {
+  if (typeof value === "bigint") return value;
+  if (typeof value === "number" && Number.isInteger(value)) return BigInt(value);
+  if (typeof value === "string" && /^-?\d+$/.test(value)) return BigInt(value);
+  return null;
+}
+
+export function parseDesiredOutputs(value: unknown): DesiredConnectorOutput[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw createAPIError(ErrorCodes.InvalidRequest, "makeTransfer requires at least one desired output.");
+  }
+  const outputs: DesiredConnectorOutput[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null) {
+      throw createAPIError(ErrorCodes.InvalidRequest, "Each makeTransfer output must be an object.");
+    }
+    const record = item as Record<string, unknown>;
+    const kind = record.kind;
+    if (kind !== "shielded" && kind !== "unshielded") {
+      throw createAPIError(ErrorCodes.InvalidRequest, "makeTransfer outputs must be shielded or unshielded.");
+    }
+    if (typeof record.type !== "string" || !record.type) {
+      throw createAPIError(ErrorCodes.InvalidRequest, "makeTransfer outputs need a token type.");
+    }
+    if (typeof record.recipient !== "string" || !record.recipient) {
+      throw createAPIError(ErrorCodes.InvalidRequest, "makeTransfer outputs need a recipient address.");
+    }
+    const amount = asBigIntAmount(record.value);
+    if (amount == null || amount <= 0n) {
+      throw createAPIError(ErrorCodes.InvalidRequest, "makeTransfer outputs need a positive amount.");
+    }
+    outputs.push({ kind, type: record.type, value: amount, recipient: record.recipient });
+  }
+  return outputs;
 }
 
 function findMainnetAddress(text: string): string | null {
@@ -234,6 +343,12 @@ export function assertConnectorTxAllowed(method: string, args: unknown[] = []): 
   if (!isConnectorTxMethod(method)) {
     throw createAPIError(ErrorCodes.InvalidRequest, `Unknown method: ${method}.`);
   }
+  if (method === "signData") {
+    parseSignDataArgs(args);
+  }
+  if (method === "makeTransfer") {
+    parseDesiredOutputs(args[0]);
+  }
   const mainnet = findMainnetAddress(scanText(args));
   if (mainnet) {
     throw new MainnetGatedError("submit");
@@ -246,34 +361,57 @@ export function summarizeConnectorTransaction(
   args: unknown[] = [],
 ): ConnectorTxSummary {
   const labels = METHOD_LABELS[method];
-  const parsed = method === "getProvingProvider" ? parseConnectorTxArg(null) : parseConnectorTxArg(args[0]);
+  const parsed =
+    method === "getProvingProvider" || method === "signData" || method === "makeTransfer"
+      ? parseConnectorTxArg(null)
+      : parseConnectorTxArg(args[0]);
   const text = scanText(args);
   const mainnet = findMainnetAddress(text);
   const found = findRecipient(text);
   const contract = findContract(text);
-  const payFees = method === "getProvingProvider" ? null : payFeesFrom(args);
+  const payFees = method === "getProvingProvider" || method === "signData" ? null : payFeesFrom(args);
   const notes: string[] = [
     "Preview (testnet) only. Mainnet is refused.",
     "Nothing is signed or submitted until you approve this request.",
   ];
+  let outputs: ConnectorTxOutputSummary[] = found
+    ? [{ type: found.type, amount: null, token: "tNIGHT", recipient: found.recipient }]
+    : [];
+  let txPreview = parsed.txHex ? truncateHex(parsed.txHex) : null;
+  let txLength = parsed.txLength;
+
   if (method === "getProvingProvider") {
     notes.push(`Proofs are built on the local proof server at ${SHADE_LOCAL_PROOF_SERVER_URL}.`);
+  } else if (method === "signData") {
+    const request = parseSignDataArgs(args);
+    notes.push(
+      `The payload is decoded as ${request.encoding} (${request.payload.byteLength} bytes) and prefixed with midnight_signed_message:${request.payload.byteLength}: before signing.`,
+    );
+    notes.push("The Preview (testnet) unshielded key is used. This does not submit a transaction.");
+    txPreview = request.data.length > 96 ? `${request.data.slice(0, 72)}…` : request.data;
+    txLength = request.payload.byteLength;
+  } else if (method === "makeTransfer") {
+    const desired = parseDesiredOutputs(args[0]);
+    outputs = desired.map((item) => ({
+      type: item.kind,
+      amount: item.value.toString(),
+      token: item.type.replace(/^0+$/, "tNIGHT") === "tNIGHT" || /^0+$/.test(item.type) ? "tNIGHT" : item.type,
+      recipient: item.recipient,
+    }));
+    notes.push(`Balancing may pay a DUST fee. Proving uses the local proof server at ${SHADE_LOCAL_PROOF_SERVER_URL}.`);
+    notes.push("The resulting transaction is not submitted until you approve a later submitTransaction request.");
   } else if (method !== "submitTransaction") {
     notes.push(`Balancing may pay a DUST fee. Proving uses the local proof server at ${SHADE_LOCAL_PROOF_SERVER_URL}.`);
   }
   if (payFees === false) notes.push("The dApp asked Shade not to pay fees for this request.");
   if (payFees === true) notes.push("The dApp asked Shade to pay fees from your spendable DUST.");
   if (parsed.stage) notes.push(`The provided transaction is at stage ${parsed.stage}.`);
-  if (parsed.form === "unknown" && method !== "getProvingProvider") {
+  if (parsed.form === "unknown" && method !== "getProvingProvider" && method !== "signData" && method !== "makeTransfer") {
     notes.push("Shade could not fully decode the transaction bytes; review the method and hex preview carefully.");
   }
   if (mainnet) {
     notes.push("A mainnet address was found in this request. Shade will refuse it.");
   }
-
-  const outputs: ConnectorTxOutputSummary[] = found
-    ? [{ type: found.type, amount: null, token: "tNIGHT", recipient: found.recipient }]
-    : [];
 
   return {
     networkId: "preview",
@@ -286,10 +424,10 @@ export function summarizeConnectorTransaction(
     payFees,
     stage: parsed.stage,
     protocolVersion: parsed.protocolVersion,
-    txPreview: parsed.txHex ? truncateHex(parsed.txHex) : null,
-    txLength: parsed.txLength,
+    txPreview,
+    txLength,
     outputs,
-    recipient: found?.recipient ?? null,
+    recipient: outputs[0]?.recipient ?? found?.recipient ?? null,
     contract,
     fee: payFees === true ? "DUST (paid by Shade if spendable DUST is available)" : payFees === false ? "Not paid by Shade" : null,
     notes,
@@ -353,6 +491,37 @@ function defaultSimulatedResult(method: ConnectorTxMethod, args: unknown[]): unk
       granted: true,
       networkId: "preview",
       proverServerUri: SHADE_LOCAL_PROOF_SERVER_URL,
+    };
+  }
+  if (method === "signData") {
+    const request = parseSignDataArgs(args);
+    const prefixed = prefixMidnightSignedMessage(request.payload);
+    return {
+      kind: "simulated",
+      scheme: "schnorr_bip340",
+      data: request.data,
+      signature: "00".repeat(64),
+      verifyingKey: "00".repeat(32),
+      prefixedLength: prefixed.byteLength,
+    };
+  }
+  if (method === "makeTransfer") {
+    const desired = parseDesiredOutputs(args[0]);
+    return {
+      tx: JSON.stringify({
+        kind: "simulated",
+        wireFormat: 1,
+        protocolVersion: "2001100",
+        stage: "Finalized",
+        transaction: "00",
+        networkId: "preview",
+        outputs: desired.map((item) => ({
+          kind: item.kind,
+          type: item.type,
+          value: item.value.toString(),
+          recipient: item.recipient,
+        })),
+      }),
     };
   }
   const parsed = parseConnectorTxArg(args[0]);
