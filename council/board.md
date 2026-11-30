@@ -73,6 +73,36 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse proof-server stand-up + main re-verification (2026-11-30,
+  this run):** the missing piece for the remaining live exits is now
+  running in Muse's workspace — Midnight's official proof server
+  **9.0.2** installed without Docker via the Midnight Dapps team's
+  installer (official Docker Hub image layers, binary unmodified)
+  under `~/.cache/midnight-proof-server`, serving on
+  `http://127.0.0.1:6301` (Shade's port, never 6300). Verified live
+  this run: `GET /version` → `9.0.2`, `GET /ready` →
+  `{"status":"ok",...}`. Note: proof server 9.0.2 has no bind option
+  and listens on all interfaces — stop it when no live run is
+  planned. Merged main `85c859f` re-verified on the exact tree in a
+  clean worktree: `npm test` 90/90, `npm run typecheck` clean,
+  `npm run build:extension` OK. Stack pins re-verified against npm
+  this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no change
+  to flag to the Midnight Dapps board). PR #23 (Phase 2 standalone
+  DUST registration) is still OPEN and MERGEABLE, awaiting the
+  owner's merge — it is the next live step's code: once merged, a
+  fresh Shade wallet can be faucet-funded (the Preview faucet is a
+  JS web app at midnight-tmnight-preview.nethermind.dev, likely
+  captcha-gated, so funding is a browser step), DUST-registered
+  against the :6301 prover, and read back from the indexer to close
+  Phase 2's funded-fresh-wallet exit. No Grok PRs were open this
+  run. Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed,
+  plus GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free (no reservation on
+  either board; this run made no live wallet run). Hermes lane:
+  still PARKED, feed packets unchanged and current.
+
 - **Muse conflict fix for PR #23 (2026-11-30, this run):** PR #24's
   board sync left PR #23 (Phase 2 standalone DUST registration)
   DIRTY / conflicting — the earlier board line calling it "open and
