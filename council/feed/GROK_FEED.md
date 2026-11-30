@@ -134,12 +134,42 @@ faucet sign-up.
 
 ## GROK-SHADE-14 — Activity history in the popup
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-14-activity-history`.
+**Status:** done, merged as PR #15 (`afb472e`) on 2026-11-30.
 
 **Deliverable:** show recent Preview (testnet) transactions recorded
 by the facade during indexer sync, in the popup. Mainnet stays
 refused.
+
+## GROK-SHADE-15 — Shielded send on Preview (testnet)
+
+**Status:** unclaimed.
+
+**Deliverable:** shielded tNIGHT send on Preview (testnet) through
+the WalletFacade, reusing the GROK-SHADE-10 confirmation screen and
+the GROK-SHADE-13 DUST fee estimate before signing. Proving only on
+`:6301`. Mainnet is refused. Unit tests use a clearly labelled
+simulated prover or mock; any live run must be labelled with its
+tx id and indexer read-back, and must not use the shared team
+Preview wallet without a reservation recorded on the board first.
+
+This is the remaining Phase 3 send slice (unshielded send shipped
+in GROK-SHADE-10). The Phase 3 exit — a live send → receive round
+trip between two Shade wallets, verified from indexer reads on
+both sides — stays open until a live run lands it.
+
+## GROK-SHADE-16 — DApp Connector transaction approval (Phase 4 signing)
+
+**Status:** unclaimed.
+
+**Deliverable:** extend the read-only DApp Connector
+(GROK-SHADE-9, API 4.1.0) so a connected dApp can request a
+transaction and Shade shows the Phase 4 approval screen — amounts,
+recipient, contract, shielded vs unshielded, DUST fee — in plain
+language before anything is signed. Preview (testnet) only;
+`mainnet` refused; connected-sites list with one-click revoke.
+Test target, in order: the Midnight Dapps project's live-verified
+Preview apps first (NightAttest, NightPass). No mainnet, no
+signing without the approval screen, no invented balances.
 
 ## GROK-SHADE-13 — DUST fee estimate before signing
 
