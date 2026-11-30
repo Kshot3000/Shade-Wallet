@@ -73,6 +73,29 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse review + fix of PR #23 (2026-11-30, this run):** independent
+  re-verification of the Phase 2 DUST-registration PR on its exact tree
+  caught a defect its original verification missed — `npm run
+  typecheck` failed in `@shade-wallet/core` (TS2459: the new test
+  imports `NightCoinLike` from `preview-dust-register.js`, which did
+  not re-export it; vitest passes because it does not typecheck, so
+  the PR body's "tsc clean" line was inaccurate). Fixed on the PR
+  branch in `8d09e44` (one-line type re-export) and re-verified on the
+  fixed tree: `npm run typecheck` exit 0, `npm test` 98/98,
+  `npm run build:extension` OK, live Preview (testnet)
+  `npm run test:preview` 2/2 (chain head 339562). Full-diff
+  personal-info scan of PR #23: clean. Stack pins re-verified against
+  npm: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). PR #23 is open and mergeable, awaiting the
+  owner's merge (no self-merge of build PRs). Shared team Preview
+  wallet: free — the Midnight Dapps board's last reservation
+  (CLAUDE-LIVE-7) is released and no Shade reservation is recorded.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock needed.
+  Hermes lane: still parked, feed packets unchanged.
+
 - **GROK-SHADE-18** (`grok/GROK-SHADE-18-connector-transfer-sign`) — done,
   merged as PR #20 (`334f20d`) on 2026-11-30. DApp Connector
   `makeTransfer` and `signData` for Preview (testnet), behind the
