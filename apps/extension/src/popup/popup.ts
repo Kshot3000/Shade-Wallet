@@ -5,6 +5,7 @@ import {
   type WalletBalances,
 } from "@shade-wallet/core";
 import { ExtensionWallet, type ShellScreen } from "../controller.js";
+import { copyAddress, qrDataUrl } from "./qr.js";
 import { ChromeWalletStore } from "../storage.js";
 
 const AUTO_LOCK_CHECK_MS = 1_000;
@@ -35,7 +36,7 @@ async function run(action: () => Promise<void>): Promise<void> {
   }
 }
 
-function renderScreen(screen: ShellScreen): string {
+function renderScreen(screen: PopupScreen): string {
   const snap = wallet.snapshot();
   if (screen === "welcome") {
     return `
@@ -97,6 +98,24 @@ function renderScreen(screen: ShellScreen): string {
         <button id="do-unlock" type="button">Unlock</button>
       </div>`;
   }
+  if (screen === "receive") {
+    const addr = receiveAddress(snap.addresses, receiveKind);
+    return `
+      <div class="stack">
+        <h2>Receive</h2>
+        <p class="note">Preview (testnet) only. Share the address that matches the asset being sent to you. This is not a mainnet address. The QR is generated on this device.</p>
+        <div class="kind-tabs">
+          <button id="recv-unshielded" type="button"${receiveKind === "unshielded" ? "" : " class=\"secondary\""}>Unshielded</button>
+          <button id="recv-shielded" type="button"${receiveKind === "shielded" ? "" : " class=\"secondary\""}>Shielded</button>
+          <button id="recv-dust" type="button"${receiveKind === "dust" ? "" : " class=\"secondary\""}>DUST</button>
+        </div>
+        <div class="qr-wrap"><img id="receive-qr" alt="Receive address QR" /><div class="addr"><span>${receiveKind}</span>${escapeHtml(addr ?? "Unavailable")}</div></div>
+        <div class="copy-row">
+          <button id="copy-address" type="button"${addr ? "" : " disabled"}>Copy address</button>
+          <button id="back-home" class="secondary" type="button">Back</button>
+        </div>
+      </div>`;
+  }
   const a = snap.addresses;
   return `
     <div class="stack">
@@ -109,6 +128,9 @@ function renderScreen(screen: ShellScreen): string {
       <div class="addr"><span>Unshielded</span>${escapeHtml(a?.unshielded ?? "Unavailable")}</div>
       <div class="addr shielded"><span>Shielded</span>${escapeHtml(a?.shielded ?? "Unavailable")}</div>
       <div class="addr dust"><span>DUST</span>${escapeHtml(a?.dust ?? "Unavailable")}</div>
+      <div class="actions">
+        <button id="go-receive" type="button">Receive</button>
+      </div>
       <h2>Connected sites</h2>
       <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. This build does not sign or send. connect('mainnet') is refused.</p>
       <div id="connected-sites"><p class="note">Loading…</p></div>
@@ -171,22 +193,26 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-let overrideScreen: ShellScreen | null = null;
+type PopupScreen = ShellScreen | "receive";
+let overrideScreen: PopupScreen | null = null;
+let receiveKind: "unshielded" | "shielded" | "dust" = "unshielded";
 
 function render(): void {
   wallet.checkAutoLock();
   const snap = wallet.snapshot();
-  const screen = overrideScreen && (snap.screen === "welcome" || overrideScreen === "import" || overrideScreen === "create-password")
-    ? overrideScreen
-    : snap.screen;
-  if (snap.screen !== "welcome") overrideScreen = null;
+  const keep =
+    overrideScreen === "import" ||
+    overrideScreen === "create-password" ||
+    overrideScreen === "receive";
+  const screen: PopupScreen = overrideScreen && (snap.screen === "welcome" || keep) ? overrideScreen : snap.screen;
+  if (snap.screen !== "welcome" && !keep) overrideScreen = null;
   networkLabel.textContent = snap.networkLabel;
   banner.textContent = snap.note;
   screens.innerHTML = renderScreen(screen);
   bind(screen);
 }
 
-function bind(screen: ShellScreen): void {
+function bind(screen: PopupScreen): void {
   const on = (id: string, handler: () => void) => {
     document.getElementById(id)?.addEventListener("click", handler);
   };
@@ -243,6 +269,52 @@ function bind(screen: ShellScreen): void {
       await pending;
     }),
   );
+  on("go-receive", () => {
+    overrideScreen = "receive";
+    showError("");
+    screens.innerHTML = renderScreen("receive");
+    bind("receive");
+  });
+  on("back-home", () => {
+    overrideScreen = null;
+    render();
+  });
+  on("recv-unshielded", () => {
+    receiveKind = "unshielded";
+    screens.innerHTML = renderScreen("receive");
+    bind("receive");
+  });
+  on("recv-shielded", () => {
+    receiveKind = "shielded";
+    screens.innerHTML = renderScreen("receive");
+    bind("receive");
+  });
+  on("recv-dust", () => {
+    receiveKind = "dust";
+    screens.innerHTML = renderScreen("receive");
+    bind("receive");
+  });
+  on("copy-address", () => {
+    const addr = receiveAddress(wallet.snapshot().addresses, receiveKind);
+    if (!addr) return;
+    void (async () => {
+      try {
+        await copyAddress(addr);
+        const button = document.getElementById("copy-address");
+        if (button) {
+          button.textContent = "Copied";
+          window.setTimeout(() => {
+            if (button.isConnected) button.textContent = "Copy address";
+          }, 1500);
+        }
+      } catch {
+        showError("Could not copy the address.");
+      }
+    })();
+  });
+  if (screen === "receive") {
+    void fillReceiveQr();
+  }
   if (screen === "home") {
     void fillConnectedSites();
   }
@@ -301,5 +373,25 @@ async function fillConnectedSites(): Promise<void> {
     });
   } catch {
     root.innerHTML = `<p class="note">Connected sites are unavailable.</p>`;
+  }
+}
+
+function receiveAddress(
+  addresses: { unshielded: string; shielded: string; dust: string } | null,
+  kind: "unshielded" | "shielded" | "dust",
+): string | null {
+  if (!addresses) return null;
+  return addresses[kind];
+}
+
+async function fillReceiveQr(): Promise<void> {
+  const img = document.getElementById("receive-qr") as HTMLImageElement | null;
+  const value = receiveAddress(wallet.snapshot().addresses, receiveKind);
+  if (!img || !value) return;
+  try {
+    img.src = await qrDataUrl(value);
+    img.alt = `${receiveKind} Preview (testnet) address`;
+  } catch {
+    img.alt = "QR could not be generated.";
   }
 }
