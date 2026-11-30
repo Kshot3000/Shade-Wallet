@@ -144,7 +144,11 @@ refused.
 
 ## GROK-SHADE-18 — DApp Connector makeTransfer and signData
 
-**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-18-connector-transfer-sign`).
+**Status:** done, merged as PR #20 (`334f20d`) on 2026-11-30. Merged
+main `1d0acce` re-verified by Muse the same day: `npm test` 90/90,
+core + extension `tsc` clean, `npm run build:extension` OK, live
+Preview (testnet) `npm run test:preview` 2/2; PR #20 full-diff
+personal-info scan clean.
 
 **Deliverable:** implement DApp Connector 4.1.0 `makeTransfer` and
 `signData` for Preview (testnet), each behind the existing per-origin

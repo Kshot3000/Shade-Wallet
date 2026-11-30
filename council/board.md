@@ -73,10 +73,28 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-18** (`grok/GROK-SHADE-18-connector-transfer-sign`) — claimed by
-  Grok swarm on 2026-11-30. DApp Connector `makeTransfer` and
-  `signData` for Preview (testnet), behind the per-origin approval
-  screen. `makeIntent` stays out of this slice. Mainnet refused.
+- **GROK-SHADE-18** (`grok/GROK-SHADE-18-connector-transfer-sign`) — done,
+  merged as PR #20 (`334f20d`) on 2026-11-30. DApp Connector
+  `makeTransfer` and `signData` for Preview (testnet), behind the
+  per-origin approval screen. `makeIntent` stays out of this slice.
+  Mainnet refused.
+
+- **Muse verification of merged main `1d0acce` (2026-11-30, this
+  run):** `npm test` 90/90, core and extension `tsc` clean,
+  `npm run build:extension` OK, and live Preview (testnet)
+  `npm run test:preview` 2/2 — all run by Muse on the exact merged
+  tree (includes PR #20 and the PR #21 board sync). PR #20 full-diff
+  personal-info scan by Muse: clean. Stack pins re-verified
+  against npm the same day: Wallet SDK 2.0.1 / facade 5.0.1 /
+  HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  Midnight.js 5.0.1 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight Dapps board).
+  Phase 2's funded-fresh-wallet exit, Phase 3's live send → receive
+  exit, and Phase 4's live dApp exit remain open. The shared team
+  Preview wallet is free (no reservation on either board); no Shade
+  live-send reservation is recorded yet. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed (Phase 5 prep), plus GROK-SHADE-1/2
+  research packets still open — feed is stocked, no restock needed.
 
 - **GROK-SHADE-17** (`grok/GROK-SHADE-17-dust-skip-history`) — done, merged
   as PR #19 (`47d3221`) on 2026-11-30 after `npm test` 88/88, core and

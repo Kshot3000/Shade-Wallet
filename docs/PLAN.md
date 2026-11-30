@@ -127,8 +127,10 @@ on Preview, verified from indexer reads on both sides.
   Balancing, proving, and submitting a dapp-provided transaction
   each go through a second per-origin approval screen with a
   plain-language summary. Mainnet destinations are refused.
-  `makeTransfer`, `makeIntent`, and `signData` are still out of
-  scope for this slice. Unit tests use a labelled simulated
+  `makeTransfer` and `signData` shipped in PR #20 (2026-11-30,
+  behind the same per-origin approval screen; `signData` uses the
+  official signed-message prefix); `makeIntent` is still out of
+  scope. Unit tests use a labelled simulated
   executor; live proving uses the local proof server on :6301.
 - DApp Connector-compatible connect flow: site sees only what the
   user approves (which address, which network)
