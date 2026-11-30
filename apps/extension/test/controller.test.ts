@@ -136,6 +136,7 @@ describe("extension wallet controller", () => {
         networkId: "preview",
         networkLabel: "Preview (testnet)",
         kind: "testnet",
+        channel: "unshielded",
         from: "mn_addr_preview1from",
         to: destination,
         amount: amount.toString(),
@@ -207,5 +208,46 @@ describe("extension wallet controller", () => {
         1n,
       ),
     ).rejects.toThrow(/Unlock/);
+  });
+  it("sends shielded tNIGHT through an injected Preview (testnet) sender", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, {
+      sendShielded: async (_mnemonic, destination, amount) => ({
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "testnet",
+        channel: "shielded",
+        from: "mn_shield-addr_preview1from",
+        to: destination,
+        amount: amount.toString(),
+        tokenType: "0000000000000000000000000000000000000000000000000000000000000000",
+        txId: "00shielded123",
+        transaction: {
+          networkId: "preview",
+          networkLabel: "Preview (testnet)",
+          kind: "testnet",
+          identifier: "00shielded123",
+          hash: "aa".repeat(32),
+          indexerId: 1,
+          protocolVersion: 2001100,
+          blockHeight: 11,
+          blockHash: "bb".repeat(32),
+          blockTimestampMs: 1796036250000,
+          createdOutputs: [],
+          spentOutputs: [],
+        },
+      }),
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    const to =
+      "mn_shield-addr_preview1jsy2ala7ahrtndz7r0xxy8g6yulmvlmhmclkt0amrq2dsnutv5j08tnsd0egept2gpmfpdrgpqd87ksj8efr2qdknapet27d0cvsx2cy9mucu";
+    const result = await wallet.sendShielded(to, 1_000_000n);
+    expect(result.channel).toBe("shielded");
+    expect(result.kind).toBe("testnet");
+    expect(result.txId).toBe("00shielded123");
+    expect(wallet.snapshot().lastSend?.channel).toBe("shielded");
+    wallet.lock();
+    await expect(wallet.sendShielded(to, 1n)).rejects.toThrow(/Unlock/);
   });
 });

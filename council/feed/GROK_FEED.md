@@ -142,7 +142,7 @@ refused.
 
 ## GROK-SHADE-15 — Shielded send on Preview (testnet)
 
-**Status:** unclaimed.
+**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-15-shielded-send`).
 
 **Deliverable:** shielded tNIGHT send on Preview (testnet) through
 the WalletFacade, reusing the GROK-SHADE-10 confirmation screen and
@@ -159,7 +159,7 @@ both sides — stays open until a live run lands it.
 
 ## GROK-SHADE-16 — DApp Connector transaction approval (Phase 4 signing)
 
-**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-16-connector-tx`).
+**Status:** done, merged as PR #17 (`866d2a5`) on 2026-11-30.
 
 **Deliverable:** extend the read-only DApp Connector
 (GROK-SHADE-9, API 4.1.0) so a connected dApp can request a

@@ -108,6 +108,8 @@ export class ExtensionWallet {
   #sendFn: PreviewSendFn | undefined;
   #feeFn: PreviewFeeFn | undefined;
   #connectorTxFn: ConnectorTxFn | undefined;
+  #sendShieldedFn: PreviewSendFn | undefined;
+  #shieldedFeeFn: PreviewFeeFn | undefined;
   #session: UnlockedSession | null = null;
   #lastActivity = 0;
   #pendingMnemonic: string | null = null;
@@ -138,6 +140,8 @@ export class ExtensionWallet {
       sendUnshielded?: PreviewSendFn;
       estimateFee?: PreviewFeeFn;
       executeConnectorTx?: ConnectorTxFn;
+      sendShielded?: PreviewSendFn;
+      estimateShieldedFee?: PreviewFeeFn;
     } = {},
   ) {
     this.#store = store;
@@ -148,6 +152,8 @@ export class ExtensionWallet {
     this.#sendFn = options.sendUnshielded;
     this.#feeFn = options.estimateFee;
     this.#connectorTxFn = options.executeConnectorTx;
+    this.#sendShieldedFn = options.sendShielded;
+    this.#shieldedFeeFn = options.estimateShieldedFee;
   }
 
   async hydrate(): Promise<void> {
@@ -398,6 +404,82 @@ export class ExtensionWallet {
   }
 
 
+
+  /**
+   * Estimate the DUST fee for a shielded Preview (testnet) send
+   * before signing. Mainnet destinations are refused.
+   */
+  async estimateShieldedFee(destination: string, amount: bigint): Promise<PreviewFeeEstimate> {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    if (this.#feeEstimating) {
+      throw new Error("A Preview (testnet) fee estimate is already running.");
+    }
+    const feeFn = this.#shieldedFeeFn ?? defaultShieldedFeeFn;
+    const mnemonic = this.#session.revealMnemonic();
+    this.#feeAbort = new AbortController();
+    this.#feeEstimating = true;
+    this.#feeError = null;
+    this.#feeEstimate = null;
+    this.touch();
+    try {
+      const result = await feeFn(mnemonic, destination, amount, {
+        signal: this.#feeAbort.signal,
+        syncTimeoutMs: 12 * 60 * 1000,
+      });
+      this.#feeEstimate = result;
+      this.touch();
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Preview (testnet) fee estimate failed.";
+      this.#feeError = message;
+      throw err;
+    } finally {
+      this.#feeEstimating = false;
+      this.#feeAbort = null;
+    }
+  }
+
+  async sendShielded(destination: string, amount: bigint): Promise<PreviewSendResult> {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    if (this.#sending) {
+      throw new Error("A Preview (testnet) send is already running.");
+    }
+    const sendFn = this.#sendShieldedFn ?? defaultShieldedSendFn;
+    const mnemonic = this.#session.revealMnemonic();
+    this.#sendAbort = new AbortController();
+    this.#sending = true;
+    this.#sendError = null;
+    this.#sendStatus = "starting";
+    this.touch();
+    try {
+      const result = await sendFn(mnemonic, destination, amount, {
+        signal: this.#sendAbort.signal,
+        syncTimeoutMs: 12 * 60 * 1000,
+        onStatus: (status) => {
+          this.#sendStatus = status;
+        },
+      });
+      this.#lastSend = result;
+      this.#balances = null;
+      this.#sendStatus = null;
+      this.touch();
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Preview (testnet) shielded send failed.";
+      this.#sendError = message;
+      throw err;
+    } finally {
+      this.#sending = false;
+      this.#sendAbort = null;
+    }
+  }
+
   async executeConnectorTransaction(method: string, args: unknown[] = []): Promise<unknown> {
     this.checkAutoLock();
     if (!this.#session) {
@@ -516,6 +598,35 @@ async function defaultFeeFn(
   return estimateUnshieldedPreviewFee(mnemonic, destination, amount, options);
 }
 
+
+
+async function defaultShieldedSendFn(
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+): Promise<PreviewSendResult> {
+  const { sendShieldedPreview } = await import("@shade-wallet/core/send");
+  return sendShieldedPreview(mnemonic, destination, amount, options);
+}
+
+async function defaultShieldedFeeFn(
+  mnemonic: string,
+  destination: string,
+  amount: bigint,
+  options?: {
+    signal?: AbortSignal;
+    syncTimeoutMs?: number;
+    onStatus?: (status: PreviewSendStatus) => void;
+  },
+): Promise<PreviewFeeEstimate> {
+  const { estimateShieldedPreviewFee } = await import("@shade-wallet/core/send");
+  return estimateShieldedPreviewFee(mnemonic, destination, amount, options);
+}
 
 async function defaultConnectorTxFn(
   mnemonic: string,
