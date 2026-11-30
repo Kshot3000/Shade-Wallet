@@ -1,10 +1,10 @@
-import { SessionError } from "./errors.js";
+import { ConnectorError, SessionError } from "./errors.js";
 import {
   type DerivedSeeds,
   deriveWalletSeeds,
   wipeDerivedSeeds,
 } from "./derive.js";
-import { type WalletAddresses, encodeWalletAddresses } from "./address-codec.js";
+import { type ConnectorAddresses, type WalletAddresses, encodeConnectorAddresses, encodeWalletAddresses } from "./address-codec.js";
 import { generateWalletMnemonic } from "./mnemonic.js";
 import {
   type ShadeNetworkId,
@@ -99,6 +99,18 @@ export class UnlockedSession {
       assertActionAllowed(this.#networkId, "sync");
     }
     return encodeWalletAddresses(seeds, this.#networkId);
+  }
+
+  /**
+   * Official payment addresses plus shielded public keys for the
+   * DApp Connector. Only Preview (testnet) is allowed in this build.
+   */
+  connectorAddresses(): ConnectorAddresses {
+    const seeds = this.#requireSeeds();
+    if (this.#networkId !== "preview") {
+      throw new ConnectorError("The DApp Connector only connects to Preview (testnet).");
+    }
+    return encodeConnectorAddresses(seeds, "preview");
   }
 
   /**

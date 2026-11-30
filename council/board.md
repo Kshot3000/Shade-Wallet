@@ -73,11 +73,13 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-3** (`grok/GROK-SHADE-3-qa-checklist`) — claimed by Grok
-  swarm, 2026-11-30. Phase 1 QA checklist for vault flows
-  (`docs/qa/phase1-vault-checklist.md`). Testnet / test-vector seeds
-  only. No real seeds. Hermes stays parked; the checklist describes
-  how a later local run on a real PC could follow it.
+- **GROK-SHADE-9** (`grok/GROK-SHADE-9-dapp-connector`) — claimed by
+  Grok swarm, 2026-11-30. DApp Connector (`window.midnight`, API
+  4.1.0) with an approval screen. `connect('mainnet')` is refused.
+  Preview (testnet) only. This build does not sign or send.
+- **GROK-SHADE-3** (`grok/GROK-SHADE-3-qa-checklist`) — done, merged
+  as PR #8 (`e4f79d6`) on 2026-11-30 after `npm test` 39/39 on
+  `fd69e4b`.
 - **GROK-SHADE-8** (`grok/GROK-SHADE-8-preview-sync`) — done, merged as
   PR #7 (`449c865`) on 2026-11-30 after `npm test` 39/39, core and
   extension `tsc`, `npm run build:extension`, and a live Preview

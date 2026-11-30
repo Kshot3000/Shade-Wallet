@@ -68,3 +68,10 @@ export class SyncError extends NetworkError {
     this.name = "SyncError";
   }
 }
+
+export class ConnectorError extends NetworkError {
+  constructor(message: string) {
+    super(message, "connector");
+    this.name = "ConnectorError";
+  }
+}

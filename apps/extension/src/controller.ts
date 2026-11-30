@@ -1,4 +1,5 @@
 import {
+  type ConnectorAddresses,
   type EncryptedVaultV1,
   type PreviewChainHead,
   type UnlockedSession,
@@ -182,6 +183,19 @@ export class ExtensionWallet {
     this.#hasVault = true;
     this.#syncError = null;
     this.touch();
+  }
+
+  /**
+   * Snapshot Preview (testnet) addresses for a DApp Connector approval.
+   * The seed stays in this unlocked session; it is never sent to the
+   * service worker.
+   */
+  connectorAddresses(): ConnectorAddresses {
+    this.checkAutoLock();
+    if (!this.#session) {
+      throw new Error("Unlock the wallet first.");
+    }
+    return this.#session.connectorAddresses();
   }
 
   /**

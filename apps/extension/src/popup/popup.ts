@@ -109,6 +109,9 @@ function renderScreen(screen: ShellScreen): string {
       <div class="addr"><span>Unshielded</span>${escapeHtml(a?.unshielded ?? "Unavailable")}</div>
       <div class="addr shielded"><span>Shielded</span>${escapeHtml(a?.shielded ?? "Unavailable")}</div>
       <div class="addr dust"><span>DUST</span>${escapeHtml(a?.dust ?? "Unavailable")}</div>
+      <h2>Connected sites</h2>
+      <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. This build does not sign or send. connect('mainnet') is refused.</p>
+      <div id="connected-sites"><p class="note">Loading…</p></div>
       <button id="do-lock" class="secondary" type="button">Lock</button>
     </div>`;
 }
@@ -240,6 +243,9 @@ function bind(screen: ShellScreen): void {
       await pending;
     }),
   );
+  if (screen === "home") {
+    void fillConnectedSites();
+  }
   if (screen === "home" && !wallet.snapshot().chainHead) {
     void wallet
       .refreshChainHead()
@@ -259,3 +265,41 @@ render();
 setInterval(() => {
   if (wallet.checkAutoLock()) render();
 }, AUTO_LOCK_CHECK_MS);
+
+async function fillConnectedSites(): Promise<void> {
+  const root = document.getElementById("connected-sites");
+  if (!root) return;
+  try {
+    const response = (await chrome.runtime.sendMessage({ type: "shade.connector.list" })) as {
+      ok?: boolean;
+      approvals?: { origin: string }[];
+    };
+    const approvals = response.approvals ?? [];
+    if (approvals.length === 0) {
+      root.innerHTML = `<p class="note">No connected sites.</p>`;
+      return;
+    }
+    root.innerHTML = approvals
+      .map(
+        (site) =>
+          `<div class="connected-row"><span class="origin">${escapeHtml(site.origin)}</span><button type="button" class="secondary" data-revoke="${escapeHtml(site.origin)}">Revoke</button></div>`,
+      )
+      .join("");
+    root.querySelectorAll("[data-revoke]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const origin = (button as HTMLElement).dataset.revoke ?? "";
+        void (async () => {
+          showError("");
+          try {
+            await chrome.runtime.sendMessage({ type: "shade.connector.revoke", origin });
+            await fillConnectedSites();
+          } catch (err) {
+            showError(err instanceof Error ? err.message : "Could not revoke the site.");
+          }
+        })();
+      });
+    });
+  } catch {
+    root.innerHTML = `<p class="note">Connected sites are unavailable.</p>`;
+  }
+}

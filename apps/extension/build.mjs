@@ -12,7 +12,13 @@ mkdirSync(dist, { recursive: true });
 
 await esbuild.build({
   absWorkingDir: root,
-  entryPoints: [resolve(src, "popup/popup.ts"), resolve(src, "background.ts")],
+  entryPoints: [
+    resolve(src, "popup/popup.ts"),
+    resolve(src, "background.ts"),
+    resolve(src, "approve/approve.ts"),
+    resolve(src, "connector/content.ts"),
+    resolve(src, "connector/inject.ts"),
+  ],
   bundle: true,
   format: "esm",
   platform: "browser",
@@ -34,6 +40,8 @@ await esbuild.build({
 
 cpSync(resolve(src, "popup/popup.html"), resolve(dist, "popup.html"));
 cpSync(resolve(src, "popup/popup.css"), resolve(dist, "popup.css"));
+cpSync(resolve(src, "approve/approve.html"), resolve(dist, "approve.html"));
+cpSync(resolve(src, "approve/approve.css"), resolve(dist, "approve.css"));
 cpSync(resolve(root, "manifest.json"), resolve(dist, "manifest.json"));
 cpSync(resolve(root, "icons"), resolve(dist, "icons"), { recursive: true });
 

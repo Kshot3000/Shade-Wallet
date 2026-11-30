@@ -110,6 +110,10 @@ on Preview, verified from indexer reads on both sides.
 
 ## Phase 4 — DApp connect + approve
 
+- Started 2026-11-30: a read-only Preview (testnet) connector is in
+  the extension (`window.midnight`, API 4.1.0, rdns `dev.kshot.shade`).
+  Connect shows an approval screen. `connect('mainnet')` is refused.
+  This build does not sign or send.
 - DApp Connector-compatible connect flow: site sees only what the
   user approves (which address, which network)
 - Transaction approval screen that decodes what is being signed into

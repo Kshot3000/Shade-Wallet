@@ -6,7 +6,8 @@
   "description": "Shade Wallet core: mnemonic, encrypted vault, HD seeds, gated networks, and Preview (testnet) sync",
   "exports": {
     ".": "./src/index.ts",
-    "./sync": "./src/preview-sync.ts"
+    "./sync": "./src/preview-sync.ts",
+    "./connector": "./src/connector.ts"
   },
   "scripts": {
     "test": "vitest run --config ../../vitest.config.ts",
@@ -16,6 +17,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@midnightntwrk/dapp-connector-api": "4.1.0",
     "@midnightntwrk/ledger-v9": "1.0.2",
     "@midnightntwrk/wallet-sdk": "2.0.1",
     "@midnightntwrk/wallet-sdk-abstractions": "3.0.0",
