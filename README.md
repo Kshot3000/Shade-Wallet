@@ -40,7 +40,7 @@ clean, and what must be fixed before any public or live use.
   runs the live indexer tests.
 - [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
   backup-confirm / lock / unlock / auto-lock, Preview balance sync,
-  Send (unshielded tNIGHT, confirmation screen, mainnet refused), a Receive screen with a local QR and copy-address, and a read-only DApp Connector). Sites see `window.midnight` (API
+  Send (unshielded tNIGHT, confirmation screen, mainnet refused), a DUST status panel (registration, spendable balance, generation progress), a Receive screen with a local QR and copy-address, and a read-only DApp Connector). Sites see `window.midnight` (API
   4.1.0, rdns `dev.kshot.shade`). Connect opens an approval screen.
   Only Preview (testnet) is accepted; `connect('mainnet')` is refused
   without a prompt. The connector still does not sign or send; unshielded Preview (testnet) send is a user action in the popup. Load unpacked

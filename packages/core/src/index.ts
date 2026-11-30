@@ -123,6 +123,26 @@ export {
 } from "./balances.js";
 
 export {
+  DUST_DECIMALS,
+  DUST_SUBUNITS_PER_UNIT,
+  DUST_TIME_TO_CAP_SECONDS,
+  DUST_NIGHT_RATIO_PER_SUBUNIT,
+  type DustRegistrationKind,
+  type DustGenerationProgress,
+  type DustStatus,
+  type NightCoinLike,
+  type DustNightUtxo,
+  type DustGenerationRow,
+  asDustNightUtxo,
+  isNightCoin,
+  nightCoinRegistration,
+  formatDustAmount,
+  summarizeDustStatus,
+  mergeGeneration,
+  registrationLabel,
+} from "./dust-status.js";
+
+export {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   PREVIEW_HOST_PERMISSIONS,
   type PreviewSyncConfig,
