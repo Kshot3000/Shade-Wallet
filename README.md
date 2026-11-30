@@ -35,8 +35,12 @@ clean, and what must be fixed before any public or live use.
   24-word mnemonic, encrypt it at rest, derive Midnight HD seeds, encode
   and decode official Bech32m addresses, and refuse mainnet sync / sign /
   broadcast. Covered by `npm test`.
-- No browser extension, no indexer sync, no send, and no DApp connector
-  yet. Those are later Phase 1–4 work.
+- [`apps/extension`](apps/extension) — Manifest V3 popup shell (create /
+  import / backup-confirm / lock / unlock / auto-lock). Load unpacked
+  from `apps/extension/dist` after `npm run build:extension`. Preview
+  (testnet) only; it does not sync or send yet.
+- No indexer sync, no send, and no DApp connector yet. Those are later
+  Phase 2–4 work.
 
 ## What it will be
 
