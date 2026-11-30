@@ -1,3 +1,9 @@
+import {
+  formatSubunits,
+  nightAmount,
+  type PreviewChainHead,
+  type WalletBalances,
+} from "@shade-wallet/core";
 import { ExtensionWallet, type ShellScreen } from "../controller.js";
 import { ChromeWalletStore } from "../storage.js";
 
@@ -94,13 +100,64 @@ function renderScreen(screen: ShellScreen): string {
   const a = snap.addresses;
   return `
     <div class="stack">
+      <h2>Balances</h2>
+      ${renderBalances(snap.balances, snap.syncing, snap.chainHead)}
+      <p class="sync-meta">${escapeHtml(syncStatus(snap.balances, snap.syncing, snap.syncError, snap.chainHead))}</p>
+      <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
       <h2>Addresses</h2>
-      <p class="note">Balances are not synced in this build. These are your Preview (testnet) addresses.</p>
+      <p class="note">These are your Preview (testnet) addresses. Amounts are ledger subunits.</p>
       <div class="addr"><span>Unshielded</span>${escapeHtml(a?.unshielded ?? "Unavailable")}</div>
       <div class="addr shielded"><span>Shielded</span>${escapeHtml(a?.shielded ?? "Unavailable")}</div>
       <div class="addr dust"><span>DUST</span>${escapeHtml(a?.dust ?? "Unavailable")}</div>
       <button id="do-lock" class="secondary" type="button">Lock</button>
     </div>`;
+}
+
+
+function renderBalances(
+  balances: WalletBalances | null,
+  syncing: boolean,
+  _head: PreviewChainHead | null,
+): string {
+  const unshielded = balances ? nightAmount(balances.unshielded.tokens) : null;
+  const shieldedTotal = balances
+    ? balances.shielded.tokens.reduce((sum, token) => sum + BigInt(token.amount), 0n).toString()
+    : null;
+  const dust = balances?.dust.amount ?? null;
+  const row = (kind: string, label: string, amount: string | null, unit: string) => `
+      <div class="bal ${kind}">
+        <span class="label">${label}</span>
+        <div><span class="amount">${amount === null ? (syncing ? "…" : "—") : escapeHtml(formatSubunits(amount))}</span><span class="unit">${unit}</span></div>
+      </div>`;
+  return `<div class="balances">
+    ${row("", "Unshielded tNIGHT", unshielded, "subunits")}
+    ${row("shielded", "Shielded", shieldedTotal, "subunits")}
+    ${row("dust", "DUST", dust, "subunits")}
+  </div>`;
+}
+
+function syncStatus(
+  balances: WalletBalances | null,
+  syncing: boolean,
+  syncError: string | null,
+  head: PreviewChainHead | null,
+): string {
+  const parts: string[] = [];
+  if (head) {
+    parts.push(`Indexer height ${head.height.toLocaleString("en-US")} (${head.chain}).`);
+  }
+  if (syncing) {
+    parts.push("Sync in progress against Preview (testnet). Keep this popup open.");
+  } else if (syncError) {
+    parts.push(syncError);
+  } else if (!balances) {
+    parts.push("Balances have not been synced yet.");
+  } else if (balances.synced) {
+    parts.push(`Synced at ${balances.asOf} from the Preview (testnet) indexer.`);
+  } else {
+    parts.push(`Last reading at ${balances.asOf} was incomplete (facade had not finished syncing).`);
+  }
+  return parts.join(" ");
 }
 
 function escapeHtml(value: string): string {
@@ -176,8 +233,21 @@ function bind(screen: ShellScreen): void {
     wallet.lock();
     render();
   });
-  // Keep the unused param referenced for clarity when binding the home screen.
-  void screen;
+  on("do-sync", () =>
+    void run(async () => {
+      const pending = wallet.syncBalances();
+      render();
+      await pending;
+    }),
+  );
+  if (screen === "home" && !wallet.snapshot().chainHead) {
+    void wallet
+      .refreshChainHead()
+      .then(() => render())
+      .catch(() => {
+        /* Reachability is best-effort; the Sync button still works. */
+      });
+  }
 }
 
 document.addEventListener("click", () => wallet.touch());

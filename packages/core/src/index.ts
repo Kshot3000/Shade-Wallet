@@ -7,6 +7,7 @@ export {
   MainnetGatedError,
   ProofServerError,
   SessionError,
+  SyncError,
 } from "./errors.js";
 
 export {
@@ -96,3 +97,28 @@ export {
   encodeWalletAddresses,
   decodeAddress,
 } from "./address-codec.js";
+
+export {
+  type SyncProgressSnapshot,
+  type TokenBalance,
+  type DustBalance,
+  type WalletBalances,
+  type ProgressLike,
+  type WalletBalanceView,
+  type DustBalanceView,
+  type BalanceSnapshotInput,
+  PREVIEW_BALANCES_LABEL,
+  isNightTokenType,
+  summarizeBalances,
+  nightAmount,
+  formatSubunits,
+} from "./balances.js";
+
+export {
+  DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
+  PREVIEW_HOST_PERMISSIONS,
+  type PreviewSyncConfig,
+  type PreviewChainHead,
+  buildPreviewSyncConfig,
+  readPreviewChainHead,
+} from "./preview-config.js";

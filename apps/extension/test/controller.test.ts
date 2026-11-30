@@ -44,6 +44,7 @@ describe("extension wallet controller", () => {
     expect(snap.addresses?.unshielded.startsWith("mn_addr_preview1")).toBe(true);
     expect(snap.addresses?.shielded.startsWith("mn_shield-addr_preview1")).toBe(true);
     expect(snap.addresses?.dust.startsWith("mn_dust_preview1")).toBe(true);
+    expect(snap.balances).toBeNull();
   });
 
   it("imports the test-vector mnemonic and auto-locks after idle time", async () => {
@@ -66,6 +67,7 @@ describe("extension wallet controller", () => {
     expect(wallet.checkAutoLock()).toBe(true);
     expect(wallet.snapshot().screen).toBe("unlock");
     expect(wallet.snapshot().addresses).toBeNull();
+    expect(wallet.snapshot().balances).toBeNull();
   });
 
   it("rejects a wrong unlock password and does not store the mnemonic", async () => {
@@ -76,5 +78,40 @@ describe("extension wallet controller", () => {
     const stored = JSON.stringify(await store.read());
     expect(stored.includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
     expect(stored.toLowerCase().includes(TEST_PASSWORD.toLowerCase())).toBe(false);
+  });
+
+  it("wires an injected Preview (testnet) sync into the snapshot", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, {
+      syncBalances: async () => ({
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "testnet",
+        source: "preview-indexer",
+        synced: true,
+        asOf: "2026-11-30T10:22:00.000Z",
+        unshielded: {
+          tokens: [
+            {
+              tokenType: "0000000000000000000000000000000000000000000000000000000000000000",
+              amount: "5000",
+              isNight: true,
+            },
+          ],
+        },
+        shielded: { tokens: [] },
+        dust: { amount: "0", coinCount: 0 },
+        progress: { unshielded: null, shielded: null, dust: null },
+      }),
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().balances).toBeNull();
+    const balances = await wallet.syncBalances();
+    expect(balances.networkLabel).toBe("Preview (testnet)");
+    expect(balances.kind).toBe("testnet");
+    expect(wallet.snapshot().balances?.unshielded.tokens[0]?.amount).toBe("5000");
+    expect(await store.readBalances()).toEqual(balances);
+    expect(JSON.stringify(await store.read()).includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
   });
 });

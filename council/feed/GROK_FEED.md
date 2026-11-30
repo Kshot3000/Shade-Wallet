@@ -107,8 +107,7 @@ synced or signed). Simulated has no addresses.
 
 ## GROK-SHADE-7 — Extension shell (MV3)
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-7-extension-shell`.
+**Status:** done, merged as PR #5 (`b25856b`) on 2026-11-30.
 
 **Deliverable:** a Chrome / Brave Manifest V3 extension that uses
 `@shade-wallet/core` for create, import, backup confirmation, lock,
@@ -116,4 +115,18 @@ unlock, and a 15-minute auto-lock. Network is Preview, labelled
 testnet. No indexer sync, no send, no mainnet, no invented balances.
 
 Load unpacked from `apps/extension/dist` after `npm run build:extension`.
+
+
+## GROK-SHADE-8 — Preview (testnet) balance sync
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-8-preview-sync`.
+
+**Deliverable:** sync unshielded, shielded, and DUST balances on
+Preview (testnet) through `@midnightntwrk/wallet-sdk-facade@5.0.1` and
+the public Preview indexer (no account / token). Unit tests always
+run; live integration tests are skipped unless `SHADE_LIVE_PREVIEW=1`
+and are labelled testnet. The extension popup shows the synced
+balances. Proof-server URL stays `:6301`. No send, no mainnet, no
+faucet sign-up.
 

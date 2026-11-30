@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shade Wallet",
   "version": "0.0.1",
-  "description": "Shade Wallet for Midnight. Preview (testnet) only. Not mainnet-ready. Do not use with real funds.",
+  "description": "Shade Wallet for Midnight. Preview (testnet) only. Syncs unshielded, shielded, and DUST balances. Not mainnet-ready. Do not use with real funds.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Shade Wallet (testnet)",
@@ -21,6 +21,14 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["storage"],
-  "author": "Kshot Applications"
+  "permissions": [
+    "storage"
+  ],
+  "author": "Kshot Applications",
+  "host_permissions": [
+    "https://indexer.preview.midnight.network/*",
+    "wss://indexer.preview.midnight.network/*",
+    "https://rpc.preview.midnight.network/*",
+    "wss://rpc.preview.midnight.network/*"
+  ]
 }

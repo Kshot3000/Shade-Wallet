@@ -78,6 +78,14 @@ seed handling reviewed; no keys in logs, storage plaintext, or git.
 
 ## Phase 2 — Balances on Preview
 
+Progress 2026-11-30: Shade can start WalletFacade 5.0.1 against the
+public Preview (testnet) indexer (no account), summarize unshielded,
+shielded, and DUST balances as ledger subunits, and show them in the
+popup. Live facade tests are skipped unless `SHADE_LIVE_PREVIEW=1`
+(`npm run test:preview`). Remaining in this phase: faucet-funded
+verified balances, DUST registration status / action, and receive QR
+codes.
+
 - Sync against Preview; show unshielded, shielded, and DUST balances
   as three clearly labelled numbers
 - DUST registration status for the wallet's NIGHT, with a plain-English

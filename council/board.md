@@ -73,10 +73,15 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-7** (`grok/GROK-SHADE-7-extension-shell`) — claimed by
-  Grok swarm, 2026-11-30. MV3 extension shell: create / import /
-  backup-confirm / lock / unlock / auto-lock on `@shade-wallet/core`.
-  Preview (testnet) only. No chain sync, no send, no mainnet.
+- **GROK-SHADE-8** (`grok/GROK-SHADE-8-preview-sync`) — claimed by Grok
+  swarm, 2026-11-30. Preview (testnet) sync of unshielded, shielded,
+  and DUST balances via WalletFacade 5.0.1 and the public Preview
+  indexer (no account). Integration tests skipped unless
+  SHADE_LIVE_PREVIEW=1. Wire balances into the popup. No send, no
+  mainnet, no faucet sign-up.
+- **GROK-SHADE-7** (`grok/GROK-SHADE-7-extension-shell`) — done, merged
+  as PR #5 (`b25856b`) on 2026-11-30 after `npm test` 32/32, core and
+  extension `tsc`, and `npm run build:extension` on `be6ff8f`.
 - **GROK-SHADE-6** (`grok/GROK-SHADE-6-bech32m-addresses`) — done,
   merged as PR #4 (`f02f679`) on 2026-11-30 after `npm test` 29/29 and
   `tsc` passed on `e571e7a`.
@@ -91,7 +96,7 @@ donation-address footer does not apply to Shade surfaces.
 
 1. Phase 0 decisions + threat model — done in PR #1; MIT license in GROK-SHADE-5
 2. Phase 1 local vault — core package merged in PR #2; extension shell in GROK-SHADE-7
-3. Phase 2 Preview balances — unshielded / shielded / DUST
+3. Phase 2 Preview balances — unshielded / shielded / DUST (GROK-SHADE-8)
 4. Phase 3 send / receive on Preview, verified live
 5. Phase 4 dApp connect + approve
 6. Phase 5 hardening — mainnet is a separate Kyle decision after this

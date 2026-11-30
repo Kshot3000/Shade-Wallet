@@ -86,3 +86,41 @@ button.danger { background: #3a1c1c; color: var(--danger); }
 .addr.dust span { color: var(--dust); }
 .error { color: var(--danger); font-size: 12px; margin-top: 10px; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; }
+.balances {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bal {
+  background: #0e0e14;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.bal span.label {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.bal.shielded span.label { color: var(--shielded); }
+.bal.dust span.label { color: var(--dust); }
+.bal .amount {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bal .unit {
+  color: var(--muted);
+  font-size: 11px;
+  margin-left: 4px;
+  font-weight: 400;
+}
+.sync-meta {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+button:disabled { opacity: 0.6; cursor: default; }

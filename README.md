@@ -7,16 +7,15 @@ open it, see your balances at a glance, connect to a dApp in one click,
 and approve a transaction with full clarity about what you're signing —
 including the shielded parts.
 
-> **Status: Phase 0 recorded; Phase 1 core started (2026-11-30)**
+> **Status: Phase 1 shell + Preview (testnet) balance sync (2026-11-30)**
 > This repo contains the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
 > [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
-> [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), and a local
-> core package ([`packages/core`](packages/core)) for mnemonic, vault,
-> HD seeds, and a gated network catalog.
-> There is no extension UI, no chain sync, and no working end-user
-> wallet yet. Nothing here should be used with real funds. Preview is
-> a testnet; mainnet stays gated until Phase 5 and an explicit owner
-> decision.
+> [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), a local core
+> package, and a Manifest V3 popup that can sync unshielded, shielded,
+> and DUST balances from the public Preview indexer. Nothing here
+> should be used with real funds. Preview is a testnet; mainnet stays
+> gated until Phase 5 and an explicit owner decision. This build does
+> not send.
 
 ## Design
 
@@ -33,14 +32,16 @@ clean, and what must be fixed before any public or live use.
 - Docs and Phase 0 decisions, as above.
 - [`packages/core`](packages/core) (`@shade-wallet/core`) — create / import a
   24-word mnemonic, encrypt it at rest, derive Midnight HD seeds, encode
-  and decode official Bech32m addresses, and refuse mainnet sync / sign /
-  broadcast. Covered by `npm test`.
-- [`apps/extension`](apps/extension) — Manifest V3 popup shell (create /
-  import / backup-confirm / lock / unlock / auto-lock). Load unpacked
-  from `apps/extension/dist` after `npm run build:extension`. Preview
-  (testnet) only; it does not sync or send yet.
-- No indexer sync, no send, and no DApp connector yet. Those are later
-  Phase 2–4 work.
+  and decode official Bech32m addresses, refuse mainnet sync / sign /
+  broadcast, and sync unshielded / shielded / DUST balances on Preview
+  (testnet) through WalletFacade 5.0.1 and the public Preview indexer
+  (no account). Default `npm test` stays offline; `npm run test:preview`
+  runs the live indexer tests.
+- [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
+  backup-confirm / lock / unlock / auto-lock, plus a Preview balance
+  sync). Load unpacked from `apps/extension/dist` after
+  `npm run build:extension`. Preview (testnet) only; it does not send.
+- No send and no DApp connector yet. Those are later Phase 3–4 work.
 
 ## What it will be
 
@@ -91,7 +92,7 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 
 0. Decisions & threat model — recorded in [`docs/adr/0001-phase-0-decisions.md`](docs/adr/0001-phase-0-decisions.md) (license: MIT)
 1. Extension shell + local key vault (testnet keys only)
-2. Preview balances — unshielded, shielded, DUST (testnet)
+2. Preview balances — unshielded, shielded, DUST (testnet) — sync path in place; faucet funding and DUST registration still open
 3. Send / receive on Preview, verified live (testnet)
 4. DApp connect + approve flow
 5. Hardening, audits, and only then mainnet consideration
