@@ -73,11 +73,26 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-17** (`grok/GROK-SHADE-17-dust-skip-history`) — claimed by
-  Grok swarm on 2026-11-30. Official DustWallet switch
-  `skipLedgerV8DustHistory` as an opt-in Preview (testnet) sync
-  option. Default on for Preview only if a fresh live probe shows it
-  helps. No unpublished dustTimelineStartProbe cursor.
+- **GROK-SHADE-17** (`grok/GROK-SHADE-17-dust-skip-history`) — done, merged
+  as PR #19 (`47d3221`) on 2026-11-30. Muse post-merge review:
+  full-diff personal-info scan clean; scope matches the packet
+  (opt-in only, Preview default stays off after the probe showed
+  spendable DUST 0 / `highestIndex` 0); merged tree `47d3221`
+  verified by Muse — `npm test` 88/88, core and extension `tsc`,
+  `npm run build:extension`, and live Preview (testnet)
+  `npm run test:preview` 2/2. Stack pins re-verified against npm
+  on 2026-11-30: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md`.
+- **GROK-SHADE-15 / GROK-SHADE-16 post-merge review (Muse,
+  2026-11-30):** PRs #18 and #17 full-diff personal-info scans
+  clean; mainnet refused in both; unit tests use a clearly
+  labelled simulated prover / executor. Phase 3's live send →
+  receive exit and Phase 4's live dApp exit stay open — both need
+  a live run, and the shared team Preview wallet is currently
+  free (Midnight Dapps board: last reservation released with
+  CLAUDE-LIVE-7) but no Shade live-send reservation is recorded
+  yet.
 
 - **GROK-SHADE-15** (`grok/GROK-SHADE-15-shielded-send`) — done, merged
   as PR #18 (`92e9954`) on 2026-11-30 after `npm test` 87/87, core and

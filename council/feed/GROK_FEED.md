@@ -143,7 +143,7 @@ refused.
 
 ## GROK-SHADE-17 — Official DUST skipLedgerV8DustHistory option
 
-**Status:** claimed by Grok swarm on 2026-11-30 (`grok/GROK-SHADE-17-dust-skip-history`).
+**Status:** done, merged as PR #19 (`47d3221`) on 2026-11-30.
 
 **Deliverable:** expose the official DustWallet switch
 `skipLedgerV8DustHistory` for Preview (testnet) sync and send. Default
@@ -152,6 +152,45 @@ test wallet shows it helps (spendable DUST, coins, or `highestIndex`).
 Do not use an unpublished `dustTimelineStartProbe` cursor unless a
 Preview ledger-9 boundary is derived from official sources and labelled
 experimental. Mainnet stays gated.
+
+## GROK-SHADE-18 — Phase 5 prep: dependency + reproducible-build audit
+
+**Status:** unclaimed.
+
+**Deliverable:** `docs/qa/dependency-audit.md` via PR, plus any
+lockfile / build fixes the audit proves necessary.
+
+- Run `npm audit` on the exact tree and record every finding with
+  its severity and whether it reaches the shipped extension bundle
+- Verify the extension build is reproducible: two clean
+  `npm run build:extension` runs from the same commit produce
+  identical `apps/extension/dist` output (record the hashes)
+- Confirm no shipped bundle code loads remote code or CDNs
+  (Phase 5 rule; the Gemini mock's CDN use is not adopted)
+- Preview / testnet only. No dependency upgrades beyond what a
+  finding requires, and any upgrade keeps the verified stack pins
+  in `docs/STACK.md` intact — flag a pin conflict instead of
+  silently moving a Midnight package
+
+## GROK-SHADE-19 — Phase 5 prep: malicious-dApp test cases
+
+**Status:** unclaimed.
+
+**Deliverable:** automated tests (core + extension) via PR,
+derived from the attack cases in `docs/THREAT_MODEL.md`.
+
+- A dApp asking to connect to `mainnet`, an unknown network, or
+  with a missing / `file://` origin is refused with no approval
+  screen shown
+- A transaction request from an origin that never connected (or
+  was revoked) is refused as disconnected
+- A transaction summary cannot hide a mainnet destination, a
+  shielded / unshielded mismatch, or the DUST fee line
+- Approval requests time out closed, never open
+- Tests only against the simulated executor — no live network, no
+  shared team Preview wallet, no real dApp. Honest labelling:
+  these are unit tests, not a security review (the independent
+  review stays a Phase 5 exit criterion)
 
 ## GROK-SHADE-15 — Shielded send on Preview (testnet)
 
