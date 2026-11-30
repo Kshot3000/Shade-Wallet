@@ -14,6 +14,7 @@ import {
   createKeystore,
 } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
 import {
+  type NightCoinView,
   type WalletBalanceView,
   type WalletBalances,
   summarizeBalances,
@@ -99,14 +100,18 @@ export async function syncPreviewBalances(
       },
     });
 
-    let lastUnshielded: WalletBalanceView | undefined;
+    let lastUnshielded: (WalletBalanceView & { availableCoins?: readonly NightCoinView[] }) | undefined;
     let lastShielded: WalletBalanceView | undefined;
     let lastDust:
       | { balance: (now: Date) => bigint; totalCoins?: readonly unknown[]; progress?: WalletBalanceView["progress"] }
       | undefined;
 
     const unsubU = facade.unshielded.state.subscribe((state) => {
-      lastUnshielded = { balances: state.balances, progress: state.progress };
+      lastUnshielded = {
+        balances: state.balances,
+        progress: state.progress,
+        availableCoins: [...state.availableCoins],
+      };
     });
     const unsubS = facade.shielded.state.subscribe((state) => {
       lastShielded = { balances: state.balances, progress: state.progress };
@@ -183,13 +188,27 @@ function summarizeFromFacade(state: FacadeState, now: Date): WalletBalances {
   return summarizeBalances(
     {
       isSynced: state.isSynced,
-      unshielded: { balances: state.unshielded.balances, progress: state.unshielded.progress },
+      unshielded: {
+        balances: state.unshielded.balances,
+        progress: state.unshielded.progress,
+        availableCoins: [...state.unshielded.availableCoins],
+      },
       shielded: { balances: state.shielded.balances, progress: state.shielded.progress },
       dust: {
         balance: (when) => state.dust.balance(when),
         totalCoins: state.dust.totalCoins,
         progress: state.dust.progress,
       },
+      estimateDustGeneration: (coins, when) =>
+        state.dust.estimateDustGeneration(coins, when).map((row) => ({
+          dust: {
+            generatedNow: row.dust.generatedNow,
+            maxCap: row.dust.maxCap,
+            rate: row.dust.rate,
+            maxCapReachedAt: row.dust.maxCapReachedAt,
+            ...(row.dust.dtime === undefined ? {} : { dtime: row.dust.dtime }),
+          },
+        })),
     },
     { now },
   );

@@ -1,4 +1,5 @@
 import { nativeToken } from "@midnightntwrk/ledger-v9";
+import { summarizeDustStatus } from "./dust-status.js";
 import { formatNetworkLabel } from "./networks.js";
 
 /** Native unshielded tNIGHT / NIGHT colour: 32 zero bytes. */
@@ -22,6 +23,17 @@ export type TokenBalance = {
 export type DustBalance = {
   amount: string;
   coinCount: number;
+  registration: "registered" | "unregistered" | "mixed" | "no-night";
+  registeredNightCount: number;
+  unregisteredNightCount: number;
+  generation: {
+    generatedNow: string;
+    maxCap: string;
+    rate: string | null;
+    maxCapReachedAt: string | null;
+    etaToCapSeconds: number | null;
+    percentToCap: number | null;
+  } | null;
 };
 
 /**
@@ -69,11 +81,25 @@ export type DustBalanceView = {
   progress?: ProgressLike | null;
 };
 
+export type NightCoinView = {
+  utxo?: { type?: unknown; tokenType?: unknown; value?: unknown };
+  meta?: { ctime?: Date; registeredForDustGeneration?: boolean };
+  type?: unknown;
+  tokenType?: unknown;
+  value?: unknown;
+  ctime?: Date;
+  registeredForDustGeneration?: boolean;
+};
+
 export type BalanceSnapshotInput = {
   isSynced?: boolean;
-  unshielded?: WalletBalanceView;
+  unshielded?: WalletBalanceView & { availableCoins?: readonly NightCoinView[] };
   shielded?: WalletBalanceView;
   dust?: DustBalanceView;
+  estimateDustGeneration?: (
+    coins: import("./dust-status.js").DustNightUtxo[],
+    now: Date,
+  ) => readonly import("./dust-status.js").DustGenerationRow[];
 };
 
 export const PREVIEW_BALANCES_LABEL = formatNetworkLabel("preview") as "Preview (testnet)";
@@ -104,6 +130,13 @@ export function summarizeBalances(
   const shieldedTokens = tokenList(input.shielded?.balances);
   const dustAmount = input.dust ? String(input.dust.balance(now)) : "0";
   const coinCount = input.dust?.totalCoins?.length ?? 0;
+  const dustStatus = summarizeDustStatus({
+    nightCoins: input.unshielded?.availableCoins ?? [],
+    spendable: dustAmount,
+    walletCoinCount: coinCount,
+    now,
+    ...(input.estimateDustGeneration ? { estimate: input.estimateDustGeneration } : {}),
+  });
 
   return {
     networkId: "preview",
@@ -114,7 +147,14 @@ export function summarizeBalances(
     asOf: now.toISOString(),
     unshielded: { tokens: unshieldedTokens },
     shielded: { tokens: shieldedTokens },
-    dust: { amount: dustAmount, coinCount },
+    dust: {
+      amount: dustAmount,
+      coinCount,
+      registration: dustStatus.registration,
+      registeredNightCount: dustStatus.registeredNightCount,
+      unregisteredNightCount: dustStatus.unregisteredNightCount,
+      generation: dustStatus.generation,
+    },
     progress: {
       unshielded: snapshotProgress(input.unshielded?.progress),
       shielded: snapshotProgress(input.shielded?.progress),

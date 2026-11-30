@@ -90,6 +90,8 @@ describe("balance snapshot summarizer", () => {
     expect(snapshot.shielded.tokens[0]?.amount).toBe("3");
     expect(snapshot.dust.amount).toBe("42");
     expect(snapshot.dust.coinCount).toBe(2);
+    expect(snapshot.dust.registration).toBe("no-night");
+    expect(snapshot.dust.generation).toBeNull();
     expect(snapshot.progress.unshielded?.appliedIndex).toBe("10");
     expect(isNightTokenType(NIGHT_HEX)).toBe(true);
     expect(isNightTokenType(`unshielded:${NIGHT_HEX}`)).toBe(true);

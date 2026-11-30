@@ -132,6 +132,16 @@ balances. Proof-server URL stays `:6301`. No send, no mainnet, no
 faucet sign-up.
 
 
+## GROK-SHADE-12 — DUST status panel and post-registration wait
+
+**Status:** claimed by Grok swarm, 2026-11-30, branch
+`grok/GROK-SHADE-12-dust-status`.
+
+**Deliverable:** a DUST status panel in the popup showing registration
+status, spendable DUST, and generation progress or ETA when the facade
+exposes it. Fix the send path if the post-registration wait used the
+wrong API (`waitForGeneratedDust` ignores already-registered Night).
+
 ## GROK-SHADE-11 — Receive QR and copy-address
 
 **Status:** done, merged as PR #10 (`bc0711a`) on 2026-11-30.
@@ -143,8 +153,7 @@ build the QR. No send in this task.
 
 ## GROK-SHADE-10 — Preview (testnet) unshielded send
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-10-preview-send`.
+**Status:** done, merged as PR #11 (`91ab3f9`) on 2026-11-30.
 
 **Deliverable:** unshielded tNIGHT send on Preview (testnet) through
 the WalletFacade, with a confirmation screen, DUST registration if

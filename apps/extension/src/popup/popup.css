@@ -194,3 +194,12 @@ button:disabled { opacity: 0.6; cursor: default; }
   font-size: 11px;
   word-break: break-all;
 }
+
+.dust-panel {
+  margin: 8px 0 12px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--muted, #3a3a4a);
+}
+.dust-panel h2 {
+  margin: 8px 0 8px;
+}

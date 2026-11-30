@@ -85,8 +85,10 @@ shielded, and DUST balances as ledger subunits, and show them in the
 popup. Live facade tests are skipped unless `SHADE_LIVE_PREVIEW=1`
 (`npm run test:preview`). Receive addresses (unshielded, shielded, and
 DUST) have a popup screen with an on-device QR and a copy-address
-button. Remaining in this phase: faucet-funded verified balances and
-DUST registration status / action.
+button. DUST registration status, spendable DUST, and generation progress
+are shown in the popup. Remaining in this phase: a live fee-paying
+send once spendable DUST is visible, and a DUST registration action
+when Night is still unregistered.
 
 - Sync against Preview; show unshielded, shielded, and DUST balances
   as three clearly labelled numbers

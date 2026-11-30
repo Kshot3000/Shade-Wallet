@@ -18,6 +18,7 @@ import {
 } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
 import { decodeAddress } from "./address-codec.js";
 import { isNightTokenType } from "./balances.js";
+import { isNightCoin, nightCoinRegistration } from "./dust-status.js";
 import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
 import { MainnetGatedError, NetworkError, SendError, SyncError } from "./errors.js";
 import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
@@ -360,17 +361,21 @@ async function ensureSpendableDust(
   signal?: AbortSignal,
 ): Promise<void> {
   report("waiting-for-dust");
+  // waitForGeneratedDust ignores already-registered Night UTXOs: it only
+  // projects unregistered Night used to cover a first-time registration fee.
+  // After registration, spendable DUST is state.dust.balance(now). Projected
+  // generation (estimateDustGeneration on flattened coins) is shown as
+  // progress but does not by itself pay a transfer fee.
+  const spendable = (state: FacadeState): bigint => {
+    try {
+      return state.dust.balance(new Date());
+    } catch {
+      return 0n;
+    }
+  };
   try {
     const snapshot = await facade.waitForSyncedState();
-    const registered = nightCoins(snapshot, true);
-    if (registered.length > 0) {
-      try {
-        await facade.waitForGeneratedDust(registered, 1n, { timeoutMs: Math.min(timeoutMs, 10 * 60 * 1000) });
-      } catch {
-        // Projection can be ready before the dust wallet shows a spendable coin.
-      }
-    }
-    if (snapshot.dust.balance(new Date()) > 0n) return;
+    if (spendable(snapshot) > 0n) return;
   } catch {
     // Fall through to the live state subscription.
   }
@@ -381,30 +386,43 @@ async function ensureSpendableDust(
     }
     const timer = setTimeout(() => {
       subscription.unsubscribe();
+      clearInterval(tick);
       reject(
         new SendError(
-          `Timed out after ${timeoutMs}ms waiting for DUST to generate from registered Preview (testnet) tNIGHT.`,
+          `Timed out after ${timeoutMs}ms waiting for spendable DUST in the dust wallet after Night was registered. Projected generation on registered Night is not the same as a spendable DUST coin.`,
         ),
       );
     }, timeoutMs);
     const onAbort = () => {
       clearTimeout(timer);
+      clearInterval(tick);
       subscription.unsubscribe();
       reject(new SyncError("Preview (testnet) send was cancelled."));
     };
     signal?.addEventListener("abort", onAbort, { once: true });
+    const check = (state: FacadeState) => {
+      if (spendable(state) > 0n) {
+        clearTimeout(timer);
+        clearInterval(tick);
+        signal?.removeEventListener("abort", onAbort);
+        subscription.unsubscribe();
+        resolve();
+        return true;
+      }
+      return false;
+    };
     const subscription = facade.state().subscribe((state) => {
       try {
-        if (state.dust.balance(new Date()) > 0n) {
-          clearTimeout(timer);
-          signal?.removeEventListener("abort", onAbort);
-          subscription.unsubscribe();
-          resolve();
-        }
+        check(state);
       } catch {
         // Dust state can throw until the registration is applied.
       }
     });
+    // Re-read on a timer as well: dust.balance(time) is time-dependent, so a
+    // quiet state stream would otherwise never notice newly accrued specks.
+    const tick = setInterval(() => {
+      void facade.waitForSyncedState().then((state) => check(state)).catch(() => undefined);
+    }, 5_000);
   });
 }
 
@@ -413,9 +431,7 @@ function nightCoins(
   registered: boolean,
 ): FacadeState["unshielded"]["availableCoins"][number][] {
   return [...state.unshielded.availableCoins].filter((coin) => {
-    const tokenType = (coin.utxo as { type?: unknown; tokenType?: unknown }).type ?? (coin.utxo as { tokenType?: unknown }).tokenType;
-    const raw = typeof tokenType === "string" ? tokenType : String(tokenType ?? "");
-    return isNightTokenType(raw) && coin.meta.registeredForDustGeneration === registered;
+    return isNightCoin(coin) && nightCoinRegistration(coin) === registered;
   });
 }
 

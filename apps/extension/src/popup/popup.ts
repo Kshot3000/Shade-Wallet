@@ -1,8 +1,10 @@
 import {
+  formatDustAmount,
   formatNightAmount,
   formatSubunits,
   nightAmount,
   parseNightAmount,
+  registrationLabel,
   type PreviewChainHead,
   type WalletBalances,
 } from "@shade-wallet/core";
@@ -172,6 +174,7 @@ function renderScreen(screen: PopupScreen): string {
     <div class="stack">
       <h2>Balances</h2>
       ${renderBalances(snap.balances, snap.syncing, snap.chainHead)}
+      ${renderDustPanel(snap.balances)}
       <p class="sync-meta">${escapeHtml(syncStatus(snap.balances, snap.syncing, snap.syncError, snap.chainHead))}</p>
       <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
       <h2>Addresses</h2>
@@ -211,6 +214,46 @@ function renderBalances(
     ${row("shielded", "Shielded", shieldedTotal, "subunits")}
     ${row("dust", "DUST", dust, "subunits")}
   </div>`;
+}
+
+
+function renderDustPanel(balances: WalletBalances | null): string {
+  if (!balances) {
+    return `<div class="dust-panel"><h2>DUST</h2><p class="note">Sync Preview balances to see DUST registration and generation.</p></div>`;
+  }
+  const dust = balances.dust;
+  const spendable = formatDustAmount(dust.amount);
+  const gen = dust.generation;
+  let progress = "Generation progress is not available yet.";
+  if (gen) {
+    const eta =
+      gen.etaToCapSeconds === null
+        ? "cap time unknown"
+        : gen.etaToCapSeconds <= 0
+          ? "at cap"
+          : `about ${formatEta(gen.etaToCapSeconds)} to cap`;
+    const pct = gen.percentToCap === null ? "—" : `${gen.percentToCap.toFixed(2)}%`;
+    progress = `Generated ${formatDustAmount(gen.generatedNow)} of ${formatDustAmount(gen.maxCap)} (${pct}; ${eta}).`;
+  }
+  return `
+    <div class="dust-panel">
+      <h2>DUST</h2>
+      <div class="confirm-row"><span>Registration</span>${escapeHtml(registrationLabel(dust.registration))}</div>
+      <div class="confirm-row"><span>Spendable</span>${escapeHtml(spendable)} (${escapeHtml(formatSubunits(dust.amount))} specks)</div>
+      <p class="note">${escapeHtml(progress)} Unregistered tNIGHT generates nothing until it is registered. Fees are paid from spendable DUST coins, not from the projection alone.</p>
+    </div>`;
+}
+
+function formatEta(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rem = minutes % 60;
+  if (hours < 48) return rem ? `${hours}h ${rem}m` : `${hours}h`;
+  const days = Math.floor(hours / 24);
+  const rh = hours % 24;
+  return rh ? `${days}d ${rh}h` : `${days}d`;
 }
 
 function syncStatus(
