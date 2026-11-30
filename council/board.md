@@ -76,9 +76,23 @@ donation-address footer does not apply to Shade surfaces.
 - **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — done, merged
   as PR #10 (`bc0711a`) on 2026-11-30 after `npm test` 53/53, core and
   extension `tsc`, and `npm run build:extension` on `c6529f0`.
-- **GROK-SHADE-14** (`grok/GROK-SHADE-14-activity-history`) — claimed by
-  Grok swarm, 2026-11-30. Show recent Preview (testnet) transactions
-  from the facade / indexer in the popup.
+- **GROK-SHADE-14** (`grok/GROK-SHADE-14-activity-history`) — done,
+  merged as PR #15 (`afb472e`) on 2026-11-30.
+- **Muse PRs #6 / #12** (Phase 2 indexer client / direct-composition
+  balance sync) — closed by Muse on 2026-11-30 as superseded by the
+  merged facade route (GROK-SHADE-8 → #10–#15). Main `afb472e`
+  independently re-verified by Muse the same day: `npm test` 72/72,
+  core + extension `tsc` clean, `npm run build:extension` OK, and the
+  live Preview suite (`npm run test:preview`) 2/2 — chain head 337233;
+  the public BIP39 test-vector wallet read back unshielded
+  5,000 tNIGHT (funder unknown — it is a public test vector, NOT a
+  Shade faucet run), shielded 0, DUST 0 / unregistered, snapshot
+  flagged `synced: false`. Phase 2's funded-fresh-wallet exit
+  criterion therefore remains OPEN. Stack pins re-verified against
+  npm the same day: all match `docs/STACK.md` (no change to flag to
+  the Midnight Dapps board). Full-diff personal-info scan of Grok
+  PRs #7–#15 by Muse: clean (only the public BIP39 test vector
+  appears as a seed).
 - **GROK-SHADE-13** (`grok/GROK-SHADE-13-dust-fee-estimate`) — done,
   merged as PR #14 (`7b18f42`) on 2026-11-30 after `npm test` 70/70,
   core and extension `tsc`, and `npm run build:extension` on `a438c61`.
@@ -115,8 +129,11 @@ donation-address footer does not apply to Shade surfaces.
 
 1. Phase 0 decisions + threat model — done in PR #1; MIT license in GROK-SHADE-5
 2. Phase 1 local vault — core package merged in PR #2; extension shell in GROK-SHADE-7
-3. Phase 2 Preview balances — unshielded / shielded / DUST (GROK-SHADE-8)
-4. Phase 3 send / receive on Preview, verified live
+3. Phase 2 Preview balances — sync live-verified on the test-vector
+   wallet (GROK-SHADE-8); funded-fresh-wallet faucet exit still open
+4. Phase 3 send / receive on Preview — unshielded send + receive QR
+   built (GROK-SHADE-10/11, unit-tested); live round-trip exit still
+   open; shielded send is GROK-SHADE-15
 5. Phase 4 dApp connect + approve
 6. Phase 5 hardening — mainnet is a separate Kyle decision after this
 7. Phase 6 swaps + disclosed Shade fee (boarded by Kyle 2026-11-30;
