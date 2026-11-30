@@ -73,10 +73,15 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-15** (`grok/GROK-SHADE-15-shielded-send`) — claimed by
-  Grok swarm on 2026-11-30. Shielded tNIGHT send on Preview
-  (testnet) in core and the popup, with a labelled simulated prover
-  in unit tests. Mainnet refused.
+- **GROK-SHADE-17** (`grok/GROK-SHADE-17-dust-skip-history`) — claimed by
+  Grok swarm on 2026-11-30. Official DustWallet switch
+  `skipLedgerV8DustHistory` as an opt-in Preview (testnet) sync
+  option. Default on for Preview only if a fresh live probe shows it
+  helps. No unpublished dustTimelineStartProbe cursor.
+
+- **GROK-SHADE-15** (`grok/GROK-SHADE-15-shielded-send`) — done, merged
+  as PR #18 (`92e9954`) on 2026-11-30 after `npm test` 87/87, core and
+  extension `tsc`, and `npm run build:extension` on `7766322`.
 
 - **GROK-SHADE-16** (`grok/GROK-SHADE-16-connector-tx`) — done, merged
   as PR #17 (`866d2a5`) on 2026-11-30 after `npm test` 81/81, core and

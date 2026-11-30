@@ -26,6 +26,7 @@ import { assertActionAllowed } from "./networks.js";
 import {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   buildPreviewSyncConfig,
+  previewFacadeConfiguration,
 } from "./preview-config.js";
 import { lookupPreviewTransaction, waitForPreviewTransaction, type PreviewTransaction } from "./preview-tx.js";
 
@@ -38,6 +39,8 @@ export type PreviewSendOptions = {
   signal?: AbortSignal;
   now?: () => number;
   onStatus?: (status: PreviewSendStatus) => void;
+  /** Official DustWallet skip of ledger-v8 dust history. Preview only. */
+  skipLedgerV8DustHistory?: boolean;
 };
 
 export type PreviewSendStatus =
@@ -85,9 +88,12 @@ export async function sendUnshieldedPreview(
   }
   const to = assertPreviewUnshieldedAddress(destination);
   const tokenType = typeof NIGHT_RAW === "string" ? NIGHT_RAW : String(NIGHT_RAW);
-  const config = buildPreviewSyncConfig(
-    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
-  );
+  const config = buildPreviewSyncConfig({
+    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
+    ...(options.skipLedgerV8DustHistory === undefined
+      ? {}
+      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
+  });
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const confirmTimeoutMs = options.confirmTimeoutMs ?? 180_000;
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
@@ -290,15 +296,7 @@ export async function openFacade(
   keystore: UnshieldedKeystore,
 ): Promise<WalletFacade> {
   const txHistoryStorage = new InMemoryTransactionHistoryStorage(WalletEntrySchema, mergeWalletEntries);
-  const configuration = {
-    networkId: config.networkId,
-    indexerClientConnection: config.indexerClientConnection,
-    relayURL: config.relayURL,
-    nodeClientConnection: config.nodeClientConnection,
-    provingServerUrl: config.provingServerUrl,
-    costParameters: config.costParameters,
-    txHistoryStorage,
-  };
+  const configuration = previewFacadeConfiguration(config, txHistoryStorage);
   const unshieldedPublicKey = PublicKey.fromKeyStore(keystore);
   return WalletFacade.init({
     configuration,
@@ -548,9 +546,12 @@ export async function estimateUnshieldedPreviewFee(
     throw new SendError("The send amount must be greater than zero.");
   }
   const to = assertPreviewUnshieldedAddress(destination);
-  const config = buildPreviewSyncConfig(
-    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
-  );
+  const config = buildPreviewSyncConfig({
+    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
+    ...(options.skipLedgerV8DustHistory === undefined
+      ? {}
+      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
+  });
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const report = options.onStatus ?? (() => undefined);

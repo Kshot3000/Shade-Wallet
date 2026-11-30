@@ -25,6 +25,7 @@ import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
 import {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   buildPreviewSyncConfig,
+  previewFacadeConfiguration,
 } from "./preview-config.js";
 
 export type PreviewSyncOptions = {
@@ -34,6 +35,8 @@ export type PreviewSyncOptions = {
   timeoutMs?: number;
   signal?: AbortSignal;
   now?: Date;
+  /** Official DustWallet skip of ledger-v8 dust history. Preview only. */
+  skipLedgerV8DustHistory?: boolean;
 };
 
 /**
@@ -50,9 +53,12 @@ export async function syncPreviewBalances(
   mnemonic: string,
   options: PreviewSyncOptions = {},
 ): Promise<WalletBalances> {
-  const config = buildPreviewSyncConfig(
-    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
-  );
+  const config = buildPreviewSyncConfig({
+    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
+    ...(options.skipLedgerV8DustHistory === undefined
+      ? {}
+      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
+  });
   const timeoutMs = options.timeoutMs ?? DEFAULT_PREVIEW_SYNC_TIMEOUT_MS;
   if (options.signal?.aborted) {
     throw new SyncError("Preview (testnet) sync was cancelled.");
@@ -68,15 +74,7 @@ export async function syncPreviewBalances(
       WalletEntrySchema,
       mergeWalletEntries,
     );
-    const configuration = {
-      networkId: config.networkId,
-      indexerClientConnection: config.indexerClientConnection,
-      relayURL: config.relayURL,
-      nodeClientConnection: config.nodeClientConnection,
-      provingServerUrl: config.provingServerUrl,
-      costParameters: config.costParameters,
-      txHistoryStorage,
-    };
+    const configuration = previewFacadeConfiguration(config, txHistoryStorage);
 
     const unshieldedKeystore = createKeystore(
       { kind: "schnorr", secret: roleSeeds.unshielded },

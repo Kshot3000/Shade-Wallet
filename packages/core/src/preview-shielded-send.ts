@@ -94,9 +94,12 @@ export async function sendShieldedPreview(
   }
   const to = assertPreviewShieldedAddress(destination);
   const tokenType = typeof NIGHT_RAW === "string" ? NIGHT_RAW : String(NIGHT_RAW);
-  const config = buildPreviewSyncConfig(
-    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
-  );
+  const config = buildPreviewSyncConfig({
+    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
+    ...(options.skipLedgerV8DustHistory === undefined
+      ? {}
+      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
+  });
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const confirmTimeoutMs = options.confirmTimeoutMs ?? 180_000;
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
@@ -282,9 +285,12 @@ export async function estimateShieldedPreviewFee(
     throw new SendError("The send amount must be greater than zero.");
   }
   const to = assertPreviewShieldedAddress(destination);
-  const config = buildPreviewSyncConfig(
-    options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl },
-  );
+  const config = buildPreviewSyncConfig({
+    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
+    ...(options.skipLedgerV8DustHistory === undefined
+      ? {}
+      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
+  });
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const report = options.onStatus ?? (() => undefined);
