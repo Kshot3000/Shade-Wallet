@@ -95,3 +95,7 @@ donation-address footer does not apply to Shade surfaces.
 4. Phase 3 send / receive on Preview, verified live
 5. Phase 4 dApp connect + approve
 6. Phase 5 hardening — mainnet is a separate Kyle decision after this
+7. Phase 6 swaps + disclosed Shade fee (boarded by Kyle 2026-11-30;
+   post-mainnet-decision only, needs a real-liquidity Midnight venue;
+   rate + fee address are Kyle-only decisions, neither set yet —
+   see `docs/PLAN.md` Phase 6)

@@ -95,6 +95,8 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the full plan:
 3. Send / receive on Preview, verified live (testnet)
 4. DApp connect + approve flow
 5. Hardening, audits, and only then mainnet consideration
+6. Swaps with a disclosed Shade fee (post-mainnet-decision only;
+   the Phantom-style revenue phase — see the plan)
 
 ## Safety
 
