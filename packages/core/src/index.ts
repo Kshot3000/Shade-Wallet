@@ -7,6 +7,7 @@ export {
   MainnetGatedError,
   ProofServerError,
   SessionError,
+  IndexerError,
 } from "./errors.js";
 
 export {
@@ -87,6 +88,13 @@ export {
   importWallet,
   unlockWallet,
 } from "./session.js";
+
+export {
+  type IndexerBlock,
+  type IndexerFetch,
+  type IndexerClient,
+  createIndexerClient,
+} from "./indexer.js";
 
 export {
   type WalletAddresses,

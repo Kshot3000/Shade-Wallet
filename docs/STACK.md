@@ -10,6 +10,17 @@ guide). They must be re-checked at the start of each phase.
 Nothing in this file claims that Shade already uses these packages. The
 repo still has no wallet code at the time of this record.
 
+**Re-verified 2026-11-30 (Phase 2 start, Muse builder loop):** npm
+registry `latest` for every pin below still matches this record —
+`@midnightntwrk/wallet-sdk` 2.0.1, `@midnightntwrk/wallet-sdk-facade`
+5.0.1, `@midnightntwrk/wallet-sdk-hd` 4.0.0,
+`@midnightntwrk/wallet-sdk-address-format` 4.0.1,
+`@midnightntwrk/ledger-v9` 1.0.2, `@midnight-ntwrk/midnight-js` 5.0.1,
+`@midnightntwrk/dapp-connector-api` 4.1.0. No mismatch; the shared
+Midnight Dapps stack matrix stays aligned. The live Preview indexer
+also answered the Phase 2 slice-1 block queries on 2026-11-30
+(latest block height 336047, protocolVersion 2001100).
+
 ## Current pins (ledger 9)
 
 Mainnet, Preview, and Preprod all run ledger 9 (`9.1.0.1` on the

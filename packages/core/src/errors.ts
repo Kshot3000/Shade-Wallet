@@ -55,6 +55,13 @@ export class ProofServerError extends ShadeError {
   }
 }
 
+export class IndexerError extends ShadeError {
+  constructor(message: string) {
+    super("indexer", message);
+    this.name = "IndexerError";
+  }
+}
+
 export class SessionError extends ShadeError {
   constructor(message: string) {
     super("session", message);

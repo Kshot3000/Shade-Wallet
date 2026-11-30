@@ -107,8 +107,7 @@ synced or signed). Simulated has no addresses.
 
 ## GROK-SHADE-7 — Extension shell (MV3)
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-7-extension-shell`.
+**Status:** done, merged as PR #5 (`b25856b`) on 2026-11-30.
 
 **Deliverable:** a Chrome / Brave Manifest V3 extension that uses
 `@shade-wallet/core` for create, import, backup confirmation, lock,

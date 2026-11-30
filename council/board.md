@@ -73,10 +73,20 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-7** (`grok/GROK-SHADE-7-extension-shell`) — claimed by
-  Grok swarm, 2026-11-30. MV3 extension shell: create / import /
-  backup-confirm / lock / unlock / auto-lock on `@shade-wallet/core`.
-  Preview (testnet) only. No chain sync, no send, no mainnet.
+- **GROK-SHADE-7** (`grok/GROK-SHADE-7-extension-shell`) — done,
+  merged as PR #5 (`b25856b`) on 2026-11-30. MV3 extension shell:
+  create / import / backup-confirm / lock / unlock / auto-lock on
+  `@shade-wallet/core`. Preview (testnet) only. No chain sync, no
+  send, no mainnet.
+- **Phase 2 slice 1 (Muse)** — `claude/phase2-indexer-client`:
+  typed indexer GraphQL client in `@shade-wallet/core` (latest block
+  + block by height), mainnet/simulated gating inherited from
+  `prepareEndpoints`. Verified 2026-11-30: unit tests on the branch,
+  and the client's exact queries read live from the Preview indexer
+  (latest block height 336047, protocolVersion 2001100). No wallet
+  sync and no balances yet — facade sync is the next Phase 2 slice.
+  No shared Preview wallet was booked for this slice (public indexer
+  reads only, no funds).
 - **GROK-SHADE-6** (`grok/GROK-SHADE-6-bech32m-addresses`) — done,
   merged as PR #4 (`f02f679`) on 2026-11-30 after `npm test` 29/29 and
   `tsc` passed on `e571e7a`.
@@ -90,8 +100,8 @@ donation-address footer does not apply to Shade surfaces.
 ## Queue (in order)
 
 1. Phase 0 decisions + threat model — done in PR #1; MIT license in GROK-SHADE-5
-2. Phase 1 local vault — core package merged in PR #2; extension shell in GROK-SHADE-7
-3. Phase 2 Preview balances — unshielded / shielded / DUST
+2. Phase 1 local vault — core package merged in PR #2; extension shell merged in PR #5 (GROK-SHADE-7). Muse re-verified on main `5dc44c1` on 2026-11-30: 32/32 tests, typecheck clean, extension build OK. Real-browser load test stays with the parked Hermes lane (HERMES-SHADE-T1).
+3. Phase 2 Preview balances — unshielded / shielded / DUST (slice 1: indexer client, in PR on `claude/phase2-indexer-client`; next: Wallet SDK facade sync)
 4. Phase 3 send / receive on Preview, verified live
 5. Phase 4 dApp connect + approve
 6. Phase 5 hardening — mainnet is a separate Kyle decision after this
