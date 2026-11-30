@@ -31,26 +31,39 @@ filtering, ZK IDs surface, popup layout. Audit and adoption terms:
 [`design/AUDIT.md`](../design/AUDIT.md). Design reference only; the
 real wallet is built fresh against Preview.
 
+## Documents
+
+- [Gap audit](GAP_AUDIT.md) — what a production Midnight wallet needs vs. this repo
+- [Verified stack pins](STACK.md) — npm + docs.midnight.network, 2026-11-30
+- [Threat model](THREAT_MODEL.md) — Phase 0 draft
+- [ADR 0001 — Phase 0 decisions](adr/0001-phase-0-decisions.md)
+
 ## Phase 0 — Decisions & threat model
 
-Decisions to make and record here before code:
+Recorded 2026-11-30 in
+[`docs/adr/0001-phase-0-decisions.md`](adr/0001-phase-0-decisions.md),
+with the [gap audit](GAP_AUDIT.md), [stack pins](STACK.md), and
+[threat model](THREAT_MODEL.md). Summary:
 
-1. **Form factor** — browser extension first (recommended, Phantom
-   parity) vs. web wallet first. Companion web UI for onboarding either way.
-2. **Wallet core** — Midnight Wallet SDK directly, DApp Connector API,
-   or both (SDK inside Shade; Connector as the interface dApps use to
-   talk to Shade). This is the central architecture decision.
-3. **Key storage** — encrypted vault design: seed derivation, password
-   KDF, lock / auto-lock, what is ever kept in memory and for how long.
-4. **Networks** — Preview first; how Preprod / mainnet are added later
-   without ever mixing testnet and mainnet keys or balances in the UI.
-5. **License** — pick one before outside contributions are accepted.
-6. **Threat model** — write it down: malicious dApps, phishing approval
-   prompts, clipboard / address poisoning, extension supply chain,
-   compromised proof server. What Shade does and does not protect against.
+1. **Form factor** — browser extension first (Chrome / Brave, MV3),
+   with companion onboarding / recovery inside the extension.
+2. **Wallet core** — Shade vault + official Wallet SDK 2.0.1 / facade
+   5.0.1 inside the extension; dApps use DApp Connector API 4.1.0
+   (`window.midnight`).
+3. **Key storage** — scrypt + AES-256-GCM vault, 24-word BIP39, optional
+   passphrase not stored, lock / 15-minute auto-lock policy.
+4. **Networks** — Preview (testnet) first; `undeployed` (local) and
+   Shade `simulated` (simulated) for offline work; Preprod (testnet)
+   only with a user-supplied Blockfrost token; mainnet catalogued but
+   gated (no sync / sign / broadcast) until Phase 5 and an explicit
+   owner decision. Local proof server: port 6301, never 6300.
+5. **License** — Apache-2.0 proposed; not applied until the owner
+   confirms. No license is granted yet.
+6. **Threat model** — drafted in [`THREAT_MODEL.md`](THREAT_MODEL.md).
+   Independent review remains a Phase 5 exit criterion.
 
-Exit criteria: decisions 1–3 written into this doc / an ADR, threat
-model drafted.
+Exit criteria: decisions 1–3 written into an ADR, threat model
+drafted — met, except the license still needs the owner's confirmation.
 
 ## Phase 1 — Extension shell + local vault
 
