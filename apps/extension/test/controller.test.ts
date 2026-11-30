@@ -127,4 +127,52 @@ describe("extension wallet controller", () => {
     wallet.lock();
     expect(() => wallet.connectorAddresses()).toThrow(/Unlock/);
   });
+
+  it("sends unshielded tNIGHT through an injected Preview (testnet) sender", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, {
+      sendUnshielded: async (_mnemonic, destination, amount) => ({
+        networkId: "preview",
+        networkLabel: "Preview (testnet)",
+        kind: "testnet",
+        from: "mn_addr_preview1from",
+        to: destination,
+        amount: amount.toString(),
+        tokenType: "0000000000000000000000000000000000000000000000000000000000000000",
+        txId: "00abc123",
+        transaction: {
+          networkId: "preview",
+          networkLabel: "Preview (testnet)",
+          kind: "testnet",
+          identifier: "00abc123",
+          hash: "aa".repeat(32),
+          indexerId: 1,
+          protocolVersion: 2001100,
+          blockHeight: 10,
+          blockHash: "bb".repeat(32),
+          blockTimestampMs: 1796036250000,
+          createdOutputs: [],
+          spentOutputs: [],
+        },
+      }),
+    });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+    const result = await wallet.sendUnshielded(
+      "mn_addr_preview19kxg8sxrsty37elmm6yd68tuy7prryjst2r48eapf2fdtd8z4gpq8xczf2",
+      1_000_000n,
+    );
+    expect(result.networkLabel).toBe("Preview (testnet)");
+    expect(result.kind).toBe("testnet");
+    expect(result.amount).toBe("1000000");
+    expect(wallet.snapshot().lastSend?.txId).toBe("00abc123");
+    expect(wallet.snapshot().balances).toBeNull();
+    wallet.lock();
+    await expect(
+      wallet.sendUnshielded(
+        "mn_addr_preview19kxg8sxrsty37elmm6yd68tuy7prryjst2r48eapf2fdtd8z4gpq8xczf2",
+        1n,
+      ),
+    ).rejects.toThrow(/Unlock/);
+  });
 });

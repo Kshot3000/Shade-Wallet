@@ -73,10 +73,9 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
-- **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — claimed by
-  Grok swarm, 2026-11-30. Receive screen in the popup with an on-device
-  QR and copy-address for Preview (testnet) unshielded, shielded, and
-  DUST addresses. No send in this change.
+- **GROK-SHADE-11** (`grok/GROK-SHADE-11-receive-qr`) — done, merged
+  as PR #10 (`bc0711a`) on 2026-11-30 after `npm test` 53/53, core and
+  extension `tsc`, and `npm run build:extension` on `c6529f0`.
 - **GROK-SHADE-10** (`grok/GROK-SHADE-10-preview-send`) — claimed by
   Grok swarm, 2026-11-30. Preview (testnet) unshielded send, DUST
   registration if fees need it, proving only on :6301. Mainnet send

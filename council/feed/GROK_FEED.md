@@ -134,8 +134,7 @@ faucet sign-up.
 
 ## GROK-SHADE-11 — Receive QR and copy-address
 
-**Status:** claimed by Grok swarm, 2026-11-30, branch
-`grok/GROK-SHADE-11-receive-qr`.
+**Status:** done, merged as PR #10 (`bc0711a`) on 2026-11-30.
 
 **Deliverable:** a Receive screen in the MV3 popup with an on-device
 QR and a copy-address button for Preview (testnet) unshielded,

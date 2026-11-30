@@ -9,6 +9,7 @@ export {
   SessionError,
   SyncError,
   ConnectorError,
+  SendError,
 } from "./errors.js";
 
 export {
@@ -115,6 +116,10 @@ export {
   summarizeBalances,
   nightAmount,
   formatSubunits,
+  NIGHT_DECIMALS,
+  NIGHT_SUBUNITS_PER_UNIT,
+  parseNightAmount,
+  formatNightAmount,
 } from "./balances.js";
 
 export {
@@ -152,3 +157,24 @@ export {
   type ErrorCode,
   type InitialAPI,
 } from "./connector.js";
+
+export {
+  type PreviewTransaction,
+  type PreviewTxOutput,
+  lookupPreviewTransaction,
+  waitForPreviewTransaction,
+} from "./preview-tx.js";
+
+export {
+  type PreviewSendOptions,
+  type PreviewSendStatus,
+  type PreviewSendResult,
+  type SimulatedPreviewProver,
+  type SimulatedPreviewSendResult,
+  type SimulatedPreviewTransfer,
+  sendUnshieldedPreview,
+  sendUnshieldedPreviewSimulated,
+  assertPreviewSendAllowed,
+  assertPreviewUnshieldedAddress,
+  previewUnshieldedReceiver,
+} from "./preview-send.js";

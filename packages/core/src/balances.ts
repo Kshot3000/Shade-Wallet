@@ -136,6 +136,45 @@ export function formatSubunits(amount: string): string {
   }
 }
 
+/** Official faucet "5000 tNight" arrived as 5_000_000_000 ledger subunits. */
+export const NIGHT_DECIMALS = 6;
+export const NIGHT_SUBUNITS_PER_UNIT = 1_000_000n;
+
+/**
+ * Parse a tNIGHT amount typed by a user ("1", "0.5", "1.25") into ledger
+ * subunits. At most six decimal places. Refuses non-numeric input.
+ */
+export function parseNightAmount(input: string): bigint {
+  const trimmed = input.trim().replace(/,/g, "");
+  if (!trimmed) {
+    throw new Error("Enter a tNIGHT amount.");
+  }
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) {
+    throw new Error("The tNIGHT amount must be a non-negative number.");
+  }
+  const [whole, frac = ""] = trimmed.split(".");
+  if (frac.length > NIGHT_DECIMALS) {
+    throw new Error(`tNIGHT amounts can have at most ${NIGHT_DECIMALS} decimal places.`);
+  }
+  const fracPadded = (frac + "0".repeat(NIGHT_DECIMALS)).slice(0, NIGHT_DECIMALS);
+  const subunits = BigInt(whole || "0") * NIGHT_SUBUNITS_PER_UNIT + BigInt(fracPadded || "0");
+  if (subunits <= 0n) {
+    throw new Error("The send amount must be greater than zero.");
+  }
+  return subunits;
+}
+
+/** Format ledger subunits as a tNIGHT quantity, without trailing zeros. */
+export function formatNightAmount(subunits: string | bigint): string {
+  const value = typeof subunits === "bigint" ? subunits : BigInt(subunits);
+  const negative = value < 0n;
+  const abs = negative ? -value : value;
+  const whole = abs / NIGHT_SUBUNITS_PER_UNIT;
+  const frac = (abs % NIGHT_SUBUNITS_PER_UNIT).toString().padStart(NIGHT_DECIMALS, "0").replace(/0+$/, "");
+  const body = frac ? `${whole.toLocaleString("en-US")}.${frac}` : whole.toLocaleString("en-US");
+  return `${negative ? "-" : ""}${body} tNIGHT`;
+}
+
 function tokenList(
   balances: Record<string, bigint | number | string> | undefined,
 ): TokenBalance[] {
