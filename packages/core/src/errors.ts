@@ -62,6 +62,13 @@ export class IndexerError extends ShadeError {
   }
 }
 
+export class SyncError extends ShadeError {
+  constructor(message: string) {
+    super("sync", message);
+    this.name = "SyncError";
+  }
+}
+
 export class SessionError extends ShadeError {
   constructor(message: string) {
     super("session", message);

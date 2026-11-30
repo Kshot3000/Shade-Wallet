@@ -8,6 +8,7 @@ export {
   ProofServerError,
   SessionError,
   IndexerError,
+  SyncError,
 } from "./errors.js";
 
 export {
@@ -95,6 +96,16 @@ export {
   type IndexerClient,
   createIndexerClient,
 } from "./indexer.js";
+
+/**
+ * Balance snapshots and the Wallet SDK sync session are exported
+ * from subpaths, not this barrel: `@shade-wallet/core/balances` and
+ * `@shade-wallet/core/sync`. The sync session pulls in the Wallet
+ * SDK wallet packages, which target Node-style modules today;
+ * keeping them out of the barrel keeps the browser extension bundle
+ * (which imports this entry) free of them until the extension wires
+ * sync deliberately, with the bundling work that needs.
+ */
 
 export {
   type WalletAddresses,

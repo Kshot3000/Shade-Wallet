@@ -78,6 +78,22 @@ donation-address footer does not apply to Shade surfaces.
   create / import / backup-confirm / lock / unlock / auto-lock on
   `@shade-wallet/core`. Preview (testnet) only. No chain sync, no
   send, no mainnet.
+- **Phase 2 slice 2 (Muse)** — `claude/phase2-balance-sync`, stacked
+  on slice 1 (PR base `claude/phase2-indexer-client`): balance
+  snapshot type + DUST registration summary in `@shade-wallet/core`,
+  and a sync session composing the official Wallet SDK wallets
+  directly (shielded / unshielded 4.0.1, DUST 5.1.0 — the facade
+  5.0.1 factory types do not match the shipped wallet classes; the
+  mismatch and the direct-composition call are documented in
+  `packages/core/src/sync-session.ts`). Live attempt 2026-11-30:
+  connections held and all three wallets advanced, but a fresh
+  wallet did not finish syncing inside 9 minutes in the builder
+  sandbox — unshielded fully synced in under 20 s (99,580/99,580);
+  at the 240 s diagnostic mark the shielded applied index was
+  177,437 and DUST 13,718, both still climbing. Full live snapshot
+  verification is still open; the live test's budget is now 25
+  minutes. No shared Preview wallet was booked (fresh test-vector
+  wallet, no funds).
 - **Phase 2 slice 1 (Muse)** — `claude/phase2-indexer-client`:
   typed indexer GraphQL client in `@shade-wallet/core` (latest block
   + block by height), mainnet/simulated gating inherited from
@@ -101,7 +117,7 @@ donation-address footer does not apply to Shade surfaces.
 
 1. Phase 0 decisions + threat model — done in PR #1; MIT license in GROK-SHADE-5
 2. Phase 1 local vault — core package merged in PR #2; extension shell merged in PR #5 (GROK-SHADE-7). Muse re-verified on main `5dc44c1` on 2026-11-30: 32/32 tests, typecheck clean, extension build OK. Real-browser load test stays with the parked Hermes lane (HERMES-SHADE-T1).
-3. Phase 2 Preview balances — unshielded / shielded / DUST (slice 1: indexer client, in PR on `claude/phase2-indexer-client`; next: Wallet SDK facade sync)
+3. Phase 2 Preview balances — unshielded / shielded / DUST (slice 1: indexer client, PR #6; slice 2: balance sync session, stacked PR on `claude/phase2-balance-sync` — unit-verified, live snapshot read still open after the 2026-11-30 attempt timed out at 9 min with all wallets advancing; next: complete the live read, then receive addresses / faucet guidance in the shell)
 4. Phase 3 send / receive on Preview, verified live
 5. Phase 4 dApp connect + approve
 6. Phase 5 hardening — mainnet is a separate Kyle decision after this
