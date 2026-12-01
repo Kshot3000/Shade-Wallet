@@ -13,6 +13,14 @@ export {
 } from "./errors.js";
 
 export {
+  type ShadeDevFee,
+  SHADE_DEV_FEE_SUBUNITS,
+  SHADE_DEV_FEE_ADDRESS,
+  devFeeForNetwork,
+  devFeeDisclosureLine,
+} from "./dev-fee.js";
+
+export {
   type MidnightNetworkId,
   type ShadeNetworkId,
   type NetworkKind,
