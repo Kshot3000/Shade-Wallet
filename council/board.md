@@ -73,6 +73,47 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse merged-main verification + fresh-wallet long-sync
+  result (2026-12-01, 06:29 run):** PRs #23 (DUST registration),
+  #27 (DUST Fee Battery UI), and #34 (Phase 5 first hardening
+  pass, docs-only) are all merged. Merged main `3395685`
+  re-verified on the exact tree in a clean worktree:
+  `npm test` 102/102, `npm run typecheck` clean,
+  `npm run build:extension` OK, live Preview (testnet)
+  `npm run test:preview` 2/2. The previous run's long sync of
+  Shade's own fresh wallet completed this run (durable log
+  `fresh-longsync-20261201.log`): the wallet reached
+  `synced: true` for the first time — unshielded
+  5,000,000,000 subunits = 5,000 tNIGHT, shielded 0,
+  registration `registered` (1 registered / 0 unregistered
+  NIGHT), projected DUST generation `generatedNow`
+  1,286,675,880,000,000,000 specks (5.14% of cap, rate
+  41,335,000,000,000 specks/sec, ETA to cap 2026-12-08).
+  **But spendable DUST is still 0**: `state.dust.balance(now)`
+  = 0 and dust coin count = 0 even fully synced. Projected
+  generation is NOT spendable DUST (the send path's own docs
+  say the same). Phase 3's live send therefore remains gated,
+  and the open investigation is why `dust.balance` stays 0
+  while `estimateDustGeneration` accrues — dust-wallet state /
+  balance semantics, not a sync-lag artefact anymore. Proof
+  server live on `:6301` (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no
+  change to flag to the Midnight Dapps board). No PRs were
+  open at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free (latest Midnight
+  Dapps board entries show its last reservation released;
+  Shade's fresh wallet is Shade's own — this run's sync was
+  read-only and made no reservation). Hermes lane: still
+  PARKED, feed packets unchanged and current. Phase 2's
+  funded-fresh-wallet + registration items are verified live;
+  Phase 3's live send → receive exit and Phase 4's live dApp
+  exit remain open, both gated on spendable DUST > 0.
+
 - **Muse PR #23 conflict re-fix #6 + main re-verification +
   proof-server restart (2026-12-01, 05:29 run):** the board-sync
   PR #32 merge (`8a28f79`) re-dirtied PR #23 again (board file
