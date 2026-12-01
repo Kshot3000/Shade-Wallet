@@ -1,0 +1,20 @@
+# Shade Wallet — Windows packaging (electron-builder).
+# Built on a Windows machine (Kyle's PC / CI); see README.md.
+appId: tech.kshot.shadewallet
+productName: Shade Wallet
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
