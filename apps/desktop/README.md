@@ -39,8 +39,7 @@ What does **not** exist yet:
   keystore is available. The vault's own AES-256-GCM encryption is
   unchanged and remains the primary protection.
 - Same rules as everywhere in Shade: Preview (testnet) only until
-  Kyle's mainnet decision; the 0.01 NIGHT dev fee (mainnet) applies
-  identically.
+  Kyle's mainnet decision, and mainnet gating applies identically.
 
 ## Build (on Windows)
 
