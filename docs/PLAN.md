@@ -185,47 +185,13 @@ inside an Electron shell (`apps/desktop/`).
   vault record with Electron `safeStorage` (DPAPI on Windows) when
   available.
 - **Same rules:** Preview-only until Kyle's mainnet decision,
-  mainnet gating and the 0.01 NIGHT dev fee apply identically.
+  mainnet gating applies identically.
 - **Build reality:** the Windows installer (NSIS .exe) is built on
   a Windows machine — Kyle's PC (Hermes' seat) or CI once the
   GitHub Actions billing block is fixed. The Linux dev sandbox can
   write and typecheck the shell but cannot produce or run the
   installer; nothing about the desktop build is "verified" until
   it has been built and launched on Windows.
-
-## Wallet dev fee (Kyle's decision, 2026-12-01)
-
-Every transaction made through Shade Wallet carries a flat dev fee
-of **0.01 NIGHT** (the Midnight token), paid to the designated Shade
-fee address:
-
-`mn_shield-addr1k5vrk8kh4cj9l6cetlumrjy3w0l9p5tt9mux4mnn2pxn6ck70hlrxasc88v202l8w0c4ne5r03du7s4pxawd6r54a2sw0rgnq253lgsdksa2q`
-
-Recorded exactly as Kyle supplied it; it decodes as a **mainnet
-shielded** address under the official address codec (and is rejected
-on preview/testnet). Pinned in code and tests in
-`packages/core/src/dev-fee.ts`.
-
-Rules:
-
-1. **Mainnet collection only.** The fee address is a mainnet address,
-   so the fee is collected only on mainnet transactions. Preview
-   (testnet) transactions never carry it — a testnet transaction
-   cannot pay a mainnet address, and testnet tokens are not revenue.
-   Mainnet itself remains gated until Kyle separately approves it
-   (Phase 5 exit); the fee activates with it.
-2. **Disclosed before signing.** Wherever the fee is collected, the
-   send / approval flow shows it as its own line — "Shade dev fee:
-   0.01 NIGHT" — before the user signs, under the same disclosure
-   rule as Phase 6 below.
-3. **NIGHT, never DUST.** DUST is a non-transferable network
-   resource, not revenue (Phase 6 rule 5 applies here too).
-4. **Kyle-only changes.** The amount and the address change only on
-   Kyle's direction; the unit test pins both character-for-character.
-
-This is the wallet-transaction fee. The Phase 6 swap fee below is a
-separate, additional charge on swaps; its rate is still Kyle's to
-set, and its designated address is the same one pinned here.
 
 ## Phase 6 — Swaps + disclosed Shade fee (revenue phase)
 
@@ -260,8 +226,7 @@ Design rules, fixed now so no later build can drift from them:
    designates — distinct from his donation addresses and from
    every other project's fee address (the Poseidon / OysterRig
    pattern). The address is pinned character-for-character in
-   code and tests, like those projects. Kyle designated the
-   address on 2026-12-01 — see "Wallet dev fee" above.
+   code and tests, like those projects. No fee address exists yet.
 4. **Routing, in preference order:** (a) an integrator/referral
    fee-share offered by a Midnight DEX — Shade registers its fee
    address and routes; (b) a Shade interface fee on top of a
