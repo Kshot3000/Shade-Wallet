@@ -72,6 +72,7 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- 2026-12-01 (Muse, in-chat finish push): dApp approval window re-skinned to the black-and-white astronaut system — approve.css rewritten on the Gemini monochrome tokens (danger = 2px border + uppercase, never red; shielded dashed / DUST 2px borders), approve.html header rebuilt (astronaut-mini logo + Preview pill). Zero old-palette colors in the built approve.css. Phase 4's remaining half is the live connect test.
 
 - **Muse merged-main verification + DUST-balance investigation
   (2026-12-01, 07:29 run):** merged main `22ec8ff` (PR #36 GUI
