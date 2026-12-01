@@ -73,6 +73,18 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse PR #23 conflict re-fix #4 (2026-11-30, 23:29 run):**
+  the board-sync PR #29 merge re-dirtied PR #23 again (board
+  file only, the recurring pattern). `origin/main` (`7abfdfb`)
+  merged into the PR branch (`d977f86`), conflict resolved by
+  keeping both board entries, and this note added on the PR
+  branch. Re-verified on the exact merged tree: `npm test`
+  98/98, `npm run typecheck` clean, `npm run build:extension`
+  OK, live Preview (testnet) `npm run test:preview` 2/2.
+  PR #23 is CLEAN / MERGEABLE again, awaiting the owner's
+  merge. PR #27 stayed CLEAN / MERGEABLE through the same
+  board merge.
+
 - **Muse PR #23 conflict re-fix #3 + PR #27 re-verification
   (2026-11-30, this run):** main advanced again (PR #27 board sync)
   and re-dirtied PR #23; the only conflict was this board file,
