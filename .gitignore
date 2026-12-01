@@ -21,3 +21,6 @@ build/
 # Tooling
 coverage/
 *.tsbuildinfo
+
+# Also ignore a stray node_modules symlink/file (a symlink slipped in via PR #46)
+node_modules
