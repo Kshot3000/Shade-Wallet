@@ -73,6 +73,53 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse merged-main verification + DUST-balance investigation
+  (2026-12-01, 07:29 run):** merged main `22ec8ff` (PR #36 GUI
+  brief + PR #37 black-and-white astronaut popup skin) re-verified
+  on the exact tree in a clean worktree: `npm test` 102/102,
+  `npm run typecheck` clean, `npm run build:extension` OK. No PRs
+  were open at run start; no Grok PRs to review. Proof server live
+  on `:6301` (`GET /version` → `9.0.2`, `GET /ready` ok). Stack
+  pins re-verified against npm this run: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9
+  1.0.2 / Midnight.js 5.0.1 / DApp Connector API 4.1.0 — all
+  match `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). **DUST investigation (the open question from the 06:29
+  run — why `dust.balance` stays 0 at full sync while
+  `estimateDustGeneration` accrues):** SDK source read this run
+  shows `balance(time)` sums the dust wallet's actual dust UTXOs
+  (`state.utxos`), while `estimateDustGeneration` computes a
+  hypothetical from a *fake* dust coin built off each NIGHT
+  UTXO — so a positive projection with zero dust coins is
+  consistent, and the real question is why no dust coin ever
+  arrives in the dust wallet's state. The cross-project check
+  found the difference: every Midnight Dapps live runner starts
+  its wallet with `skipLedgerV8DustHistory = true` ("start the
+  DUST wallet at the Ledger 9 fork instead of replaying the
+  emptied Ledger 8 DUST history — the examples harness does the
+  same") and waits for `dust.availableCoins >= 1`; Shade's
+  default is `false`, and the one earlier probe with the switch
+  on used the *unregistered* test-vector wallet, where no dust
+  coin is expected either way — it never tested the registered
+  fresh wallet. A decisive read-only experiment is running this
+  run: a fresh-wallet sync with `skipLedgerV8DustHistory: true`
+  (durable log `fresh-skipv8-20261201-0729.log`, up to 50 min).
+  Next run reads `FRESH_WALLET_SKIPV8` from that log FIRST: if a
+  dust coin / spendable DUST appears, the fix is flipping Shade's
+  Preview default (with the config comment and its test updated);
+  if it is still 0 at `synced: true`, the coin-arrival path
+  (registration event → dust indexer subscription) is the next
+  suspect. Do NOT launch a duplicate while it runs. Grok feed
+  stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free (latest Midnight
+  Dapps board entries show its last reservation released;
+  Shade's fresh wallet is Shade's own — this run's sync is
+  read-only and made no reservation). Hermes lane: still
+  PARKED, feed packets unchanged and current. Phase 3's live
+  send and Phase 4's live dApp exit remain gated on spendable
+  DUST > 0.
+
 - **Muse merged-main verification + fresh-wallet long-sync
   result (2026-12-01, 06:29 run):** PRs #23 (DUST registration),
   #27 (DUST Fee Battery UI), and #34 (Phase 5 first hardening
