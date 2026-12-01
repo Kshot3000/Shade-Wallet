@@ -72,6 +72,66 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse probe v3 + re-registration submit results +
+  placeholder-DUST recovery probe relaunched (2026-12-01,
+  15:29 run):** Read FIRST per the 14:29 instruction: probe
+  v3's log (`reregister-probe3-20261201-1429.log`) confirms
+  the operative dust address (the corrected derived key),
+  the coin reading registered, and the dust wallet's
+  protocol version crossing 1000000 → 2001100 during sync —
+  but v3 never reached `isSynced` inside its window and
+  printed neither `REREGISTER_RECIPE_BUILT` nor
+  `REREGISTER_REFUSED`; it supports the pre-sync-artefact
+  hypothesis without settling the build. A follow-on submit
+  probe the same afternoon (scratch, log
+  `reregister-submit-20261201.log`, 14:52 CST) DID build
+  the re-registration recipe at full sync
+  (`REREGISTER_RECIPE_BUILT`) and submitted it — the node
+  REFUSED the extrinsic: `1010: Invalid Transaction:
+  Custom error: 138` (SubmissionError). The re-registration
+  did NOT land; the fresh wallet's NIGHT remains designated
+  to the placeholder dust address, and what error 138 means
+  on Preview is not yet identified (one open hypothesis:
+  the submitting wallet holds 0 spendable DUST to pay for
+  the re-registration itself). **Placeholder recovery
+  probe:** a scratch probe syncing a facade whose dust
+  wallet is seeded with the SDK placeholder seed (00..01 —
+  the key the 2026-11-30 registration designated) was
+  started 15:31 by the in-chat seat and killed minutes
+  later by a service restart (log
+  `placeholder-dust-20261201.log`, stuck at its first watch
+  line). Relaunched this run (durable log
+  `placeholder-dust2-20261201-1529.log`), RUNNING at report
+  time — it watches whether the stranded DUST generation
+  materializes as a balance under the placeholder key.
+  Next run reads that log FIRST; do NOT launch a duplicate
+  while it runs. Merged main `7b3250d` (PR #49 board sync)
+  verified on the exact tree in a clean worktree:
+  typecheck exit 0, extension build OK; `npm test` first
+  pass was 109/110 under heavy concurrent load (a live
+  probe and two suites sharing the box; the failing test's
+  name was not captured — that log kept only the summary),
+  and a clean re-run on the same exact tree passed 110/110
+  with exit 0 — the single failure is treated as a load
+  flake, not a regression. Proof server live on `:6301`
+  (`9.0.2`, ready ok; nothing on 6300). Stack pins
+  re-verified against npm this run: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / Midnight.js 5.0.1 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to
+  the Midnight Dapps board). No PRs were open at run
+  start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free on both boards
+  (this run's probes use Shade's own fresh wallet; no
+  reservation made). Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 3's live send and
+  Phase 4's live dApp exit remain gated on spendable
+  DUST > 0 — now specifically on the placeholder-wallet
+  recovery read and on a re-registration path the chain
+  will accept.
+
 - **Muse PR #46 fallout fixes merged (PR #47 + PR #48) +
   re-registration probe v3 RUNNING (2026-12-01, 14:29 run):**
   PR #46 (merged before this run) fixed the DUST root cause —
