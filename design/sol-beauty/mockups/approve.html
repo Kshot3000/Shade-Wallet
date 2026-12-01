@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Shade Wallet · dApp approval mockup</title>
+  <link rel="stylesheet" href="../shade-tokens.css"/>
+  <link rel="stylesheet" href="../shade-polish.css"/>
+</head>
+<body class="shade-ui" data-window="approve">
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+<symbol id="astronaut-mini" viewBox="0 0 28 28">
+    <rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/>
+  </symbol></svg>
+<main class="shade-app">
+  <header class="top">
+    <div class="brand">
+      <svg class="header-astro" aria-hidden="true"><use href="#astronaut-mini"/></svg>
+      <span class="header-wordmark">Shade Wallet</span>
+    </div>
+    <span class="network">Preview (testnet)</span>
+  </header>
+  <div class="shade-screens">
+<div class="stack shade-approval-flow" data-shade-screen="approve">
+  <div class="shade-screen-intro">
+    <h2>Transaction request</h2>
+    <p class="note">Approval applies to this request only.</p>
+  </div>
+  <div class="shade-origin">
+    <span class="shade-micro">Requesting origin</span>
+    <bdi class="mono" dir="ltr"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></bdi>
+  </div>
+  <dl class="summary">
+    <div class="summary-row">
+      <dt class="shade-micro">Request</dt>
+      <dd><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+    <div class="summary-row">
+      <dt class="shade-micro">Recipient</dt>
+      <dd class="mono"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+    <div class="summary-row">
+      <dt class="shade-micro">Amount</dt>
+      <dd class="mono"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+    <div class="summary-row">
+      <dt class="shade-micro">DUST fee</dt>
+      <dd class="mono"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+  </dl>
+  <div class="shade-warning" role="note" aria-labelledby="origin-warning">
+    <p class="shade-warning-title" id="origin-warning">
+      <svg class="shade-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 2.8a.8.8 0 0 1 1.4 0l5.9 10a.8.8 0 0 1-.7 1.2H2.1a.8.8 0 0 1-.7-1.2zM8 6v3.5M8 11.5v.1"/></svg>
+      Verify the origin
+    </p>
+    <p class="note">Reject a request when the requesting site is unknown.</p>
+  </div>
+  <div class="actions shade-bottom-actions">
+    <button id="do-reject" type="button" class="secondary">Reject</button>
+    <button id="do-approve" type="button" disabled>Approve</button>
+  </div>
+</div>
+  </div>
+</main>
+</body>
+</html>

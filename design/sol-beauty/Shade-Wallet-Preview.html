@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Shade Wallet · Design mockups</title>
+  <style>
+/* Shade Wallet. Shared by the popup and the approval window. */
+:root {
+  color-scheme: dark;
+
+  --shade-void: #0a0a0a;
+  --shade-panel: #101010;
+  --shade-surface: #151515;
+  --shade-raised: #1a1a1a;
+  --shade-field: #0d0d0d;
+  --shade-hover: #232323;
+  --shade-pressed: #2a2a2a;
+  --shade-line: #343434;
+  --shade-edge: #515151;
+  --shade-control-edge: #707070;
+  --shade-focus: #ededed;
+
+  --shade-ink: #f5f5f5;
+  --shade-secondary: #cacaca;
+  --shade-muted: #9e9e9e;
+  --shade-disabled-ink: #a0a0a0;
+  --shade-disabled-bg: #232323;
+  --shade-inverse-ink: #0a0a0a;
+  --shade-inverse-bg: #eaeaea;
+  --shade-inverse-hover: #ffffff;
+  --shade-inverse-pressed: #d5d5d5;
+  --shade-track: #202020;
+  --shade-track-mark: #3d3d3d;
+  --shade-scroll-thumb: #6b6b6b;
+
+  --shade-shadow-card: inset 0 1px rgba(255, 255, 255, 0.045), 0 4px 12px rgba(0, 0, 0, 0.28);
+  --shade-shadow-feature: inset 0 1px rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.32);
+  --shade-shadow-button: inset 0 1px rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.26);
+  --shade-surface-gradient: linear-gradient(180deg, var(--shade-raised), var(--shade-panel));
+  --shade-feature-gradient: radial-gradient(ellipse at 96% 0%, #292929 0%, #171717 46%, #101010 95%);
+
+  --shade-font-display: "SF Pro Display", "Segoe UI Variable Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shade-font-text: "SF Pro Text", "Segoe UI Variable Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shade-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  --shade-type-micro: 11px / 16px;
+  --shade-type-small: 12px / 16px;
+  --shade-type-body: 13px / 20px;
+  --shade-type-control: 14px / 20px;
+  --shade-type-card: 16px / 24px;
+  --shade-type-amount: 18px / 24px;
+  --shade-type-section: 20px / 28px;
+  --shade-type-title: 28px / 34px;
+  --shade-type-hero: 34px / 40px;
+
+  --shade-weight-normal: 400;
+  --shade-weight-medium: 500;
+  --shade-weight-label: 600;
+  --shade-weight-title: 650;
+  --shade-weight-strong: 700;
+  --shade-track-display: -0.045em;
+  --shade-track-heading: -0.025em;
+  --shade-track-mono: -0.025em;
+  --shade-track-label: 0.075em;
+
+  --shade-space-4: 4px;
+  --shade-space-8: 8px;
+  --shade-space-12: 12px;
+  --shade-space-16: 16px;
+  --shade-space-20: 20px;
+  --shade-space-24: 24px;
+  --shade-space-32: 32px;
+  --shade-space-40: 40px;
+  --shade-space-48: 48px;
+
+  --shade-radius-4: 4px;
+  --shade-radius-8: 8px;
+  --shade-radius-12: 12px;
+  --shade-radius-16: 16px;
+  --shade-radius-20: 20px;
+  --shade-radius-pill: 999px;
+
+  --shade-width: 380px;
+  --shade-height: 600px;
+  --shade-header-height: 56px;
+  --shade-target: 44px;
+  --shade-icon-size: 16px;
+  --shade-rule: 1px;
+  --shade-emphasis-rule: 2px;
+  --shade-focus-offset: 2px;
+
+  --shade-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shade-ease-soft: cubic-bezier(0.45, 0, 0.55, 1);
+  --shade-ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --shade-ease-shimmer: linear;
+  --shade-motion-press: 100ms;
+  --shade-motion-hover: 160ms;
+  --shade-motion-enter: 220ms;
+  --shade-motion-fill: 440ms;
+  --shade-motion-success: 520ms;
+  --shade-motion-shimmer: 1200ms;
+  --shade-motion-pulse: 2400ms;
+  --shade-motion-float: 4800ms;
+  --shade-motion-blink: 160ms;
+  --shade-blink-delay: 1800ms;
+  --shade-shimmer-repeats: 3;
+  --shade-pulse-repeats: 2;
+}
+
+/* Load after the existing popup or approval stylesheet. Opt in on body with .shade-ui. */
+html:has(> body.shade-ui) {
+  inline-size: auto;
+  min-block-size: 0;
+  margin: 0;
+  background: var(--shade-void);
+  overflow: auto;
+}
+
+.shade-ui {
+  box-sizing: border-box;
+  inline-size: var(--shade-width);
+  max-inline-size: 100%;
+  block-size: var(--shade-height);
+  min-block-size: 0;
+  margin: 0;
+  background: var(--shade-void);
+  color: var(--shade-ink);
+  color-scheme: dark;
+  font: var(--shade-type-body) var(--shade-font-text);
+  accent-color: var(--shade-inverse-bg);
+  overflow: visible;
+}
+
+body.shade-ui[data-window="approve"] {
+  inline-size: 100%;
+  block-size: 100dvh;
+}
+
+.shade-ui *,
+.shade-ui *::before,
+.shade-ui *::after {
+  box-sizing: border-box;
+}
+
+.shade-ui :is(h1, h2, h3, p, dl, dd, pre) {
+  margin: 0;
+}
+
+.shade-ui [hidden] {
+  display: none !important;
+}
+
+.shade-ui .shade-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.shade-ui ::selection {
+  color: var(--shade-inverse-ink);
+  background: var(--shade-inverse-bg);
+}
+
+.shade-ui :focus-visible {
+  outline: var(--shade-emphasis-rule) solid var(--shade-focus);
+  outline-offset: var(--shade-focus-offset);
+}
+
+.shade-ui :is(input, textarea, select):focus-visible {
+  border-color: var(--shade-focus);
+}
+
+.shade-ui :is(#app, .shade-app) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.shade-ui :is(.header, .top) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: var(--shade-space-8);
+  block-size: auto;
+  min-block-size: var(--shade-header-height);
+  margin: 0;
+  padding: var(--shade-space-8) var(--shade-space-16);
+  background: var(--shade-panel);
+  color: var(--shade-ink);
+  border-bottom: var(--shade-rule) solid var(--shade-line);
+}
+
+.shade-ui :is(.header-brand, .brand) {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui .header-astro {
+  display: block;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+  padding: var(--shade-space-4);
+  background: var(--shade-surface-gradient);
+  border: var(--shade-rule) solid var(--shade-line);
+  border-radius: var(--shade-radius-8);
+}
+
+.shade-ui :is(.header-wordmark, .brand h1) {
+  color: var(--shade-ink);
+  font: var(--shade-type-control) var(--shade-font-display);
+  font-weight: var(--shade-weight-strong);
+  letter-spacing: var(--shade-track-heading);
+}
+
+.shade-ui :is(.header .network-pill, .top .network) {
+  flex: none;
+  max-inline-size: 55%;
+  padding: var(--shade-space-4) var(--shade-space-8);
+  background: var(--shade-field);
+  color: var(--shade-secondary);
+  border: var(--shade-rule) solid var(--shade-edge);
+  border-radius: var(--shade-radius-pill);
+  font: var(--shade-type-micro) var(--shade-font-text);
+  font-weight: var(--shade-weight-label);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: center;
+  white-space: normal;
+}
+
+.shade-ui :is(#screens, .shade-screens) {
+  flex: 1;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: var(--shade-space-16);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--shade-scroll-thumb) var(--shade-void);
+  scroll-padding-block: var(--shade-space-16);
+}
+
+.shade-ui :is(#screens, .shade-screens)::-webkit-scrollbar {
+  inline-size: 8px;
+  block-size: 8px;
+}
+
+.shade-ui :is(#screens, .shade-screens)::-webkit-scrollbar-thumb {
+  border: 2px solid var(--shade-void);
+  border-radius: var(--shade-radius-pill);
+  background: var(--shade-scroll-thumb);
+}
+
+.shade-ui :is(#screens, .shade-screens)::-webkit-scrollbar-track {
+  background: var(--shade-void);
+}
+
+.shade-ui :is(#screens, .shade-screens):focus-visible {
+  outline-offset: -2px;
+}
+
+.shade-ui .banner {
+  flex: none;
+  margin: var(--shade-space-12) var(--shade-space-16) 0;
+  padding: var(--shade-space-8) var(--shade-space-12);
+  border: var(--shade-rule) solid var(--shade-line);
+  border-radius: var(--shade-radius-12);
+  background: var(--shade-panel);
+  color: var(--shade-secondary);
+  font: var(--shade-type-small) var(--shade-font-text);
+}
+
+.shade-ui .banner:empty {
+  display: none;
+}
+
+.shade-ui .stack {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--shade-space-12);
+}
+
+.shade-ui .stack :is(h1, h2) {
+  margin: 0;
+  color: var(--shade-ink);
+  font: var(--shade-type-title) var(--shade-font-display);
+  font-weight: var(--shade-weight-title);
+  letter-spacing: var(--shade-track-display);
+  text-transform: none;
+}
+
+.shade-ui .stack h3,
+.shade-ui .stack .activity-panel h2 {
+  color: var(--shade-ink);
+  font: var(--shade-type-card) var(--shade-font-display);
+  font-weight: var(--shade-weight-strong);
+  letter-spacing: var(--shade-track-heading);
+}
+
+.shade-ui .note {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--shade-secondary);
+  font: var(--shade-type-body) var(--shade-font-text);
+}
+
+.shade-ui :is(.shade-helper, .sync-meta) {
+  color: var(--shade-muted);
+  font: var(--shade-type-small) var(--shade-font-text);
+}
+
+.shade-ui :is(.error, .shade-warning) {
+  padding: var(--shade-space-12);
+  border: var(--shade-emphasis-rule) solid var(--shade-focus);
+  border-radius: var(--shade-radius-12);
+  background: var(--shade-panel);
+  color: var(--shade-ink);
+}
+
+.shade-ui .error {
+  margin: 0 var(--shade-space-16) var(--shade-space-12);
+  font-weight: var(--shade-weight-label);
+}
+
+.shade-ui .shade-warning-title {
+  display: flex;
+  align-items: center;
+  gap: var(--shade-space-8);
+  margin: 0 0 var(--shade-space-4);
+  font: var(--shade-type-micro) var(--shade-font-text);
+  font-weight: var(--shade-weight-strong);
+  letter-spacing: var(--shade-track-label);
+  text-transform: uppercase;
+}
+
+.shade-ui .shade-icon {
+  display: block;
+  inline-size: var(--shade-icon-size);
+  block-size: var(--shade-icon-size);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Controls */
+.shade-ui :is(button, .shade-button) {
+  --control-bg: var(--shade-inverse-bg);
+  --control-ink: var(--shade-inverse-ink);
+  --control-border: var(--shade-inverse-bg);
+  --control-hover: var(--shade-inverse-hover);
+  --control-pressed: var(--shade-inverse-pressed);
+  --control-shadow: var(--shade-shadow-button);
+
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shade-space-8);
+  min-inline-size: 0;
+  min-block-size: var(--shade-target);
+  padding: var(--shade-space-8) var(--shade-space-12);
+  border: var(--shade-rule) solid var(--control-border);
+  border-radius: var(--shade-radius-12);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--control-ink);
+  font: var(--shade-type-control) var(--shade-font-text);
+  font-weight: var(--shade-weight-label);
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--shade-motion-hover) var(--shade-ease-out),
+    border-color var(--shade-motion-hover) var(--shade-ease-out),
+    transform var(--shade-motion-press) var(--shade-ease-press);
+}
+
+.shade-ui :is(button, .shade-button):is(.secondary, .shade-quiet, .danger) {
+  --control-bg: var(--shade-panel);
+  --control-ink: var(--shade-ink);
+  --control-border: var(--shade-control-edge);
+  --control-hover: var(--shade-hover);
+  --control-pressed: var(--shade-pressed);
+  --control-shadow: none;
+}
+
+.shade-ui :is(button, .shade-button).shade-quiet {
+  --control-bg: transparent;
+  --control-border: transparent;
+}
+
+.shade-ui button.danger {
+  border-width: var(--shade-emphasis-rule);
+  border-color: var(--shade-focus);
+  font-weight: var(--shade-weight-strong);
+  letter-spacing: var(--shade-track-label);
+  text-transform: uppercase;
+}
+
+@media (hover: hover) {
+  .shade-ui :is(button, .shade-button):not(:disabled, [aria-disabled="true"]):hover {
+    background-color: var(--control-hover);
+  }
+
+  .shade-ui :is(input, textarea, select):not(:disabled):hover {
+    border-color: var(--shade-muted);
+  }
+}
+
+.shade-ui :is(button, .shade-button):not(:disabled, [aria-disabled="true"]):active {
+  background-color: var(--control-pressed);
+  transform: translateY(1px);
+}
+
+.shade-ui :is(button, .shade-button):is(:disabled, [aria-disabled="true"]) {
+  background: var(--shade-disabled-bg);
+  color: var(--shade-disabled-ink);
+  border-color: var(--shade-line);
+  box-shadow: none;
+  cursor: default;
+}
+
+.shade-ui button.shade-icon-button {
+  inline-size: var(--shade-target);
+  flex: none;
+  padding: 0;
+}
+
+.shade-ui .shade-icon-button .shade-icon {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.shade-ui :is(.actions, .kind-tabs, .copy-row) {
+  display: flex;
+  align-items: stretch;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui :is(.actions, .kind-tabs, .copy-row) > :is(button, .shade-button) {
+  flex: 1 1 0%;
+}
+
+.shade-ui .kind-tabs > button {
+  --control-bg: var(--shade-field);
+  --control-ink: var(--shade-secondary);
+  --control-border: var(--shade-control-edge);
+  --control-hover: var(--shade-hover);
+  --control-pressed: var(--shade-pressed);
+  --control-shadow: none;
+
+  font-size: 12px;
+  padding-inline: var(--shade-space-8);
+}
+
+.shade-ui .kind-tabs > button:is([aria-pressed="true"], :not([aria-pressed], .secondary)) {
+  --control-bg: var(--shade-raised);
+  --control-ink: var(--shade-ink);
+  --control-border: var(--shade-focus);
+  --control-shadow: inset 0 -2px var(--shade-muted);
+
+  font-weight: var(--shade-weight-strong);
+}
+
+.shade-ui .kind-tabs > :is(.shielded, #send-shielded, #recv-shielded) {
+  border-style: dashed;
+}
+
+.shade-ui .kind-tabs > :is(.dust, #recv-dust) {
+  border-width: var(--shade-emphasis-rule);
+}
+
+.shade-ui .shade-nav {
+  display: flex;
+  flex: none;
+  gap: var(--shade-space-4);
+  padding: var(--shade-space-8) var(--shade-space-16);
+  border-top: var(--shade-rule) solid var(--shade-line);
+  background: var(--shade-panel);
+}
+
+.shade-ui .shade-nav .shade-button {
+  flex: 1 1 0%;
+  font-size: 12px;
+}
+
+.shade-ui .shade-nav [aria-current] {
+  --control-bg: var(--shade-raised);
+  --control-ink: var(--shade-ink);
+  --control-border: var(--shade-edge);
+}
+
+.shade-ui :is(label, .shade-label) {
+  color: var(--shade-secondary);
+  font: var(--shade-type-small) var(--shade-font-text);
+  font-weight: var(--shade-weight-label);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.shade-ui :is(input, textarea, select) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: var(--shade-target);
+  padding: var(--shade-space-12);
+  border: var(--shade-rule) solid var(--shade-control-edge);
+  border-radius: var(--shade-radius-12);
+  background: var(--shade-field);
+  color: var(--shade-ink);
+  caret-color: var(--shade-ink);
+  font: var(--shade-type-control) var(--shade-font-text);
+  transition: border-color var(--shade-motion-hover) var(--shade-ease-out);
+}
+
+.shade-ui :is(input, textarea)::placeholder {
+  color: var(--shade-muted);
+  opacity: 1;
+}
+
+.shade-ui :is(input, textarea, select):disabled {
+  background: var(--shade-disabled-bg);
+  color: var(--shade-disabled-ink);
+  border-color: var(--shade-line);
+}
+
+.shade-ui :is(input, textarea, select)[aria-invalid="true"] {
+  border-color: var(--shade-focus);
+  box-shadow: inset 0 0 0 1px var(--shade-focus);
+}
+
+.shade-ui input:is([type="checkbox"], [type="radio"]) {
+  inline-size: 18px;
+  min-block-size: 18px;
+  padding: 0;
+}
+
+.shade-ui :is(input, textarea):-webkit-autofill {
+  -webkit-text-fill-color: var(--shade-ink);
+  box-shadow: 0 0 0 1000px var(--shade-field) inset;
+}
+
+.shade-ui textarea {
+  min-block-size: 96px;
+  resize: vertical;
+}
+
+.shade-ui .shade-field {
+  display: grid;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui .shade-amount-field {
+  position: relative;
+}
+
+.shade-ui .shade-amount-field input {
+  min-block-size: 64px;
+  padding-inline-end: 80px;
+  font: var(--shade-type-title) var(--shade-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--shade-track-mono);
+}
+
+.shade-ui .shade-amount-field .shade-unit {
+  position: absolute;
+  inset-inline-end: var(--shade-space-12);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--shade-secondary);
+  font: var(--shade-type-small) var(--shade-font-text);
+  font-weight: var(--shade-weight-strong);
+  pointer-events: none;
+}
+
+/* Balances and factual details */
+.shade-ui .shade-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui .balances {
+  display: grid;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui :is(.bal, .addr, .mnemonic, .summary) {
+  min-inline-size: 0;
+  padding: var(--shade-space-8) var(--shade-space-12);
+  border: var(--shade-rule) solid var(--shade-edge);
+  border-radius: var(--shade-radius-12);
+  background: var(--shade-surface-gradient);
+  box-shadow: var(--shade-shadow-card);
+}
+
+.shade-ui .bal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--shade-space-4) var(--shade-space-12);
+  min-block-size: 44px;
+  align-content: center;
+}
+
+.shade-ui :is(.bal, .addr).shielded {
+  border-style: dashed;
+}
+
+.shade-ui :is(.bal, .addr).dust {
+  border-width: var(--shade-emphasis-rule);
+}
+
+.shade-ui .bal .label,
+.shade-ui .addr > span,
+.shade-ui .summary-row > span,
+.shade-ui .shade-micro {
+  margin: 0;
+  color: var(--shade-secondary);
+  font: var(--shade-type-micro) var(--shade-font-text);
+  font-weight: var(--shade-weight-strong);
+  letter-spacing: var(--shade-track-label);
+  text-transform: uppercase;
+}
+
+.shade-ui .bal .label {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.shade-ui .bal > div {
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.shade-ui :is(.bal .amount, .shade-digits) {
+  font: var(--shade-type-amount) var(--shade-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--shade-weight-label);
+  letter-spacing: var(--shade-track-mono);
+}
+
+.shade-ui .bal .unit {
+  margin-inline-start: var(--shade-space-4);
+  color: var(--shade-muted);
+  font: var(--shade-type-micro) var(--shade-font-text);
+}
+
+.shade-ui :is(.addr, .origin, .mono, .txid, .mnemonic, [id="send-to"], textarea) {
+  font: var(--shade-type-body) var(--shade-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--shade-track-mono);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.shade-ui :is(.addr, .origin, .txid) {
+  unicode-bidi: isolate;
+}
+
+.shade-ui .addr {
+  display: grid;
+  gap: var(--shade-space-4);
+}
+
+.shade-ui .mnemonic {
+  padding: var(--shade-space-12);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.shade-ui .confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--shade-space-4) var(--shade-space-12);
+  padding: var(--shade-space-8) 0;
+  border-bottom: var(--shade-rule) solid var(--shade-line);
+  font: var(--shade-type-body) var(--shade-font-text);
+}
+
+.shade-ui .confirm-row > span:first-child {
+  flex-shrink: 1;
+  color: var(--shade-secondary);
+}
+
+.shade-ui .qr-wrap {
+  display: grid;
+  gap: var(--shade-space-12);
+}
+
+.shade-ui .qr-wrap img {
+  justify-self: center;
+  inline-size: 204px;
+  block-size: auto;
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  padding: var(--shade-space-12);
+  background: var(--shade-inverse-hover);
+  border-radius: var(--shade-radius-12);
+}
+
+/* DUST fee capacity */
+.shade-ui .battery-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shade-space-8);
+  padding: var(--shade-space-12);
+  background: var(--shade-feature-gradient);
+  border: var(--shade-rule) solid var(--shade-edge);
+  border-radius: var(--shade-radius-16);
+  box-shadow: var(--shade-shadow-feature);
+}
+
+.shade-ui .battery-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui .battery-top > div {
+  min-inline-size: 0;
+}
+
+.shade-ui .battery-astro {
+  display: block;
+  inline-size: 52px;
+  block-size: 52px;
+  flex: none;
+  transform-origin: 55% 56%;
+  transition: transform var(--shade-motion-hover) var(--shade-ease-out);
+}
+
+.shade-ui .battery-copy {
+  display: grid;
+  gap: var(--shade-space-4);
+  min-inline-size: 0;
+}
+
+.shade-ui .battery-pct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--shade-space-4) var(--shade-space-8);
+  color: var(--shade-ink);
+  font: var(--shade-type-section) var(--shade-font-mono);
+  font-weight: var(--shade-weight-label);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--shade-track-mono);
+}
+
+.shade-ui .battery-pct .shade-digits {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.shade-ui .battery-pct .shade-helper {
+  letter-spacing: normal;
+}
+
+.shade-ui .shade-battery-state {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  gap: var(--shade-space-4);
+  padding: 0 var(--shade-space-8);
+  border: var(--shade-rule) solid var(--shade-control-edge);
+  border-radius: var(--shade-radius-pill);
+  color: var(--shade-secondary);
+  font: var(--shade-type-micro) var(--shade-font-text);
+  font-weight: var(--shade-weight-label);
+}
+
+.shade-ui .shade-battery-title {
+  display: grid;
+  gap: var(--shade-space-4);
+}
+
+.shade-ui :is([data-dust-state="charging"], [data-dust-state="empty"]) .shade-battery-state::before {
+  content: "";
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: var(--shade-ink);
+}
+
+.shade-ui [data-dust-state="full"] .shade-battery-state {
+  background: var(--shade-inverse-bg);
+  color: var(--shade-inverse-ink);
+  border-color: var(--shade-inverse-bg);
+}
+
+.shade-ui [data-dust-state="unknown"] .shade-battery-state {
+  border-style: dashed;
+}
+
+.shade-ui .battery-bar-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  inline-size: 100%;
+  margin: 0;
+}
+
+.shade-ui .battery-bar-body {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 16px;
+  padding: 2px;
+  border: var(--shade-rule) solid var(--shade-control-edge);
+  border-radius: var(--shade-radius-4);
+  background: repeating-linear-gradient(
+    to right,
+    var(--shade-track) 0,
+    var(--shade-track) calc(10% - 1px),
+    var(--shade-track-mark) calc(10% - 1px),
+    var(--shade-track-mark) 10%
+  );
+  overflow: hidden;
+}
+
+.shade-ui .battery-bar-body.is-unknown,
+.shade-ui [data-dust-state="unknown"] .battery-bar-body {
+  background: var(--shade-field);
+  border-style: dashed;
+}
+
+.shade-ui [data-dust-state="not-generating"] .battery-bar-body:not(.is-unknown) {
+  background: repeating-linear-gradient(135deg, var(--shade-field) 0 5px, var(--shade-track) 5px 6px);
+}
+
+.shade-ui .battery-bar-fill {
+  inline-size: 0;
+  block-size: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--shade-inverse-hover), var(--shade-inverse-pressed));
+}
+
+.shade-ui [data-dust-state] .battery-bar-fill {
+  inline-size: 100%;
+  transform: scaleX(var(--shade-battery-fraction, 0));
+  transform-origin: left center;
+}
+
+.shade-ui [data-dust-state] .battery-bar-body.is-unknown .battery-bar-fill,
+.shade-ui [data-dust-state="unknown"] .battery-bar-fill {
+  display: none;
+}
+
+.shade-ui [data-dust-state][data-level-transition] .battery-bar-fill {
+  transition: transform var(--shade-motion-fill) var(--shade-ease-out);
+}
+
+.shade-ui .battery-bar-cap {
+  inline-size: 4px;
+  block-size: 8px;
+  border-radius: 0 2px 2px 0;
+  background: var(--shade-control-edge);
+}
+
+.shade-ui :is(.battery-status, .battery-amounts, .battery-footnote) {
+  color: var(--shade-secondary);
+  font: var(--shade-type-small) var(--shade-font-text);
+}
+
+.shade-ui .battery-footnote {
+  padding-block-start: var(--shade-space-8);
+  border-top: var(--shade-rule) solid var(--shade-line);
+  color: var(--shade-muted);
+}
+
+.shade-ui .battery-card .confirm-row {
+  padding-block: var(--shade-space-4);
+}
+
+.shade-ui .shade-battery-reading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--shade-space-4) var(--shade-space-8);
+}
+
+.shade-ui .shade-battery-reading .battery-status {
+  text-align: end;
+}
+
+/* Screen composition */
+.shade-ui .stack[data-shade-screen="welcome"] {
+  min-block-size: 100%;
+  gap: var(--shade-space-16);
+}
+
+.shade-ui .shade-orbit-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 1 0 176px;
+  min-block-size: 176px;
+  overflow: hidden;
+  border: var(--shade-rule) solid var(--shade-line);
+  border-radius: var(--shade-radius-20);
+  background:
+    radial-gradient(circle at 13% 25%, #6f6f6f 0 0.75px, transparent 1.5px),
+    radial-gradient(circle at 82% 24%, #8f8f8f 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 73% 70%, #626262 0 0.75px, transparent 1.5px),
+    radial-gradient(circle at 24% 78%, #7d7d7d 0 0.85px, transparent 1.6px),
+    radial-gradient(circle at 44% 14%, #626262 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 90% 60%, #626262 0 0.75px, transparent 1.5px),
+    radial-gradient(ellipse at 48% 46%, #292929, #111111 61%, var(--shade-void) 95%);
+  box-shadow: var(--shade-shadow-card);
+}
+
+.shade-ui .shade-orbit-stage::before,
+.shade-ui .shade-orbit-stage::after {
+  content: "";
+  grid-area: 1 / 1;
+  z-index: -1;
+  border: var(--shade-rule) solid rgba(255, 255, 255, 0.11);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.shade-ui .shade-orbit-stage::before {
+  inline-size: 164px;
+  block-size: 164px;
+  box-shadow: 0 0 0 13px rgba(255, 255, 255, 0.02);
+}
+
+.shade-ui .shade-orbit-stage::after {
+  inline-size: 77%;
+  block-size: 50px;
+  transform: rotate(-18deg);
+}
+
+.shade-ui .welcome-astro {
+  grid-area: 1 / 1;
+  inline-size: 124px;
+  block-size: 124px;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+}
+
+.shade-ui .shade-welcome-copy {
+  display: grid;
+  gap: var(--shade-space-8);
+  text-align: center;
+}
+
+.shade-ui .shade-welcome-copy :is(h1, h2) {
+  font: var(--shade-type-hero) var(--shade-font-display);
+  font-weight: var(--shade-weight-title);
+  letter-spacing: var(--shade-track-display);
+}
+
+.shade-ui .shade-welcome-actions {
+  display: grid;
+  gap: var(--shade-space-8);
+}
+
+.shade-ui .shade-welcome-actions .shade-helper {
+  text-align: center;
+}
+
+.shade-ui .shade-screen-intro {
+  display: grid;
+  gap: var(--shade-space-4);
+}
+
+.shade-ui :is(.shade-send-form, .shade-approval-flow) {
+  min-block-size: 100%;
+}
+
+.shade-ui .shade-send-form {
+  gap: var(--shade-space-20);
+}
+
+.shade-ui .shade-send-fee {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--shade-space-12);
+  padding: var(--shade-space-12);
+  background: var(--shade-surface-gradient);
+  border: var(--shade-rule) solid var(--shade-edge);
+  border-radius: var(--shade-radius-12);
+  box-shadow: var(--shade-shadow-card);
+}
+
+.shade-ui .shade-send-fee > .shade-icon {
+  margin-block-start: 2px;
+}
+
+.shade-ui .shade-send-fee h3 {
+  font: var(--shade-type-body) var(--shade-font-text);
+  font-weight: var(--shade-weight-strong);
+}
+
+.shade-ui .shade-bottom-actions {
+  margin-block-start: auto;
+  padding-block-start: var(--shade-space-8);
+}
+
+.shade-ui .shade-approval-flow {
+  gap: var(--shade-space-16);
+}
+
+.shade-ui[data-window="approve"] :is(button, .shade-button):active {
+  transform: none;
+}
+
+.shade-ui :is(.origin, .shade-origin) {
+  text-align: start;
+}
+
+.shade-ui .shade-origin,
+.shade-ui[data-window="approve"] .origin {
+  display: grid;
+  gap: var(--shade-space-4);
+  padding: var(--shade-space-12);
+  border: var(--shade-rule) solid var(--shade-control-edge);
+  border-radius: var(--shade-radius-12);
+  background: var(--shade-surface);
+}
+
+.shade-ui[data-window="approve"] .summary {
+  display: grid;
+  gap: 0;
+  padding: 0 var(--shade-space-12);
+  background: var(--shade-panel);
+}
+
+.shade-ui .summary-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 0.8fr) minmax(0, 1.2fr);
+  align-items: baseline;
+  gap: var(--shade-space-8);
+  padding-block: var(--shade-space-8);
+}
+
+.shade-ui .summary-row + .summary-row {
+  border-top: var(--shade-rule) solid var(--shade-line);
+}
+
+.shade-ui .summary-row :is(strong, dd) {
+  min-inline-size: 0;
+  color: var(--shade-ink);
+  font: var(--shade-type-body) var(--shade-font-text);
+  font-weight: var(--shade-weight-label);
+  overflow-wrap: anywhere;
+}
+
+.shade-ui .summary-row :is(.mono, .tx-hex) {
+  font: var(--shade-type-body) var(--shade-font-mono);
+  letter-spacing: var(--shade-track-mono);
+  word-break: normal;
+}
+
+.shade-ui :is(.activity-panel, .shade-settings) {
+  display: grid;
+  gap: var(--shade-space-8);
+  padding-block-start: var(--shade-space-8);
+}
+
+.shade-ui .activity-panel .activity-row {
+  min-inline-size: 0;
+  padding: var(--shade-space-4) 0;
+  border-bottom: var(--shade-rule) solid var(--shade-line);
+}
+
+.shade-ui .shade-receipt-astro {
+  align-self: center;
+  inline-size: 96px;
+  block-size: 96px;
+}
+
+/* CSS motion, triggered by real screen or wallet state. */
+.shade-ui[data-window="popup"] [data-shade-enter] {
+  animation: shade-enter var(--shade-motion-enter) var(--shade-ease-out);
+}
+
+.shade-ui [data-shade-enter] .shade-float {
+  animation: shade-float var(--shade-motion-float) var(--shade-ease-soft) 1;
+}
+
+.shade-ui .shade-visor-dim {
+  opacity: 0;
+}
+
+.shade-ui [data-shade-enter] .shade-float .shade-visor-dim {
+  animation: shade-visor-blink var(--shade-motion-blink) var(--shade-ease-soft) var(--shade-blink-delay) 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shade-ui [data-shade-screen="home"] .battery-card:hover .battery-astro {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+}
+
+.shade-ui [data-shade-enter][data-shade-screen="send-result"] .shade-receipt-astro {
+  animation: shade-success var(--shade-motion-success) var(--shade-ease-out) 1;
+}
+
+.shade-ui :is([data-dust-state="charging"], [data-dust-state="empty"])[data-dust-pulse] .battery-bar-shell::after {
+  content: "";
+  position: absolute;
+  inset: -1px 3px -1px -1px;
+  border: var(--shade-rule) solid var(--shade-focus);
+  border-radius: var(--shade-radius-4);
+  pointer-events: none;
+  opacity: 0;
+  animation: shade-battery-pulse var(--shade-motion-pulse) var(--shade-ease-soft) var(--shade-pulse-repeats);
+}
+
+.shade-ui [data-shade-sync="pending"] .shade-skeleton {
+  position: relative;
+  display: inline-block;
+  inline-size: 38px;
+  block-size: 8px;
+  margin-inline-start: var(--shade-space-4);
+  vertical-align: middle;
+  overflow: hidden;
+  border-radius: var(--shade-radius-pill);
+  background: var(--shade-track);
+}
+
+.shade-ui [data-shade-sync="pending"] .shade-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: translateX(-100%);
+  animation: shade-shimmer var(--shade-motion-shimmer) var(--shade-ease-shimmer) var(--shade-shimmer-repeats);
+}
+
+@keyframes shade-enter {
+  from { opacity: 0.93; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shade-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(-1deg); }
+}
+
+@keyframes shade-visor-blink {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.65; }
+}
+
+@keyframes shade-success {
+  from { transform: translateY(6px) scale(0.96); }
+  55% { transform: translateY(-2px) scale(1.02); }
+  to { transform: translateY(0) scale(1); }
+}
+
+@keyframes shade-battery-pulse {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.48; }
+}
+
+@keyframes shade-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade-ui,
+  .shade-ui *,
+  .shade-ui *::before,
+  .shade-ui *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .shade-ui :is(button, .shade-button):not(:disabled, [aria-disabled="true"]):active,
+  .shade-ui [data-shade-screen="home"] .battery-card:hover .battery-astro {
+    transform: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .shade-ui :is(#screens, .shade-screens, .header, .top) {
+    padding-inline: var(--shade-space-12);
+  }
+
+  .shade-ui .shade-battery-reading {
+    grid-template-columns: 1fr;
+  }
+
+  .shade-ui .shade-battery-reading .battery-status {
+    text-align: start;
+  }
+}
+
+* { box-sizing: border-box; }
+html {
+  margin: 0;
+  background: #101010;
+  color: var(--shade-ink);
+  font: var(--shade-type-control) var(--shade-font-text);
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  background: radial-gradient(ellipse 780px 460px at 48% 0%, #232323, transparent 100%);
+}
+.review {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 36px 24px 48px;
+  margin-inline: auto;
+}
+.review-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-block-end: 24px;
+  padding-block-end: 20px;
+  border-bottom: 1px solid var(--shade-line);
+}
+.review-header h1 {
+  margin: 0;
+  font: var(--shade-type-hero) var(--shade-font-display);
+  font-weight: var(--shade-weight-title);
+  letter-spacing: var(--shade-track-display);
+}
+.review-header p {
+  max-inline-size: 44ch;
+  margin: 4px 0 0;
+  color: var(--shade-secondary);
+  font: var(--shade-type-body) var(--shade-font-text);
+}
+.review-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.review-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--shade-line);
+  background: var(--shade-surface);
+  border-radius: var(--shade-radius-8);
+  color: var(--shade-secondary);
+  text-decoration: none;
+  font: var(--shade-type-small) var(--shade-font-text);
+  font-weight: var(--shade-weight-label);
+}
+.review-links a:hover {
+  color: var(--shade-ink);
+  background: var(--shade-hover);
+}
+.review-links a:active {
+  background: var(--shade-pressed);
+}
+.review-links a:focus-visible {
+  outline: 2px solid var(--shade-focus);
+  outline-offset: 2px;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--shade-width)));
+  gap: 24px;
+}
+.review-frame {
+  min-inline-size: 0;
+  scroll-margin-block-start: 16px;
+}
+.review-frame .shade-ui {
+  border-radius: var(--shade-radius-16);
+  outline: 1px solid var(--shade-edge);
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+.review-frame:target .shade-ui {
+  outline-color: var(--shade-focus);
+}
+@media (min-width: 1670px) {
+  .review-grid { grid-template-columns: repeat(4, minmax(0, var(--shade-width))); }
+}
+@media (max-width: 830px) {
+  .review { padding: 24px 16px 32px; }
+  .review-grid { grid-template-columns: minmax(0, var(--shade-width)); }
+}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!--
+    Shade Wallet — Astronaut Mascot Sprite
+    Strictly monochrome: #FFFFFF strokes, #000000 / #111111 fills.
+    7 canonical poses + 1 mini header emblem.
+  -->
+
+  <!-- Mini header emblem (helmet only, 28x28) -->
+  <symbol id="astronaut-mini" viewBox="0 0 28 28">
+    <rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/>
+  </symbol>
+
+  <!-- Pose 1: Waving (Welcome) -->
+  <symbol id="astronaut-waving" viewBox="0 0 96 96">
+    <!-- Backpack -->
+    <rect x="26" y="47" width="12" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Left arm relaxed -->
+    <path d="M35 55 C28 58 26 65 28 70" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M35 55 C28 58 26 65 28 70" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Right arm waving -->
+    <path d="M61 54 C70 50 75 41 77 32" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M61 54 C70 50 75 41 77 32" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Wave motion arcs -->
+    <path d="M82 26 C85 28 86 32 85 36" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M86 24 C90 27 91 32 90 37" fill="none" stroke="#B3B3B3" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <path d="M35 84 H47" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M49 84 H61" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="42" y="56" width="12" height="7" rx="2.5" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="45.5" cy="59.5" r="1.1" fill="#FFFFFF"/>
+    <line x1="49" y1="59.5" x2="51.5" y2="59.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="24" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="32" r="20" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35" y="22.5" width="26" height="18.5" rx="9.25" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <!-- Visor star reflections -->
+    <circle cx="42" cy="29" r="1.9" fill="#FFFFFF"/>
+    <circle cx="52.5" cy="34.5" r="1.15" fill="#FFFFFF"/>
+  </symbol>
+
+  <!-- Visor glint dimmer for the welcome animation -->
+  <symbol id="astronaut-waving-visor-dim" viewBox="0 0 96 96">
+    <circle cx="42" cy="29" r="2.1" fill="#111111"/>
+    <circle cx="52.5" cy="34.5" r="1.35" fill="#111111"/>
+  </symbol>
+
+  <!-- Pose 2: Holding seed phrase card (Backup) -->
+  <symbol id="astronaut-backup" viewBox="0 0 96 96">
+    <!-- Backpack -->
+    <rect x="25" y="47" width="11" height="21" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Helmet -->
+    <rect x="24" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="30" r="19.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35.5" y="21" width="25" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="42.5" cy="27.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="52" cy="33" r="1.1" fill="#FFFFFF"/>
+    <!-- Recovery phrase card held in front -->
+    <rect x="31" y="53" width="34" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="37" y1="59" x2="46" y2="59" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="50" y1="59" x2="59" y2="59" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="64" x2="45" y2="64" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="49" y1="64" x2="59" y2="64" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="69" x2="51" y2="69" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Gloved hands gripping sides of card -->
+    <circle cx="31" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="65" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+  </symbol>
+
+  <!-- Pose 3: Floating with tether (Loading / Sync / Empty states) -->
+  <symbol id="astronaut-floating" viewBox="0 0 96 96">
+    <!-- Tether cord curving to bottom-left -->
+    <path d="M30 58 C18 62 14 75 6 84" fill="none" stroke="#B3B3B3" stroke-width="1.75" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>
+    <!-- Subtle floating star dots -->
+    <circle cx="16" cy="24" r="1.4" fill="#FFFFFF"/>
+    <circle cx="82" cy="22" r="1.1" fill="#B3B3B3"/>
+    <circle cx="80" cy="76" r="1.3" fill="#FFFFFF"/>
+    <!-- Tilted zero-G astronaut -->
+    <g transform="rotate(-12 50 48)">
+      <!-- Backpack -->
+      <rect x="27" y="45" width="11" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+      <!-- Arms floating outward -->
+      <path d="M36 53 C28 49 23 44 21 39" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <path d="M36 53 C28 49 23 44 21 39" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M62 53 C70 50 75 53 79 58" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <path d="M62 53 C70 50 75 53 79 58" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+      <!-- Bent floating legs -->
+      <path d="M43 69 C41 76 37 80 34 83" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M43 69 C41 76 37 80 34 83" fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+      <path d="M55 69 C57 76 62 79 66 80" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M55 69 C57 76 62 79 66 80" fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+      <!-- Torso -->
+      <rect x="36" y="47" width="26" height="23" rx="9.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+      <rect x="43" y="54" width="12" height="6.5" rx="2" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+      <!-- Helmet -->
+      <rect x="26" y="25" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="68" y="25" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="49" cy="30" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+      <rect x="37" y="21" width="24" height="17" rx="8.5" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+      <circle cx="43.5" cy="27.5" r="1.8" fill="#FFFFFF"/>
+      <circle cx="53" cy="32.5" r="1.1" fill="#FFFFFF"/>
+    </g>
+  </symbol>
+
+  <!-- Pose 4: Holding the DUST battery (DUST Fee Battery panel) -->
+  <symbol id="astronaut-battery" viewBox="0 0 96 96">
+    <!-- Backpack -->
+    <rect x="19" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="30" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="43" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="27" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M29 56 C23 60 22 66 25 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M29 56 C23 60 22 66 25 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm holding battery -->
+    <path d="M53 56 C59 57 63 57 67 56" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M53 56 C59 57 63 57 67 56" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="18" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="59" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="40.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="28.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="35" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="44.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- DUST Battery cell -->
+    <rect x="70" y="34" width="9" height="4" rx="1.5" fill="#FFFFFF"/>
+    <rect x="65" y="38" width="19" height="32" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Neutral electrical mark on the mascot prop -->
+    <path d="M76 46 L71 55 H75 L73 62 L79 52 H75 Z" fill="#FFFFFF"/>
+    <!-- Gloved hand gripping battery -->
+    <circle cx="65" cy="56" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+  </symbol>
+
+  <!-- Pose 5: Thumbs-up (Success / Submitted) -->
+  <symbol id="astronaut-thumbs-up" viewBox="0 0 96 96">
+    <!-- Backpack -->
+    <rect x="25" y="47" width="11" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm on hip -->
+    <path d="M35 55 C27 59 27 65 32 68" fill="none" stroke="#FFFFFF" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M35 55 C27 59 27 65 32 68" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Right arm raised with thumbs-up -->
+    <path d="M61 55 C69 53 73 48 75 42" fill="none" stroke="#FFFFFF" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M61 55 C69 53 73 48 75 42" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Thumb up mitten -->
+    <path d="M72 42 L72 34 C72 31.8 75.5 31.8 75.5 34 L75.5 39 L79 39 C81 39 81.5 41 81.5 43 C81.5 45.5 79.5 47 77 47 L73 47 C71.5 47 71 45.5 71 44 Z" fill="#000000" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Crisp celebration rays -->
+    <line x1="74" y1="25" x2="74" y2="28.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="82" y1="29" x2="79.5" y2="31.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="85.5" y1="36" x2="82.5" y2="36.5" stroke="#B3B3B3" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="42" y="56" width="12" height="7" rx="2.5" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <!-- Helmet -->
+    <rect x="24" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="32" r="20" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35" y="22.5" width="26" height="18.5" rx="9.25" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="42" cy="29" r="1.9" fill="#FFFFFF"/>
+    <circle cx="52.5" cy="34.5" r="1.15" fill="#FFFFFF"/>
+  </symbol>
+
+  <!-- Pose 6: Peeking from behind a panel edge (Empty activity list) -->
+  <symbol id="astronaut-peeking" viewBox="0 0 96 72">
+    <!-- Helmet peeking above panel edge -->
+    <rect x="22" y="34" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="70" y="34" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M28 58 A20 20 0 1 1 68 58 Z" fill="#000000" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <rect x="35" y="29" width="26" height="18.5" rx="9.25" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="42" cy="35.5" r="1.9" fill="#FFFFFF"/>
+    <circle cx="52.5" cy="40.5" r="1.15" fill="#FFFFFF"/>
+    <!-- Panel edge line -->
+    <line x1="8" y1="58" x2="88" y2="58" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <!-- Two gloved hands gripping the panel edge -->
+    <rect x="22" y="53" width="11" height="8" rx="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="63" y="53" width="11" height="8" rx="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+  </symbol>
+
+  <!-- Pose 7: Pointing at a warning triangle (Approval / Security screens) -->
+  <symbol id="astronaut-warning" viewBox="0 0 108 96">
+    <!-- Backpack -->
+    <rect x="15" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="26" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="39" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="23" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm pointing toward warning triangle -->
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="14" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="55" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="36.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="24.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="31" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- Warning triangle -->
+    <path d="M84 26 L101 56 C102 57.8 100.7 60 98.6 60 L69.4 60 C67.3 60 66 57.8 67 56 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <line x1="84" y1="37" x2="84" y2="48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="53.5" r="1.6" fill="#FFFFFF"/>
+  </symbol>
+</svg>
+
+<main class="review">
+  <header class="review-header">
+    <div>
+      <h1>Shade Wallet</h1>
+      <p>Static design mockups for the Preview (testnet) extension.</p>
+    </div>
+    <nav class="review-links" aria-label="Mockups"><a href="#welcome">Welcome</a><a href="#home">Home</a><a href="#send">Send</a><a href="#approve">dApp approval</a></nav>
+  </header>
+  <div class="review-grid">
+<section class="review-frame" id="welcome" aria-label="Welcome mockup">
+  <div class="shade-ui" data-window="popup">
+<div class="shade-app">
+  <header class="header">
+    <div class="header-brand">
+      <svg class="header-astro" aria-hidden="true"><use href="#astronaut-mini"/></svg>
+      <span class="header-wordmark">Shade Wallet</span>
+    </div>
+    <span class="network-pill">Preview (testnet)</span>
+  </header>
+  <div class="shade-screens">
+<div class="stack" data-shade-screen="welcome" data-shade-enter>
+  <div class="shade-orbit-stage" aria-hidden="true">
+    <svg class="welcome-astro shade-float" viewBox="0 0 96 96">
+      <use href="#astronaut-waving"/>
+      <use class="shade-visor-dim" href="#astronaut-waving-visor-dim"/>
+    </svg>
+  </div>
+  <div class="shade-welcome-copy">
+    <h2>Get started</h2>
+    <p class="note">Create or import your Midnight Preview wallet.</p>
+  </div>
+  <div class="shade-welcome-actions">
+    <button id="go-create" type="button">Create wallet</button>
+    <button id="go-import" class="secondary" type="button">Import wallet</button>
+    <p class="shade-helper">Use a testnet-only recovery phrase.</p>
+  </div>
+</div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="review-frame" id="home" aria-label="Home mockup">
+  <div class="shade-ui" data-window="popup">
+<div class="shade-app">
+  <header class="header">
+    <div class="header-brand">
+      <svg class="header-astro" aria-hidden="true"><use href="#astronaut-mini"/></svg>
+      <span class="header-wordmark">Shade Wallet</span>
+    </div>
+    <span class="network-pill">Preview (testnet)</span>
+  </header>
+  <div class="shade-screens">
+<div class="stack" data-shade-screen="home" data-shade-enter>
+  <div class="shade-section-head">
+    <h2>Balances</h2>
+    <button id="do-sync" type="button" class="secondary shade-icon-button" aria-label="Sync Preview balances" title="Sync Preview balances">
+      <svg class="shade-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M13.5 5A6 6 0 0 0 3 4.5L2 6.5m0-4v4h4m-3.5 4.5A6 6 0 0 0 13 11.5l1-2m0 4v-4h-4"/>
+      </svg>
+    </button>
+  </div>
+  <div class="balances">
+    <div class="bal">
+      <span class="label">Unshielded tNIGHT</span>
+      <div><span class="amount" aria-hidden="true">—</span><span class="shade-sr-only">Balance unavailable</span><span class="unit" aria-hidden="true">subunits</span></div>
+    </div>
+    <div class="bal shielded">
+      <span class="label">Shielded tNIGHT</span>
+      <div><span class="amount" aria-hidden="true">—</span><span class="shade-sr-only">Balance unavailable</span><span class="unit" aria-hidden="true">subunits</span></div>
+    </div>
+    <div class="bal dust">
+      <span class="label">DUST</span>
+      <div><span class="amount" aria-hidden="true">—</span><span class="shade-sr-only">Balance unavailable</span><span class="unit" aria-hidden="true">specks</span></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="go-send" type="button">
+      <svg class="shade-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg>
+      Send
+    </button>
+    <button id="go-receive" type="button" class="secondary">
+      <svg class="shade-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 4l-8 8m0-7v7h7"/></svg>
+      Receive
+    </button>
+  </div>
+  <section class="battery-card" data-dust-state="empty" data-dust-pulse aria-labelledby="battery-title">
+    <div class="battery-top">
+      <div class="shade-battery-title">
+        <h3 id="battery-title">DUST Fee Battery</h3>
+        <p class="shade-battery-state">Generating</p>
+      </div>
+      <svg class="battery-astro" aria-hidden="true"><use href="#astronaut-battery"/></svg>
+    </div>
+    <div class="shade-battery-reading">
+      <p class="battery-pct" aria-hidden="true"><span class="shade-digits">0%</span><span class="shade-helper">of capacity</span></p>
+      <p class="battery-status">Full around <span aria-hidden="true">—</span><span class="shade-sr-only">time unavailable</span></p>
+    </div>
+    <div class="battery-bar-shell">
+      <div class="battery-bar-body" role="meter" aria-label="DUST generation capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="battery-bar-fill"></div>
+      </div>
+      <div class="battery-bar-cap" aria-hidden="true"></div>
+    </div>
+    <p class="battery-footnote">Registered tNIGHT generates DUST for transaction fees.</p>
+  </section>
+  <section class="activity-panel" aria-labelledby="activity-title">
+    <h3 id="activity-title">Activity</h3>
+    <p class="shade-helper">Sync Preview balances to load recent transactions.</p>
+  </section>
+</div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="review-frame" id="send" aria-label="Send mockup">
+  <div class="shade-ui" data-window="popup">
+<div class="shade-app">
+  <header class="header">
+    <div class="header-brand">
+      <svg class="header-astro" aria-hidden="true"><use href="#astronaut-mini"/></svg>
+      <span class="header-wordmark">Shade Wallet</span>
+    </div>
+    <span class="network-pill">Preview (testnet)</span>
+  </header>
+  <div class="shade-screens">
+<div class="stack shade-send-form" data-shade-screen="send" data-shade-enter>
+  <div class="shade-screen-intro">
+    <h2>Send</h2>
+    <p class="note">Keep Shade open while your transfer is proved and confirmed.</p>
+  </div>
+  <div class="kind-tabs" role="group" aria-label="Transfer channel">
+    <button id="send-unshielded" type="button" aria-pressed="true">Unshielded</button>
+    <button id="send-shielded" type="button" class="secondary shielded" aria-pressed="false">Shielded</button>
+  </div>
+  <div class="shade-field">
+    <label for="send-to">Unshielded recipient address</label>
+    <input id="send-to" class="mono" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="Enter Preview address"/>
+  </div>
+  <div class="shade-field">
+    <label for="send-amount">Amount (tNIGHT)</label>
+    <div class="shade-amount-field">
+      <input id="send-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="—"/>
+      <span class="shade-unit" aria-hidden="true">tNIGHT</span>
+    </div>
+  </div>
+  <div class="shade-send-fee">
+    <svg class="shade-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 6h1.5v4H13"/><rect x="1.5" y="4" width="11.5" height="8" rx="1.5"/></svg>
+    <div>
+      <h3>Fees are paid in DUST</h3>
+      <p class="shade-helper">Review shows the estimate when available.</p>
+    </div>
+  </div>
+  <div class="actions shade-bottom-actions">
+    <button id="back-home" type="button" class="secondary">Cancel</button>
+    <button id="go-send-confirm" type="button" disabled>Review</button>
+  </div>
+</div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="review-frame" id="approve" aria-label="dApp approval mockup">
+  <div class="shade-ui" data-window="approve">
+<div class="shade-app">
+  <header class="top">
+    <div class="brand">
+      <svg class="header-astro" aria-hidden="true"><use href="#astronaut-mini"/></svg>
+      <span class="header-wordmark">Shade Wallet</span>
+    </div>
+    <span class="network">Preview (testnet)</span>
+  </header>
+  <div class="shade-screens">
+<div class="stack shade-approval-flow" data-shade-screen="approve">
+  <div class="shade-screen-intro">
+    <h2>Transaction request</h2>
+    <p class="note">Approval applies to this request only.</p>
+  </div>
+  <div class="shade-origin">
+    <span class="shade-micro">Requesting origin</span>
+    <bdi class="mono" dir="ltr"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></bdi>
+  </div>
+  <dl class="summary">
+    <div class="summary-row">
+      <dt class="shade-micro">Request</dt>
+      <dd><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+    <div class="summary-row">
+      <dt class="shade-micro">Recipient</dt>
+      <dd class="mono"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+    <div class="summary-row">
+      <dt class="shade-micro">Amount</dt>
+      <dd class="mono"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+    <div class="summary-row">
+      <dt class="shade-micro">DUST fee</dt>
+      <dd class="mono"><span aria-hidden="true">—</span><span class="shade-sr-only">Unavailable</span></dd>
+    </div>
+  </dl>
+  <div class="shade-warning" role="note" aria-labelledby="origin-warning">
+    <p class="shade-warning-title" id="origin-warning">
+      <svg class="shade-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 2.8a.8.8 0 0 1 1.4 0l5.9 10a.8.8 0 0 1-.7 1.2H2.1a.8.8 0 0 1-.7-1.2zM8 6v3.5M8 11.5v.1"/></svg>
+      Verify the origin
+    </p>
+    <p class="note">Reject a request when the requesting site is unknown.</p>
+  </div>
+  <div class="actions shade-bottom-actions">
+    <button id="do-reject" type="button" class="secondary">Reject</button>
+    <button id="do-approve" type="button" disabled>Approve</button>
+  </div>
+</div>
+  </div>
+</div>
+  </div>
+</section>
+  </div>
+</main>
+</body>
+</html>
