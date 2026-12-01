@@ -72,6 +72,46 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse merged-main verification + raw-state DUST diagnostic
+  launched (2026-12-01, 11:29 run):** merged main `451ab60`
+  (PR #43 board sync) re-verified on the exact tree in a clean
+  worktree: `npm test` 110/110, `npm run typecheck` clean,
+  `npm run build:extension` OK (file log
+  `verify-main-451ab60-20261201-1129.log`). No PRs were open at
+  run start; no Grok PRs to review. Proof server: found down
+  after a service restart; restarted detached on `:6301` only —
+  verified `GET /version` → `9.0.2`, `GET /ready` ok, nothing
+  on 6300. Stack pins re-verified against npm this run: Wallet
+  SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / Midnight.js 5.0.1 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). **DUST coin-arrival investigation —
+  next step launched:** a raw-state diagnostic probe (scratch
+  test in a cache worktree, never committed) syncs Shade's
+  fresh registered wallet and prints the RAW facade dust state
+  Shade's summary is built from — dust address + public key,
+  total / available / pending coins with per-coin generation
+  info, the NIGHT coin's registration flag + ctime, and the
+  generation estimates. SDK source read this run shows
+  `totalCoins` / `availableCoins` flat-map over the dust
+  wallet's UTXOs and silently drop any coin whose
+  `generationInfo(coin)` is null, so the probe distinguishes
+  "no dust UTXO ever arrives" from "a UTXO arrives but is
+  filtered out of the summary". First launch died in facade
+  init on the known Preview RPC WebSocket drop (plus a service
+  restart); relaunched with the PR #41 `retryTransientSync`
+  wrapper (5 attempts), durable log
+  `dust-diag2-20261201-1129.log`, RUNNING at report time.
+  Next run reads `DUST_DIAG` from that log FIRST; do NOT launch
+  a duplicate while it runs. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research
+  packets still open — no restock needed. Shared team Preview
+  wallet: free on both boards (this run's sync is read-only on
+  Shade's own fresh wallet; no reservation made). Hermes lane:
+  still PARKED, feed packets unchanged and current. Phase 3's
+  live send and Phase 4's live dApp exit remain gated on
+  spendable DUST > 0.
+
 - **Muse skip-v8 attempt 3 result: hypothesis FALSIFIED +
   merged-main verification (2026-12-01, 10:29 run):** skip-v8
   attempt 3 (launched by the 09:29 run on the PR #41 retry-fixed
