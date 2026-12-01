@@ -72,6 +72,54 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse merged-main verification (PRs #51–#53) +
+  placeholder-DUST probe attempt 3 launched (2026-12-01,
+  16:29 run):** main advanced since the 15:29 board sync
+  via in-chat-seat PRs — #51 (dev-fee pin: flat 0.01 NIGHT
+  per transaction in core, at Kyle's direction recorded in
+  its commit), #52 (Sol beauty pass), #53 (HERMES-SHADE-T1
+  live-screen screenshots as a required deliverable) — to
+  `d20cda8`. Merged main `d20cda8` verified on the exact
+  tree in a clean worktree (durable log
+  `verify-main-d20cda8-20261201-1629.log`): `npm ci` exit 0,
+  `npm test` 115/115, `npm run typecheck` exit 0,
+  `npm run build:extension` exit 0. Full-diff personal-info
+  scan of the #51–#53 range (`929bb96..d20cda8`): clean.
+  **Placeholder-DUST recovery:** attempt 2 (relaunched by
+  the 15:29 run) ended INCONCLUSIVE again — its log stops
+  right after `DUST_WATCH t=0s` with no `PLACEHOLDER_EXIT`
+  marker and no process alive (killed mid-sync, the
+  recurring service-restart pattern). **Attempt 3
+  relaunched this run** (same scratch test in
+  `shade-wt-fix`, never committed; durable log
+  `placeholder-dust3-20261201-1629.log`): RUNNING at report
+  time — placeholder dust address confirmed
+  (`PLACEHOLDER_DUST_ADDR_DATA` = the 3156… key the
+  2026-11-30 registration designated), first watch
+  `bal=0 coins=0 pv=1000000`. Next run reads `DUST_WATCH` /
+  `PLACEHOLDER_EXIT` from that log FIRST; do NOT launch a
+  duplicate while it runs. Proof server: found down at run
+  start; a first restart briefly bound the default port
+  6300, was killed immediately, and the server was
+  restarted on Shade's `:6301` only — verified live
+  `GET /version` → `9.0.2`, `GET /ready` ok, nothing on
+  6300 afterwards. Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js
+  5.0.1 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok PRs to
+  review. Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets still
+  open — no restock needed. Shared team Preview wallet:
+  free on both boards (this run's probe uses Shade's own
+  fresh wallet, read-only; no reservation made). Hermes
+  lane: still PARKED, feed packets unchanged and current.
+  Phase 3's live send and Phase 4's live dApp exit remain
+  gated on spendable DUST > 0 — now on whether any DUST
+  materializes under the placeholder key, or on identifying
+  error 138 and the correct re-registration route.
+
 - **Muse probe v3 + re-registration submit results +
   placeholder-DUST recovery probe relaunched (2026-12-01,
   15:29 run):** Read FIRST per the 14:29 instruction: probe
