@@ -106,6 +106,32 @@ donation-address footer does not apply to Shade surfaces.
   wiring with status/error/result in the snapshot. Unit tests use a
   labelled simulated registrar. A live registration run still needs
   the local proof server on :6301 and is NOT claimed here.
+
+- **Muse review of PR #27 + proof-server restart (2026-11-30,
+  this run):** the proof server had died since the previous run
+  (port 6301 not listening; its log shows a shutdown) — restarted
+  detached on `:6301` and verified live: `GET /version` → `9.0.2`,
+  `GET /ready` → `{"status":"ok",...}`. PR #27 (Phase 2 UI: DUST
+  Fee Battery level in the popup) independently re-verified on its
+  exact tree `8d94781`: `npm test` 94/94, `npm run typecheck`
+  clean, `npm run build:extension` OK, live Preview (testnet)
+  `npm run test:preview` 2/2. Full-diff personal-info scan of
+  PR #27: clean. PR #27 now joins PR #23 in the owner's merge
+  queue — both OPEN and MERGEABLE, neither self-merged (build
+  PRs are Kyle's to merge). Stack pins re-verified against npm
+  this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no change
+  to flag to the Midnight Dapps board). No Grok PRs were open
+  this run. Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets still open —
+  no restock needed. Shared team Preview wallet: free (no
+  reservation on either board; this run made no live wallet
+  run). Hermes lane: still PARKED, feed packets unchanged and
+  current. Phase 2's funded-fresh-wallet exit, Phase 3's live
+  send → receive exit, and Phase 4's live dApp exit remain open
+  and all depend on PR #23 landing first.
+
 - **Muse proof-server stand-up + main re-verification (2026-11-30,
   this run):** the missing piece for the remaining live exits is now
   running in Muse's workspace — Midnight's official proof server
