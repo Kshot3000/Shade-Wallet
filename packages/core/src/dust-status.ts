@@ -247,6 +247,71 @@ function toDate(value: Date | string | undefined): Date | null {
   return null;
 }
 
+export type DustBatteryState = "full" | "charging" | "empty" | "not-generating" | "unknown";
+
+export type DustBatteryLevel = {
+  /** Charge as a percentage of the generation cap, or null when no honest level exists. */
+  percent: number | null;
+  state: DustBatteryState;
+  /** Plain-language label for the popup; never invents a level. */
+  label: string;
+};
+
+/**
+ * The DUST "Fee Battery" view (design language adopted from the Gemini
+ * suite, design/AUDIT.md): how full the wallet's DUST generation is
+ * relative to its cap. Derived only from the synced generation
+ * projection — spendable DUST coins are a separate number, and when
+ * there is no generation data the level is reported as unknown rather
+ * than as empty.
+ */
+export function dustBatteryLevel(dust: {
+  registration: DustRegistrationKind;
+  generation: DustGenerationProgress | null;
+}): DustBatteryLevel {
+  if (dust.registration === "no-night") {
+    return {
+      percent: null,
+      state: "not-generating",
+      label: "No tNIGHT yet — the DUST battery charges from registered tNIGHT.",
+    };
+  }
+  const percent = dust.generation?.percentToCap ?? null;
+  if (percent === null) {
+    return {
+      percent: null,
+      state: "unknown",
+      label: "Battery level unavailable until DUST generation data syncs.",
+    };
+  }
+  const clamped = Math.max(0, Math.min(100, percent));
+  if (dust.registration === "unregistered") {
+    return {
+      percent: clamped,
+      state: "not-generating",
+      label: "Not generating — this tNIGHT is not registered for DUST generation.",
+    };
+  }
+  if (clamped >= 100) {
+    return { percent: clamped, state: "full", label: "Battery full — DUST generation is at its cap." };
+  }
+  if (clamped <= 0) {
+    return {
+      percent: clamped,
+      state: "empty",
+      label: "Battery empty — DUST is generating from registered tNIGHT.",
+    };
+  }
+  return {
+    percent: clamped,
+    state: "charging",
+    label:
+      dust.registration === "mixed"
+        ? "Battery charging — some tNIGHT is registered for DUST generation."
+        : "Battery charging — DUST is generating from registered tNIGHT.",
+  };
+}
+
 export function registrationLabel(kind: DustRegistrationKind): string {
   switch (kind) {
     case "registered":

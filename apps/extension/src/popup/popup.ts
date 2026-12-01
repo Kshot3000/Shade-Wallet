@@ -1,4 +1,5 @@
 import {
+  dustBatteryLevel,
   formatDustAmount,
   formatNightAmount,
   formatSubunits,
@@ -287,6 +288,11 @@ function renderDustPanel(snap: ShellSnapshot): string {
     const pct = gen.percentToCap === null ? "—" : `${gen.percentToCap.toFixed(2)}%`;
     progress = `Generated ${formatDustAmount(gen.generatedNow)} of ${formatDustAmount(gen.maxCap)} (${pct}; ${eta}).`;
   }
+  const battery = dustBatteryLevel(dust);
+  const batteryBar =
+    battery.percent === null
+      ? `<div class="dust-battery unknown" role="progressbar" aria-label="DUST battery level unknown"><div class="dust-battery-fill"></div></div>`
+      : `<div class="dust-battery" role="progressbar" aria-label="DUST battery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${battery.percent.toFixed(2)}"><div class="dust-battery-fill" style="width:${battery.percent.toFixed(2)}%"></div></div>`;
   const needsRegistration = dust.registration === "unregistered" || dust.registration === "mixed";
   let action = "";
   if (snap.registeringDust) {
@@ -306,6 +312,8 @@ function renderDustPanel(snap: ShellSnapshot): string {
   return `
     <div class="dust-panel">
       <h2>DUST</h2>
+      ${batteryBar}
+      <p class="note dust-battery-label">${escapeHtml(battery.label)}${battery.percent === null ? "" : ` Charge: ${battery.percent.toFixed(2)}% of cap.`}</p>
       <div class="confirm-row"><span>Registration</span>${escapeHtml(registrationLabel(dust.registration))}</div>
       <div class="confirm-row"><span>Spendable</span>${escapeHtml(spendable)} (${escapeHtml(formatSubunits(dust.amount))} specks)</div>
       <p class="note">${escapeHtml(progress)} Unregistered tNIGHT generates nothing until it is registered. Fees are paid from spendable DUST coins, not from the projection alone.</p>
