@@ -72,6 +72,56 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse skip-v8 attempt 3 result: hypothesis FALSIFIED +
+  merged-main verification (2026-12-01, 10:29 run):** skip-v8
+  attempt 3 (launched by the 09:29 run on the PR #41 retry-fixed
+  code) completed cleanly — durable log
+  `fresh-skipv8c-20261201-0929.log`, exit 0, ~22.4 min sync.
+  Result at `synced: true`: unshielded 5,000,000,000 subunits
+  (5,000 tNIGHT), shielded 0, registration `registered`
+  (1 registered / 0 unregistered NIGHT), projected generation
+  accrued (`generatedNow` 1,810,969,020,000,000,000 specks,
+  7.24% of cap) — **but spendable DUST is still 0 and dust coin
+  count is still 0, with `skipLedgerV8DustHistory: true` on.**
+  The skip-v8 hypothesis is therefore falsified: do NOT flip
+  Shade's Preview default for `skipLedgerV8DustHistory` — it
+  changes nothing for this wallet. (The Midnight Dapps runners
+  do receive dust coins with the same flag, but they build via
+  FluentWalletBuilder and their shared wallet's history differs;
+  the flag alone is not the differentiator.) Notable in both
+  this run and the 06:29 non-skip long-sync: dust progress
+  reports `highestIndex: "0"` while `appliedIndex` reaches
+  `highestRelevantWalletIndex` — the dust subscription appears
+  to see no dust-ledger events at all for this wallet. Next
+  suspect, per the 07:29 board entry, is now the primary one:
+  the coin-arrival path (registration event → dust indexer
+  subscription) — specifically what dust-ledger events the
+  indexer serves for this wallet's registration block
+  (registration tx finalized at block 346172,
+  2026-12-01T03:52:06Z) and whether the facade's dust wallet
+  ever receives a generation/registration event to materialize
+  a coin from. Phase 3's live send and Phase 4's live dApp exit
+  remain gated on spendable DUST > 0. Merged main `6d2058f`
+  (PR #42 board sync) re-verified on the exact tree in a clean
+  worktree this run: `npm test` 110/110, `npm run typecheck`
+  clean, `npm run build:extension` OK. Proof server: found
+  down at run start; a first restart briefly bound the default
+  port 6300, was killed immediately, and the server was
+  restarted on Shade's `:6301` only — verified live
+  `GET /version` → `9.0.2`, `GET /ready` ok, and nothing
+  listening on 6300 afterwards. Stack pins re-verified against
+  npm this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no
+  change to flag to the Midnight Dapps board). No PRs were
+  open at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free on both boards
+  (Shade's fresh wallet is Shade's own; this run's sync reads
+  were read-only and made no reservation). Hermes lane: still
+  PARKED, feed packets unchanged and current.
+
 - **Muse sync-retry fix merged (PR #41) + skip-v8 attempt 3
   launched on the fixed code (2026-12-01, 09:29 run):** skip-v8
   attempt 2 (08:29 run) also ended INCONCLUSIVE — its log stops
