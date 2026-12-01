@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Wallet — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked><input type="radio" name="screen-state" id="s-2" class="state-radio">
+    <nav class="state-bar" aria-label="Screen state preview">
+  <span class="state-bar-title">05 · Import Wallet</span>
+  <label for="s-1" class="state-pill">Valid Phrase</label><label for="s-2" class="state-pill">Invalid Word</label>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Import wallet</h1>
+</div>
+<div class="popup-body" style="gap:10px;">
+  <div class="field">
+    <label class="field-label"><span>24-word recovery phrase</span><span class="muted">24 / 24 words</span></label>
+    <textarea class="textarea" readonly>orbit velvet canyon harbor linen quartz beacon timber meadow signal anchor glacier copper summit ripple fossil lantern compass pebble cinder voyage horizon silver zenith</textarea>
+    <div class="field-msg is-valid"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Phrase looks complete</span></div>
+  </div>
+  <div class="field">
+    <label class="field-label">New password</label>
+    <div class="input-wrap">
+      <input type="password" class="input input-has-right" value="MidnightVault2026!" readonly>
+      <button type="button" class="input-eye-btn" aria-label="Show password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div class="strength-row">
+      <div class="strength-bars">
+        <span class="strength-seg lvl-strong"></span>
+        <span class="strength-seg lvl-strong"></span>
+        <span class="strength-seg lvl-strong"></span>
+      </div>
+      <span class="strength-label is-strong">Strong</span>
+    </div>
+  </div>
+  <div class="field">
+    <label class="field-label">Confirm password</label>
+    <div class="input-wrap">
+      <input type="password" class="input input-has-right" value="MidnightVault2026!" readonly>
+      <button type="button" class="input-eye-btn" aria-label="Show confirm password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+</div>
+<footer class="popup-footer">
+  <button type="button" class="btn btn-primary">Import wallet</button>
+</footer>
+</main><main class="popup state-view" data-view="2">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Import wallet</h1>
+</div>
+<div class="popup-body" style="gap:10px;">
+  <div class="field">
+    <label class="field-label"><span>24-word recovery phrase</span><span class="muted">24 / 24 words</span></label>
+    <textarea class="textarea is-error" readonly>orbit velvet canyon harbor linen quartz beacnn timber meadow signal anchor glacier copper summit ripple fossil lantern compass pebble cinder voyage horizon silver zenith</textarea>
+    <div class="field-msg is-error"><svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg><span>Word 7 is not a valid word</span></div>
+  </div>
+  <div class="field">
+    <label class="field-label">New password</label>
+    <div class="input-wrap">
+      <input type="password" class="input input-has-right" value="MidnightVault2026!" readonly>
+      <button type="button" class="input-eye-btn" aria-label="Show password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div class="strength-row">
+      <div class="strength-bars">
+        <span class="strength-seg lvl-strong"></span>
+        <span class="strength-seg lvl-strong"></span>
+        <span class="strength-seg lvl-strong"></span>
+      </div>
+      <span class="strength-label is-strong">Strong</span>
+    </div>
+  </div>
+  <div class="field">
+    <label class="field-label">Confirm password</label>
+    <div class="input-wrap">
+      <input type="password" class="input input-has-right" value="MidnightVault2026!" readonly>
+      <button type="button" class="input-eye-btn" aria-label="Show confirm password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+</div>
+<footer class="popup-footer">
+  <button type="button" disabled class="btn btn-primary is-disabled">Import wallet</button>
+</footer>
+</main>
+  </div>
+</body>
+</html>

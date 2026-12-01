@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked>
+    <nav class="state-bar" aria-label="Screen label">
+  <span class="state-bar-title">01 · Welcome</span>
+  <span class="state-pill" style="background:#FFFFFF;color:#000000;border-color:#FFFFFF;font-weight:600;">Default</span>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header starfield">
+  <svg class="starfield-dots" viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true"><circle cx="138" cy="13" r="1" fill="#FFFFFF" opacity="0.55"/><circle cx="182" cy="36" r="0.8" fill="#B3B3B3" opacity="0.45"/><circle cx="215" cy="15" r="1.1" fill="#FFFFFF" opacity="0.5"/><circle cx="246" cy="39" r="0.9" fill="#FFFFFF" opacity="0.35"/></svg>
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body centered starfield" style="gap:14px;">
+  <svg class="starfield-dots" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
+  <circle cx="44" cy="38" r="1.2" fill="#FFFFFF" opacity="0.65"/>
+  <circle cx="96" cy="72" r="0.9" fill="#B3B3B3" opacity="0.5"/>
+  <circle cx="312" cy="48" r="1.3" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="354" cy="96" r="0.9" fill="#FFFFFF" opacity="0.45"/>
+  <circle cx="62" cy="166" r="1" fill="#B3B3B3" opacity="0.4"/>
+  <circle cx="336" cy="184" r="1.1" fill="#FFFFFF" opacity="0.5"/>
+</svg>
+  <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;">
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" width="116" height="116" role="img" aria-label="Shade Wallet astronaut waving"><!-- Backpack -->
+    <rect x="26" y="47" width="12" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Left arm relaxed -->
+    <path d="M35 55 C28 58 26 65 28 70" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M35 55 C28 58 26 65 28 70" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Right arm waving -->
+    <path d="M61 54 C70 50 75 41 77 32" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M61 54 C70 50 75 41 77 32" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Wave motion arcs -->
+    <path d="M82 26 C85 28 86 32 85 36" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M86 24 C90 27 91 32 90 37" fill="none" stroke="#B3B3B3" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <path d="M35 84 H47" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M49 84 H61" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="42" y="56" width="12" height="7" rx="2.5" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="45.5" cy="59.5" r="1.1" fill="#FFFFFF"/>
+    <line x1="49" y1="59.5" x2="51.5" y2="59.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="24" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="32" r="20" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35" y="22.5" width="26" height="18.5" rx="9.25" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <!-- Visor star reflections -->
+    <circle cx="42" cy="29" r="1.9" fill="#FFFFFF"/>
+    <circle cx="52.5" cy="34.5" r="1.15" fill="#FFFFFF"/></svg>
+    <h1 class="title-lg" style="font-size:26px;">Shade Wallet</h1>
+    <p class="body-text" style="font-size:14px;color:#B3B3B3;">Midnight, made simple.</p>
+  </div>
+</div>
+<footer class="popup-footer borderless" style="gap:10px;">
+  <button type="button" class="btn btn-primary">Create new wallet</button>
+  <button type="button" class="btn btn-secondary">Import wallet</button>
+  <p class="caption muted" style="text-align:center;margin-top:4px;">Testnet only — tNIGHT has no value.</p>
+</footer>
+</main>
+  </div>
+</body>
+</html>
