@@ -27,6 +27,14 @@ import {
   buildPreviewSyncConfig,
   previewFacadeConfiguration,
 } from "./preview-config.js";
+import { retryTransientSync } from "./retry.js";
+
+export { isTransientSyncFailure, retryTransientSync, type TransientRetryOptions } from "./retry.js";
+
+/** Total facade attempts (first try + retries) for one sync call. */
+export const DEFAULT_PREVIEW_SYNC_MAX_ATTEMPTS = 3;
+/** Delay between facade attempts after a transient failure. */
+export const DEFAULT_PREVIEW_SYNC_RETRY_DELAY_MS = 5_000;
 
 export type PreviewSyncOptions = {
   /** Optional BIP39 passphrase. Never logged. */
@@ -37,6 +45,14 @@ export type PreviewSyncOptions = {
   now?: Date;
   /** Official DustWallet skip of ledger-v8 dust history. Preview only. */
   skipLedgerV8DustHistory?: boolean;
+  /**
+   * Facade attempts after a transient connection failure (Preview
+   * RPC WebSocket drops during start-up). Bounded by `timeoutMs`:
+   * retries only happen while time remains in the overall budget.
+   */
+  maxAttempts?: number;
+  /** Delay between facade attempts. */
+  retryDelayMs?: number;
 };
 
 /**
@@ -50,6 +66,43 @@ export type PreviewSyncOptions = {
  * never generates or logs one.
  */
 export async function syncPreviewBalances(
+  mnemonic: string,
+  options: PreviewSyncOptions = {},
+): Promise<WalletBalances> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_PREVIEW_SYNC_TIMEOUT_MS;
+  if (options.signal?.aborted) {
+    throw new SyncError("Preview (testnet) sync was cancelled.");
+  }
+  // Fail fast on gate/config errors (wrong network, proof-server
+  // port) before any attempt: those are decisions, not weather, and
+  // the retry classifier would never retry them anyway.
+  buildPreviewSyncConfig({
+    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
+    ...(options.skipLedgerV8DustHistory === undefined
+      ? {}
+      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
+  });
+
+  const retryDelayMs = options.retryDelayMs ?? DEFAULT_PREVIEW_SYNC_RETRY_DELAY_MS;
+  const deadline = Date.now() + timeoutMs;
+  return retryTransientSync(
+    () =>
+      syncPreviewBalancesOnce(mnemonic, {
+        ...options,
+        timeoutMs: Math.max(1, deadline - Date.now()),
+      }),
+    {
+      maxAttempts: options.maxAttempts ?? DEFAULT_PREVIEW_SYNC_MAX_ATTEMPTS,
+      delayMs: retryDelayMs,
+      ...(options.signal ? { signal: options.signal } : {}),
+      // Retries share the caller's overall time budget: never start
+      // a delay that would end after the deadline.
+      shouldRetry: () => Date.now() + retryDelayMs < deadline,
+    },
+  );
+}
+
+async function syncPreviewBalancesOnce(
   mnemonic: string,
   options: PreviewSyncOptions = {},
 ): Promise<WalletBalances> {

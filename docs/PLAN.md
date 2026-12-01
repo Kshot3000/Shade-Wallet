@@ -89,7 +89,12 @@ button. DUST registration status, spendable DUST, and generation progress
 are shown in the popup. A standalone DUST registration action is in
 the popup's DUST panel (shown when tNIGHT is unregistered or mixed):
 it registers without sending, through the same facade path the send
-flows use. Remaining in this phase: a live fee-paying send once
+flows use. The sync path now retries transient Preview RPC
+WebSocket drops during facade start-up (bounded attempts inside
+the caller's overall timeout budget; timeouts, cancellations, and
+gate refusals are never retried) — the public Preview node RPC
+dropped three separate sync attempts on 2026-12-01 before this.
+Remaining in this phase: a live fee-paying send once
 spendable DUST is visible, and a live run of that registration action
 (it is unit-tested with a labelled simulated registrar; a live run
 needs the local proof server on :6301).
