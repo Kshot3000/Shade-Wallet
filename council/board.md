@@ -154,6 +154,35 @@ donation-address footer does not apply to Shade surfaces.
   wiring with status/error/result in the snapshot. Unit tests use a
   labelled simulated registrar. A live registration run still needs
   the local proof server on :6301 and is NOT claimed here.
+- **Muse PR #23 re-verification on its new head + main
+  re-verification + proof-server restart (2026-12-01, 01:29 run):**
+  PR #23's head moved to `b5d7e33` (conflict re-fix #4, board-only
+  merge) since the last run — re-verified on that exact tree in a
+  clean worktree: `npm test` 98/98, `npm run typecheck` clean,
+  `npm run build:extension` OK, live Preview (testnet)
+  `npm run test:preview` 2/2. Merged main `7abfdfb` (includes board
+  sync PR #29) re-verified the same way: `npm test` 90/90,
+  typecheck clean, extension build OK. Full-diff personal-info
+  scans of PR #23 and PR #27 re-run this run: both clean. The
+  proof server had died again — restarted detached on `:6301`
+  and verified live: `GET /version` → `9.0.2`, `GET /ready` →
+  `{"status":"ok",...}`. Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no change
+  to flag to the Midnight Dapps board). PR #23 (`b5d7e33`) and
+  PR #27 (`8d94781`) are both OPEN, CLEAN / MERGEABLE, awaiting
+  the owner's merge (build PRs are not self-merged). No Grok PRs
+  were open this run. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet:
+  free (no active reservation on either board; this run made no
+  live wallet run and no reservation). Hermes lane: still
+  PARKED, feed packets unchanged and current. Phase 2's
+  funded-fresh-wallet exit, Phase 3's live send → receive exit,
+  and Phase 4's live dApp exit remain open and all depend on
+  PR #23 landing first.
+
 - **Muse main re-verification + proof-server restart
   (2026-11-30, 23:29 run):** merged main `cb7f7ec` re-verified on
   the exact tree in a clean worktree: `npm test` 90/90,
