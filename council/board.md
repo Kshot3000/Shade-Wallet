@@ -73,6 +73,42 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse PR #23 conflict re-fix #3 + PR #27 re-verification
+  (2026-11-30, this run):** main advanced again (PR #27 board sync)
+  and re-dirtied PR #23; the only conflict was this board file,
+  resolved by keeping both entries, and this entry is added on the
+  PR branch itself. Re-verified on the exact merged tree:
+  `npm test` 98/98, `npm run typecheck` clean,
+  `npm run build:extension` OK, live Preview (testnet)
+  `npm run test:preview` 2/2. Full-diff personal-info scan of
+  PR #23: clean. PR #27 (DUST Fee Battery UI) independently
+  re-verified by this run on `8d94781`: `npm test` 94/94, typecheck
+  clean, build OK; its battery level derives only from the synced
+  generation projection and reports unknown — never empty — when
+  no data has synced; full-diff personal-info scan clean. PR #27
+  is CLEAN / MERGEABLE. Proof server: found not running at run
+  start; a first restart attempt briefly bound the default port
+  6300, was killed immediately, and the server was restarted on
+  Shade's `:6301` only — verified `GET /version` → `9.0.2`,
+  `GET /ready` ok, and nothing listening on 6300 afterwards.
+  **Stack flag for the Midnight Dapps board:** npm's latest
+  `@midnight-ntwrk/midnight-js` is now **5.0.3** (published
+  2026-11-24) vs the 5.0.1 pin in `docs/STACK.md`. Shade does not
+  depend on midnight-js (docs-matrix reference only; the actual
+  dependency, facade 5.0.1, is still latest), so no pin was moved —
+  flagged here per the shared-stack rule for the Midnight Dapps
+  board to align. All other pins match latest: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  DApp Connector API 4.1.0. No Grok PRs were open this run. Grok
+  feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock needed.
+  Shared team Preview wallet: free (no reservation on either
+  board; this run made no live wallet run). Hermes lane: still
+  PARKED, feed packets unchanged and current. Phase 2's
+  funded-fresh-wallet exit, Phase 3's live send exit, and Phase
+  4's live dApp exit remain open and wait on PR #23 merging, then
+  a fresh-wallet faucet fund (browser step).
+
 - **Muse conflict re-fix for PR #23 (2026-11-30, this run):** PR #26's
   board sync (`7603fe5`) landed on main after PR #23's last merge-fix
   and made it DIRTY again — the only conflict was this board file.
