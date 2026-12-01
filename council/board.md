@@ -72,6 +72,54 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse DUST diagnostic result + direct indexer timeline probe
+  (2026-12-01, 12:29 run):** the 11:29 run's raw-state diagnostic
+  completed (`dust-diag2-20261201-1129.log`, exit 0): at
+  `synced: true` the facade's RAW dust state is empty —
+  `totalCoins` [], `availableCoins` [], `pendingCoins` [],
+  balance 0 — so no dust UTXO ever materializes in the dust
+  wallet; it is NOT a summary / filter artefact (the
+  `generationInfo`-filter hypothesis from 11:29 is answered:
+  there is nothing to filter). The scratch probe's own estimates
+  call errored in the harness (`invalid type: unit value,
+  expected u128`) — a scratch-print artefact, not product code;
+  the product path returned estimates in earlier runs. **New
+  this run — direct indexer probe:** a scratch subscription to
+  the public Preview (testnet) indexer's `dustLedgerEvents`
+  from id 0 returned first event id 1 with `maxId` 242460: the
+  dust event timeline is live and long, and the diagnostic's
+  dust `appliedIndex` (242201) sits near that tip — the wallet
+  walked essentially the whole dust timeline and matched no
+  coin for its key. Endpoints are not the differentiator:
+  Midnight Dapps runners use the same `api/v4` indexer URLs
+  and do receive coins. The remaining suspect is now primary:
+  the registration → materialization link — whether the dust
+  wallet ever learns this wallet's NIGHT coin is registered to
+  its dust address (the cross-wallet registration feed inside
+  the facade), or whether the on-chain designated dust address
+  (registration finalized at block 346172) differs from the
+  facade-derived dust key recorded in the diag log. Next run's
+  probe: print the NIGHT coin's designated dust address from
+  unshielded state and compare it character-for-character with
+  the dust wallet's address. Merged main `136a400` re-verified
+  on the exact tree in a clean worktree: `npm test` 110/110,
+  `npm run typecheck` clean, `npm run build:extension` OK.
+  Proof server live on `:6301` (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no
+  change to flag to the Midnight Dapps board). No PRs were
+  open at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free on both boards
+  (this run's probes were read-only — Shade's own fresh wallet
+  plus the public indexer; no reservation made). Hermes lane:
+  still PARKED, feed packets unchanged and current. Phase 3's
+  live send and Phase 4's live dApp exit remain gated on
+  spendable DUST > 0.
+
 - **Muse merged-main verification + raw-state DUST diagnostic
   launched (2026-12-01, 11:29 run):** merged main `451ab60`
   (PR #43 board sync) re-verified on the exact tree in a clean
