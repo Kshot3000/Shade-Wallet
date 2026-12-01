@@ -135,19 +135,22 @@ async function syncPreviewBalancesOnce(
     );
     const unshieldedPublicKey = PublicKey.fromKeyStore(unshieldedKeystore);
 
+    // Shielded/dust wallets are built from the wallet's seeds, never
+    // `startEmpty` — see the `openFacade` note in preview-send.ts for the
+    // measured placeholder-address defect that rule comes from.
     facade = await WalletFacade.init({
       configuration,
-      shielded: (resolved) => {
+      shielded: async (resolved) => {
         const Wallet = ShieldedWallet(resolved);
-        return Wallet.startEmpty(Wallet) as unknown as ShieldedWalletAPI<ShieldedKeysByEpoch>;
+        return (await Wallet.startWithSeed(roleSeeds.shielded)) as unknown as ShieldedWalletAPI<ShieldedKeysByEpoch>;
       },
       unshielded: (resolved) => {
         const Wallet = UnshieldedWallet(resolved);
         return Wallet.startWithPublicKey(unshieldedPublicKey);
       },
-      dust: (resolved) => {
+      dust: async (resolved) => {
         const Wallet = DustWallet(resolved);
-        return Wallet.startEmpty(Wallet) as unknown as DustWalletAPI<DustKeysByEpoch>;
+        return (await Wallet.startWithSeed(roleSeeds.dust)) as unknown as DustWalletAPI<DustKeysByEpoch>;
       },
     });
 

@@ -166,7 +166,7 @@ export async function executePreviewConnectorTransaction(
   report("starting");
 
   try {
-    facade = await openFacade(config, keystore);
+    facade = await openFacade(config, keystore, roleSeeds);
     await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
