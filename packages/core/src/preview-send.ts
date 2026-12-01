@@ -107,7 +107,7 @@ export async function sendUnshieldedPreview(
   report("starting");
 
   try {
-    facade = await openFacade(config, keystore);
+    facade = await openFacade(config, keystore, roleSeeds);
     await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
@@ -291,26 +291,43 @@ export function previewUnshieldedReceiver(encoded: string): UnshieldedAddress {
 
 export { lookupPreviewTransaction, waitForPreviewTransaction };
 
+/**
+ * Open a Preview WalletFacade whose shielded and dust wallets are built
+ * from the wallet's own seeds.
+ *
+ * The shielded and dust wallets must NOT be built with `startEmpty`:
+ * measured live on Preview (2026-12-01), a facade whose dust wallet was
+ * built with `startEmpty` reports a fixed, seed-independent dust address
+ * (the same for every mnemonic) even after `facade.start(seeds)`, and the
+ * shielded wallet likewise reports placeholder keys. DUST generation
+ * registered for the real wallet then accrues to an address the wallet
+ * never watches, so the spendable DUST balance stays at zero forever.
+ * Building both wallets with `startWithSeed` makes the facade's operative
+ * shielded/DUST addresses identical to the locally derived ones
+ * (`encodeWalletAddresses`), which the live regression test in
+ * `test-live/facade-addresses.test.ts` pins down.
+ */
 export async function openFacade(
   config: ReturnType<typeof buildPreviewSyncConfig>,
   keystore: UnshieldedKeystore,
+  walletSeeds: { shielded: Uint8Array; dust: Uint8Array },
 ): Promise<WalletFacade> {
   const txHistoryStorage = new InMemoryTransactionHistoryStorage(WalletEntrySchema, mergeWalletEntries);
   const configuration = previewFacadeConfiguration(config, txHistoryStorage);
   const unshieldedPublicKey = PublicKey.fromKeyStore(keystore);
   return WalletFacade.init({
     configuration,
-    shielded: (resolved) => {
+    shielded: async (resolved) => {
       const Wallet = ShieldedWallet(resolved);
-      return Wallet.startEmpty(Wallet) as unknown as ShieldedWalletAPI<ShieldedKeysByEpoch>;
+      return (await Wallet.startWithSeed(walletSeeds.shielded)) as unknown as ShieldedWalletAPI<ShieldedKeysByEpoch>;
     },
     unshielded: (resolved) => {
       const Wallet = UnshieldedWallet(resolved);
       return Wallet.startWithPublicKey(unshieldedPublicKey);
     },
-    dust: (resolved) => {
+    dust: async (resolved) => {
       const Wallet = DustWallet(resolved);
-      return Wallet.startEmpty(Wallet) as unknown as DustWalletAPI<DustKeysByEpoch>;
+      return (await Wallet.startWithSeed(walletSeeds.dust)) as unknown as DustWalletAPI<DustKeysByEpoch>;
     },
   });
 }
@@ -561,7 +578,7 @@ export async function estimateUnshieldedPreviewFee(
   let facade: WalletFacade | undefined;
   report("starting");
   try {
-    facade = await openFacade(config, keystore);
+    facade = await openFacade(config, keystore, roleSeeds);
     await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
