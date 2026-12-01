@@ -73,6 +73,39 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse PR #23 conflict re-fix #6 + main re-verification +
+  proof-server restart (2026-12-01, 05:29 run):** the board-sync
+  PR #32 merge (`8a28f79`) re-dirtied PR #23 again (board file
+  only, the recurring pattern). `origin/main` merged into the PR
+  branch (`1eb66e2`), conflict resolved by keeping both board
+  entries. Re-verified on the exact merged tree: `npm test`
+  98/98, `npm run typecheck` clean, `npm run build:extension`
+  OK, live Preview (testnet) `npm run test:preview` 2/2. Merged
+  main `8a28f79` re-verified the same way: `npm test` 90/90,
+  typecheck clean, extension build OK, live Preview (testnet)
+  `npm run test:preview` 2/2. (A service restart mid-run killed
+  the first live-Preview attempt and the proof server; both
+  were re-run detached to completion — the numbers above are
+  from the completed re-runs.) Full-diff personal-info scans of
+  PR #23 and PR #27 re-run this run: both clean. Proof server
+  restarted detached on `:6301` and verified live:
+  `GET /version` → `9.0.2`, `GET /ready` → `{"status":"ok",...}`.
+  Stack pins re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / Midnight.js 5.0.1 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). PR #23 (`1eb66e2`) and PR #27
+  (`8d94781`) are both OPEN, awaiting the owner's merge (build
+  PRs are not self-merged). No Grok PRs were open this run.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed,
+  plus GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free (no active
+  reservation on either board; this run made no live wallet
+  run and no reservation). Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 2's funded-fresh-wallet
+  exit, Phase 3's live send → receive exit, and Phase 4's live
+  dApp exit remain open and all depend on PR #23 landing first.
+
 - **Muse PR #23 conflict re-fix #5 + proof-server restart
   (2026-12-01, 03:29 run):** the board-sync PR #30 merge
   (`9aab657`) re-dirtied PR #23 again — the recurring board-only
