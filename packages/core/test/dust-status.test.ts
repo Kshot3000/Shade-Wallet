@@ -4,6 +4,7 @@ import {
   DUST_NIGHT_RATIO_PER_SUBUNIT,
   DUST_SUBUNITS_PER_UNIT,
   asDustNightUtxo,
+  dustBatteryLevel,
   formatDustAmount,
   registrationLabel,
   summarizeDustStatus,
@@ -105,5 +106,46 @@ describe("DUST status summarizer", () => {
       summarizeDustStatus({ nightCoins: [registeredCoin, unregisteredCoin] }).registration,
     ).toBe("mixed");
     expect(summarizeDustStatus({}).registration).toBe("no-night");
+  });
+});
+
+describe("DUST battery level", () => {
+  const gen = (percentToCap: number | null) => ({
+    generatedNow: "0",
+    maxCap: "100",
+    rate: null,
+    maxCapReachedAt: null,
+    etaToCapSeconds: null,
+    percentToCap,
+  });
+
+  it("reports unknown, never empty, when generation data has not synced", () => {
+    const level = dustBatteryLevel({ registration: "registered", generation: null });
+    expect(level.state).toBe("unknown");
+    expect(level.percent).toBeNull();
+  });
+
+  it("reports not-generating with no level for a wallet with no tNIGHT", () => {
+    const level = dustBatteryLevel({ registration: "no-night", generation: null });
+    expect(level.state).toBe("not-generating");
+    expect(level.percent).toBeNull();
+  });
+
+  it("reports not-generating for unregistered tNIGHT even with a projection", () => {
+    const level = dustBatteryLevel({ registration: "unregistered", generation: gen(0) });
+    expect(level.state).toBe("not-generating");
+    expect(level.percent).toBe(0);
+  });
+
+  it("classifies empty, charging, mixed, and full levels and clamps outliers", () => {
+    expect(dustBatteryLevel({ registration: "registered", generation: gen(0) }).state).toBe("empty");
+    expect(dustBatteryLevel({ registration: "registered", generation: gen(42.5) })).toMatchObject({
+      state: "charging",
+      percent: 42.5,
+    });
+    expect(dustBatteryLevel({ registration: "mixed", generation: gen(10) }).label).toMatch(/some tNIGHT/i);
+    expect(dustBatteryLevel({ registration: "registered", generation: gen(100) }).state).toBe("full");
+    expect(dustBatteryLevel({ registration: "registered", generation: gen(140) }).percent).toBe(100);
+    expect(dustBatteryLevel({ registration: "registered", generation: gen(-5) }).percent).toBe(0);
   });
 });
