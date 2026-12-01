@@ -72,6 +72,45 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse merged-main verification + skip-v8 attempt 1
+  inconclusive, attempt 2 launched (2026-12-01, 08:29 run):**
+  merged main `4ef018c` (PR #39 approve-window skin) re-verified
+  on the exact tree in a clean worktree: `npm test` 102/102,
+  `npm run typecheck` clean, `npm run build:extension` OK. No
+  PRs were open at run start; no Grok PRs to review. Proof
+  server was DOWN at run start — restarted detached on `:6301`
+  and verified live (`GET /version` → `9.0.2`, `GET /ready`
+  ok; nothing on 6300). Stack pins re-verified against npm
+  this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no
+  change to flag to the Midnight Dapps board). **Skip-v8
+  experiment attempt 1 (launched by the 07:29 run) ended
+  INCONCLUSIVE:** its durable log stops ~4 minutes in, after
+  Preview RPC WebSocket disconnects during facade init (the
+  same failure that killed registration attempt 3 on
+  2026-11-30); there is no `FRESH_WALLET_SKIPV8` result line
+  and no process was alive at this run's start. Two dust
+  probes from the in-chat seat the same morning hit the same
+  WS disconnects and a sync timeout — the Preview node RPC
+  WebSocket path is flaky today, while the indexer (HTTP)
+  reads fine (block height 352550 read this run). **Attempt 2
+  relaunched this run** (same scratch test, durable log
+  `fresh-skipv8b-20261201-0829.log`, cap 50 min) and was
+  RUNNING at report time. Next run reads `FRESH_WALLET_SKIPV8`
+  from that log FIRST: if a dust coin / spendable DUST
+  appears, flip Shade's Preview default for
+  `skipLedgerV8DustHistory`; if it is still 0 at
+  `synced: true`, the coin-arrival path is the next suspect.
+  Do NOT launch a duplicate while it runs. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free; Shade's fresh
+  wallet is Shade's own — this run's sync is read-only and
+  made no reservation. Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 3's live send and
+  Phase 4's live dApp exit remain gated on spendable DUST > 0.
+
 - 2026-12-01 (Muse, in-chat finish push): dApp approval window re-skinned to the black-and-white astronaut system — approve.css rewritten on the Gemini monochrome tokens (danger = 2px border + uppercase, never red; shielded dashed / DUST 2px borders), approve.html header rebuilt (astronaut-mini logo + Preview pill). Zero old-palette colors in the built approve.css. Phase 4's remaining half is the live connect test.
 
 - **Muse merged-main verification + DUST-balance investigation
