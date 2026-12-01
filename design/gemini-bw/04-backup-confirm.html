@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backup — Confirm Phrase — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked><input type="radio" name="screen-state" id="s-2" class="state-radio"><input type="radio" name="screen-state" id="s-3" class="state-radio">
+    <nav class="state-bar" aria-label="Screen state preview">
+  <span class="state-bar-title">04 · Backup Confirm</span>
+  <label for="s-1" class="state-pill">Empty</label><label for="s-2" class="state-pill">Wrong Word</label><label for="s-3" class="state-pill">Valid</label>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Type the missing words</h1>
+  <span class="subhead-step">Step 3 of 3</span>
+</div>
+<div class="popup-body">
+  <p class="body-text">Enter words #6, #12, and #18 from your 24-word recovery phrase to confirm your backup.</p>
+  <div class="field">
+    <label class="field-label"><span>Word #6</span><span class="muted mono">#5 linen · #7 beacon</span></label>
+    <input type="text" class="input mono" value="" placeholder="Type word #6" readonly>
+  </div>
+  <div class="field">
+    <label class="field-label"><span>Word #12</span><span class="muted mono">#11 anchor · #13 copper</span></label>
+    <input type="text" class="input mono" value="" placeholder="Type word #12" readonly>
+    
+  </div>
+  <div class="field">
+    <label class="field-label"><span>Word #18</span><span class="muted mono">#17 lantern · #19 pebble</span></label>
+    <input type="text" class="input mono" value="" placeholder="Type word #18" readonly>
+  </div>
+</div>
+<footer class="popup-footer">
+  <button type="button" disabled class="btn btn-primary is-disabled">Confirm</button>
+</footer>
+</main><main class="popup state-view" data-view="2">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Type the missing words</h1>
+  <span class="subhead-step">Step 3 of 3</span>
+</div>
+<div class="popup-body">
+  <p class="body-text">Enter words #6, #12, and #18 from your 24-word recovery phrase to confirm your backup.</p>
+  <div class="field">
+    <label class="field-label"><span>Word #6</span><span class="muted mono">#5 linen · #7 beacon</span></label>
+    <input type="text" class="input mono" value="quartz" placeholder="Type word #6" readonly>
+  </div>
+  <div class="field">
+    <label class="field-label"><span>Word #12</span><span class="muted mono">#11 anchor · #13 copper</span></label>
+    <input type="text" class="input mono is-error" value="glacial" placeholder="Type word #12" readonly>
+    <div class="field-msg is-error"><svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg><span>Word #12 doesn&#39;t match your recovery phrase.</span></div>
+  </div>
+  <div class="field">
+    <label class="field-label"><span>Word #18</span><span class="muted mono">#17 lantern · #19 pebble</span></label>
+    <input type="text" class="input mono" value="compass" placeholder="Type word #18" readonly>
+  </div>
+</div>
+<footer class="popup-footer">
+  <button type="button" disabled class="btn btn-primary is-disabled">Confirm</button>
+</footer>
+</main><main class="popup state-view" data-view="3">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Type the missing words</h1>
+  <span class="subhead-step">Step 3 of 3</span>
+</div>
+<div class="popup-body">
+  <p class="body-text">Enter words #6, #12, and #18 from your 24-word recovery phrase to confirm your backup.</p>
+  <div class="field">
+    <label class="field-label"><span>Word #6</span><span class="muted mono">#5 linen · #7 beacon</span></label>
+    <input type="text" class="input mono" value="quartz" placeholder="Type word #6" readonly>
+  </div>
+  <div class="field">
+    <label class="field-label"><span>Word #12</span><span class="muted mono">#11 anchor · #13 copper</span></label>
+    <input type="text" class="input mono" value="glacier" placeholder="Type word #12" readonly>
+    
+  </div>
+  <div class="field">
+    <label class="field-label"><span>Word #18</span><span class="muted mono">#17 lantern · #19 pebble</span></label>
+    <input type="text" class="input mono" value="compass" placeholder="Type word #18" readonly>
+  </div>
+</div>
+<footer class="popup-footer">
+  <button type="button" class="btn btn-primary">Confirm</button>
+</footer>
+</main>
+  </div>
+</body>
+</html>

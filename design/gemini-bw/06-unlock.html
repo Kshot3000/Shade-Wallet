@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unlock — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked><input type="radio" name="screen-state" id="s-2" class="state-radio"><input type="radio" name="screen-state" id="s-3" class="state-radio">
+    <nav class="state-bar" aria-label="Screen state preview">
+  <span class="state-bar-title">06 · Unlock</span>
+  <label for="s-1" class="state-pill">Default</label><label for="s-2" class="state-pill">Error</label><label for="s-3" class="state-pill">Loading</label>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body centered" style="gap:16px;align-items:stretch;text-align:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:4px;">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" width="56" height="56" role="img" aria-label="Shade Wallet emblem"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <h1 class="title-lg">Welcome back</h1>
+    <p class="caption">Enter your password to unlock Shade Wallet.</p>
+  </div>
+  <div class="field" style="text-align:left;">
+    <label class="field-label">Password</label>
+    <div class="input-wrap">
+      <input type="password" class="input input-has-right" value="" placeholder="Enter password" readonly>
+      <button type="button" class="input-eye-btn" aria-label="Show password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    
+  </div>
+  <p class="caption muted">Auto-locks after 15 minutes idle.</p>
+</div>
+<footer class="popup-footer borderless">
+  <button type="button" class="btn btn-primary">Unlock</button>
+</footer>
+</main><main class="popup state-view" data-view="2">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body centered" style="gap:16px;align-items:stretch;text-align:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:4px;">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" width="56" height="56" role="img" aria-label="Shade Wallet emblem"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <h1 class="title-lg">Welcome back</h1>
+    <p class="caption">Enter your password to unlock Shade Wallet.</p>
+  </div>
+  <div class="field" style="text-align:left;">
+    <label class="field-label">Password</label>
+    <div class="input-wrap">
+      <input type="password" class="input input-has-right is-error" value="wrongpass" placeholder="Enter password" readonly>
+      <button type="button" class="input-eye-btn" aria-label="Show password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div class="field-msg is-error"><svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg><span>Incorrect password.</span></div>
+  </div>
+  <p class="caption muted">Auto-locks after 15 minutes idle.</p>
+</div>
+<footer class="popup-footer borderless">
+  <button type="button" class="btn btn-primary">Unlock</button>
+</footer>
+</main><main class="popup state-view" data-view="3">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body centered" style="gap:14px;">
+  <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" width="96" height="96" role="img" aria-label="Astronaut floating while unlocking"><!-- Tether cord curving to bottom-left -->
+    <path d="M30 58 C18 62 14 75 6 84" fill="none" stroke="#B3B3B3" stroke-width="1.75" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>
+    <!-- Subtle floating star dots -->
+    <circle cx="16" cy="24" r="1.4" fill="#FFFFFF"/>
+    <circle cx="82" cy="22" r="1.1" fill="#B3B3B3"/>
+    <circle cx="80" cy="76" r="1.3" fill="#FFFFFF"/>
+    <!-- Tilted zero-G astronaut -->
+    <g transform="rotate(-12 50 48)">
+      <!-- Backpack -->
+      <rect x="27" y="45" width="11" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+      <!-- Arms floating outward -->
+      <path d="M36 53 C28 49 23 44 21 39" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <path d="M36 53 C28 49 23 44 21 39" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M62 53 C70 50 75 53 79 58" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <path d="M62 53 C70 50 75 53 79 58" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+      <!-- Bent floating legs -->
+      <path d="M43 69 C41 76 37 80 34 83" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M43 69 C41 76 37 80 34 83" fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+      <path d="M55 69 C57 76 62 79 66 80" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M55 69 C57 76 62 79 66 80" fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+      <!-- Torso -->
+      <rect x="36" y="47" width="26" height="23" rx="9.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+      <rect x="43" y="54" width="12" height="6.5" rx="2" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+      <!-- Helmet -->
+      <rect x="26" y="25" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="68" y="25" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="49" cy="30" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+      <rect x="37" y="21" width="24" height="17" rx="8.5" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+      <circle cx="43.5" cy="27.5" r="1.8" fill="#FFFFFF"/>
+      <circle cx="53" cy="32.5" r="1.1" fill="#FFFFFF"/>
+    </g></svg>
+  <h1 class="title-md">Unlocking vault…</h1>
+  <p class="caption">Decrypting your local wallet on this device.</p>
+</div>
+<footer class="popup-footer borderless">
+  <button type="button" disabled class="btn btn-primary is-disabled">Unlocking…</button>
+</footer>
+</main>
+  </div>
+</body>
+</html>

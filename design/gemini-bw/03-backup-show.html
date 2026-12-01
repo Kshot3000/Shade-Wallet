@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backup — Recovery Phrase — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked><input type="radio" name="screen-state" id="s-2" class="state-radio"><input type="radio" name="screen-state" id="s-3" class="state-radio">
+    <nav class="state-bar" aria-label="Screen state preview">
+  <span class="state-bar-title">03 · Backup Show</span>
+  <label for="s-1" class="state-pill">Hidden</label><label for="s-2" class="state-pill">Revealed</label><label for="s-3" class="state-pill">Checked</label>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Recovery phrase</h1>
+  <span class="subhead-step">Step 2 of 3</span>
+</div>
+<div class="popup-body" style="gap:10px;">
+  <div class="notice" style="align-items:center;">
+    <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+    <span style="flex:1;">Anyone with these 24 words owns your wallet. Shade can never recover them.</span>
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" width="44" height="44" aria-hidden="true"><!-- Backpack -->
+    <rect x="25" y="47" width="11" height="21" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Helmet -->
+    <rect x="24" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="30" r="19.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35.5" y="21" width="25" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="42.5" cy="27.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="52" cy="33" r="1.1" fill="#FFFFFF"/>
+    <!-- Recovery phrase card held in front -->
+    <rect x="31" y="53" width="34" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="37" y1="59" x2="46" y2="59" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="50" y1="59" x2="59" y2="59" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="64" x2="45" y2="64" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="49" y1="64" x2="59" y2="64" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="69" x2="51" y2="69" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Gloved hands gripping sides of card -->
+    <circle cx="31" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="65" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/></svg>
+  </div>
+  <div class="seed-shell">
+  <div class="seed-grid is-blurred"><div class="seed-word"><span class="seed-num">1</span><span class="seed-text">orbit</span></div><div class="seed-word"><span class="seed-num">2</span><span class="seed-text">velvet</span></div><div class="seed-word"><span class="seed-num">3</span><span class="seed-text">canyon</span></div><div class="seed-word"><span class="seed-num">4</span><span class="seed-text">harbor</span></div><div class="seed-word"><span class="seed-num">5</span><span class="seed-text">linen</span></div><div class="seed-word"><span class="seed-num">6</span><span class="seed-text">quartz</span></div><div class="seed-word"><span class="seed-num">7</span><span class="seed-text">beacon</span></div><div class="seed-word"><span class="seed-num">8</span><span class="seed-text">timber</span></div><div class="seed-word"><span class="seed-num">9</span><span class="seed-text">meadow</span></div><div class="seed-word"><span class="seed-num">10</span><span class="seed-text">signal</span></div><div class="seed-word"><span class="seed-num">11</span><span class="seed-text">anchor</span></div><div class="seed-word"><span class="seed-num">12</span><span class="seed-text">glacier</span></div><div class="seed-word"><span class="seed-num">13</span><span class="seed-text">copper</span></div><div class="seed-word"><span class="seed-num">14</span><span class="seed-text">summit</span></div><div class="seed-word"><span class="seed-num">15</span><span class="seed-text">ripple</span></div><div class="seed-word"><span class="seed-num">16</span><span class="seed-text">fossil</span></div><div class="seed-word"><span class="seed-num">17</span><span class="seed-text">lantern</span></div><div class="seed-word"><span class="seed-num">18</span><span class="seed-text">compass</span></div><div class="seed-word"><span class="seed-num">19</span><span class="seed-text">pebble</span></div><div class="seed-word"><span class="seed-num">20</span><span class="seed-text">cinder</span></div><div class="seed-word"><span class="seed-num">21</span><span class="seed-text">voyage</span></div><div class="seed-word"><span class="seed-num">22</span><span class="seed-text">horizon</span></div><div class="seed-word"><span class="seed-num">23</span><span class="seed-text">silver</span></div><div class="seed-word"><span class="seed-num">24</span><span class="seed-text">zenith</span></div></div>
+  <div class="seed-overlay">
+  <p class="caption" style="color:#FFFFFF;font-weight:600;">Make sure no one is looking at your screen.</p>
+  <button type="button" class="btn btn-primary btn-sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Tap to reveal</span></button>
+</div>
+</div>
+  <label class="checkbox-row" style="margin-top:2px;">
+    <span class="checkbox-box" aria-hidden="true"></span>
+    <span>I saved my phrase somewhere safe</span>
+  </label>
+</div>
+<footer class="popup-footer">
+  <button type="button" disabled class="btn btn-primary is-disabled">Continue</button>
+</footer>
+</main><main class="popup state-view" data-view="2">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Recovery phrase</h1>
+  <span class="subhead-step">Step 2 of 3</span>
+</div>
+<div class="popup-body" style="gap:10px;">
+  <div class="notice" style="align-items:center;">
+    <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+    <span style="flex:1;">Anyone with these 24 words owns your wallet. Shade can never recover them.</span>
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" width="44" height="44" aria-hidden="true"><!-- Backpack -->
+    <rect x="25" y="47" width="11" height="21" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Helmet -->
+    <rect x="24" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="30" r="19.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35.5" y="21" width="25" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="42.5" cy="27.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="52" cy="33" r="1.1" fill="#FFFFFF"/>
+    <!-- Recovery phrase card held in front -->
+    <rect x="31" y="53" width="34" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="37" y1="59" x2="46" y2="59" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="50" y1="59" x2="59" y2="59" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="64" x2="45" y2="64" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="49" y1="64" x2="59" y2="64" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="69" x2="51" y2="69" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Gloved hands gripping sides of card -->
+    <circle cx="31" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="65" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/></svg>
+  </div>
+  <div class="seed-shell">
+  <div class="seed-grid"><div class="seed-word"><span class="seed-num">1</span><span class="seed-text">orbit</span></div><div class="seed-word"><span class="seed-num">2</span><span class="seed-text">velvet</span></div><div class="seed-word"><span class="seed-num">3</span><span class="seed-text">canyon</span></div><div class="seed-word"><span class="seed-num">4</span><span class="seed-text">harbor</span></div><div class="seed-word"><span class="seed-num">5</span><span class="seed-text">linen</span></div><div class="seed-word"><span class="seed-num">6</span><span class="seed-text">quartz</span></div><div class="seed-word"><span class="seed-num">7</span><span class="seed-text">beacon</span></div><div class="seed-word"><span class="seed-num">8</span><span class="seed-text">timber</span></div><div class="seed-word"><span class="seed-num">9</span><span class="seed-text">meadow</span></div><div class="seed-word"><span class="seed-num">10</span><span class="seed-text">signal</span></div><div class="seed-word"><span class="seed-num">11</span><span class="seed-text">anchor</span></div><div class="seed-word"><span class="seed-num">12</span><span class="seed-text">glacier</span></div><div class="seed-word"><span class="seed-num">13</span><span class="seed-text">copper</span></div><div class="seed-word"><span class="seed-num">14</span><span class="seed-text">summit</span></div><div class="seed-word"><span class="seed-num">15</span><span class="seed-text">ripple</span></div><div class="seed-word"><span class="seed-num">16</span><span class="seed-text">fossil</span></div><div class="seed-word"><span class="seed-num">17</span><span class="seed-text">lantern</span></div><div class="seed-word"><span class="seed-num">18</span><span class="seed-text">compass</span></div><div class="seed-word"><span class="seed-num">19</span><span class="seed-text">pebble</span></div><div class="seed-word"><span class="seed-num">20</span><span class="seed-text">cinder</span></div><div class="seed-word"><span class="seed-num">21</span><span class="seed-text">voyage</span></div><div class="seed-word"><span class="seed-num">22</span><span class="seed-text">horizon</span></div><div class="seed-word"><span class="seed-num">23</span><span class="seed-text">silver</span></div><div class="seed-word"><span class="seed-num">24</span><span class="seed-text">zenith</span></div></div>
+  
+</div>
+  <label class="checkbox-row" style="margin-top:2px;">
+    <span class="checkbox-box" aria-hidden="true"></span>
+    <span>I saved my phrase somewhere safe</span>
+  </label>
+</div>
+<footer class="popup-footer">
+  <button type="button" disabled class="btn btn-primary is-disabled">Continue</button>
+</footer>
+</main><main class="popup state-view" data-view="3">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Recovery phrase</h1>
+  <span class="subhead-step">Step 2 of 3</span>
+</div>
+<div class="popup-body" style="gap:10px;">
+  <div class="notice" style="align-items:center;">
+    <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+    <span style="flex:1;">Anyone with these 24 words owns your wallet. Shade can never recover them.</span>
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" width="44" height="44" aria-hidden="true"><!-- Backpack -->
+    <rect x="25" y="47" width="11" height="21" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Helmet -->
+    <rect x="24" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="25" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="30" r="19.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35.5" y="21" width="25" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="42.5" cy="27.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="52" cy="33" r="1.1" fill="#FFFFFF"/>
+    <!-- Recovery phrase card held in front -->
+    <rect x="31" y="53" width="34" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="37" y1="59" x2="46" y2="59" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="50" y1="59" x2="59" y2="59" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="64" x2="45" y2="64" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="49" y1="64" x2="59" y2="64" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="37" y1="69" x2="51" y2="69" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Gloved hands gripping sides of card -->
+    <circle cx="31" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="65" cy="64" r="4" fill="#000000" stroke="#FFFFFF" stroke-width="2"/></svg>
+  </div>
+  <div class="seed-shell">
+  <div class="seed-grid"><div class="seed-word"><span class="seed-num">1</span><span class="seed-text">orbit</span></div><div class="seed-word"><span class="seed-num">2</span><span class="seed-text">velvet</span></div><div class="seed-word"><span class="seed-num">3</span><span class="seed-text">canyon</span></div><div class="seed-word"><span class="seed-num">4</span><span class="seed-text">harbor</span></div><div class="seed-word"><span class="seed-num">5</span><span class="seed-text">linen</span></div><div class="seed-word"><span class="seed-num">6</span><span class="seed-text">quartz</span></div><div class="seed-word"><span class="seed-num">7</span><span class="seed-text">beacon</span></div><div class="seed-word"><span class="seed-num">8</span><span class="seed-text">timber</span></div><div class="seed-word"><span class="seed-num">9</span><span class="seed-text">meadow</span></div><div class="seed-word"><span class="seed-num">10</span><span class="seed-text">signal</span></div><div class="seed-word"><span class="seed-num">11</span><span class="seed-text">anchor</span></div><div class="seed-word"><span class="seed-num">12</span><span class="seed-text">glacier</span></div><div class="seed-word"><span class="seed-num">13</span><span class="seed-text">copper</span></div><div class="seed-word"><span class="seed-num">14</span><span class="seed-text">summit</span></div><div class="seed-word"><span class="seed-num">15</span><span class="seed-text">ripple</span></div><div class="seed-word"><span class="seed-num">16</span><span class="seed-text">fossil</span></div><div class="seed-word"><span class="seed-num">17</span><span class="seed-text">lantern</span></div><div class="seed-word"><span class="seed-num">18</span><span class="seed-text">compass</span></div><div class="seed-word"><span class="seed-num">19</span><span class="seed-text">pebble</span></div><div class="seed-word"><span class="seed-num">20</span><span class="seed-text">cinder</span></div><div class="seed-word"><span class="seed-num">21</span><span class="seed-text">voyage</span></div><div class="seed-word"><span class="seed-num">22</span><span class="seed-text">horizon</span></div><div class="seed-word"><span class="seed-num">23</span><span class="seed-text">silver</span></div><div class="seed-word"><span class="seed-num">24</span><span class="seed-text">zenith</span></div></div>
+  
+</div>
+  <label class="checkbox-row" style="margin-top:2px;">
+    <span class="checkbox-box is-checked" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <span>I saved my phrase somewhere safe</span>
+  </label>
+</div>
+<footer class="popup-footer">
+  <button type="button" class="btn btn-primary">Continue</button>
+</footer>
+</main>
+  </div>
+</body>
+</html>

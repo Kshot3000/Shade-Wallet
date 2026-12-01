@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dApp Approval — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked><input type="radio" name="screen-state" id="s-2" class="state-radio"><input type="radio" name="screen-state" id="s-3" class="state-radio"><input type="radio" name="screen-state" id="s-4" class="state-radio">
+    <nav class="state-bar" aria-label="Screen state preview">
+  <span class="state-bar-title">10 · dApp Approval</span>
+  <label for="s-1" class="state-pill">Connect</label><label for="s-2" class="state-pill">Shielded</label><label for="s-3" class="state-pill">Malicious</label><label for="s-4" class="state-pill">Sign Tx</label>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body" style="gap:10px;">
+  <div class="site-badge">
+    <div class="site-favicon">PF</div>
+    <div style="min-width:0;flex:1;">
+      <div style="font-weight:700;font-size:14px;color:#FFFFFF;">preview-faucet.midnight.example</div>
+      <div class="caption muted">Connection request · Preview (testnet)</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;padding:2px 2px;">
+    <svg viewBox="0 0 108 96" xmlns="http://www.w3.org/2000/svg" width="74" height="66" role="img" aria-label="Astronaut pointing at warning triangle"><!-- Backpack -->
+    <rect x="15" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="26" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="39" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="23" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm pointing toward warning triangle -->
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="14" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="55" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="36.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="24.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="31" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- Warning triangle -->
+    <path d="M84 26 L101 56 C102 57.8 100.7 60 98.6 60 L69.4 60 C67.3 60 66 57.8 67 56 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <line x1="84" y1="37" x2="84" y2="48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="53.5" r="1.6" fill="#FFFFFF"/></svg>
+    <div>
+      <div class="title-md">Connect to this site?</div>
+      <p class="caption">Review what this site can see before approving.</p>
+    </div>
+  </div>
+
+  <div class="micro-label">THIS SITE IS ASKING TO:</div>
+  <div class="perm-list">
+    <div class="perm-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>See your unshielded address</span></div>
+    <div class="perm-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>See your unshielded balance</span></div>
+  </div>
+
+  <p class="caption muted" style="margin-top:auto;">Connecting never moves funds without a separate sign approval.</p>
+</div>
+<footer class="popup-footer row">
+  <button type="button" class="btn btn-secondary">Reject</button>
+  <button type="button" class="btn btn-primary">Approve</button>
+</footer>
+</main><main class="popup state-view" data-view="2">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body" style="gap:10px;">
+  <div class="site-badge">
+    <div class="site-favicon">DV</div>
+    <div style="min-width:0;flex:1;">
+      <div style="font-weight:700;font-size:14px;color:#FFFFFF;">demo-voting.midnight.example</div>
+      <div class="caption muted">Connection request · Preview (testnet)</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;">
+    <svg viewBox="0 0 108 96" xmlns="http://www.w3.org/2000/svg" width="72" height="64" role="img" aria-label="Astronaut pointing at warning triangle"><!-- Backpack -->
+    <rect x="15" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="26" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="39" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="23" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm pointing toward warning triangle -->
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="14" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="55" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="36.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="24.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="31" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- Warning triangle -->
+    <path d="M84 26 L101 56 C102 57.8 100.7 60 98.6 60 L69.4 60 C67.3 60 66 57.8 67 56 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <line x1="84" y1="37" x2="84" y2="48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="53.5" r="1.6" fill="#FFFFFF"/></svg>
+    <div>
+      <div class="title-md">Shielded access requested</div>
+      <p class="caption">This site is requesting private account visibility.</p>
+    </div>
+  </div>
+
+  <div class="micro-label">THIS SITE IS ASKING TO:</div>
+  <div class="perm-list">
+    <div class="perm-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>See your unshielded address</span></div>
+    <div class="perm-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>See your unshielded balance</span></div>
+    <div class="perm-row is-warning"><svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg><span>Share SHIELDED information — this reduces your privacy</span></div>
+  </div>
+</div>
+<footer class="popup-footer row">
+  <button type="button" class="btn btn-secondary">Reject</button>
+  <button type="button" class="btn btn-primary">Approve</button>
+</footer>
+</main><main class="popup state-view" data-view="3">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body" style="gap:10px;">
+  <div class="notice-inverted" role="alert">
+    <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+    <span>This site is asking for more than it needs.</span>
+  </div>
+
+  <div class="site-badge">
+    <div class="site-favicon">??</div>
+    <div style="min-width:0;flex:1;">
+      <div style="font-weight:700;font-size:14px;color:#FFFFFF;">claim-airdrop-fast.example</div>
+      <div class="caption muted">Unverified origin · Preview (testnet)</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;">
+    <svg viewBox="0 0 108 96" xmlns="http://www.w3.org/2000/svg" width="70" height="62" role="img" aria-label="Astronaut pointing at warning triangle"><!-- Backpack -->
+    <rect x="15" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="26" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="39" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="23" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm pointing toward warning triangle -->
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="14" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="55" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="36.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="24.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="31" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- Warning triangle -->
+    <path d="M84 26 L101 56 C102 57.8 100.7 60 98.6 60 L69.4 60 C67.3 60 66 57.8 67 56 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <line x1="84" y1="37" x2="84" y2="48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="53.5" r="1.6" fill="#FFFFFF"/></svg>
+    <p class="caption" style="color:#FFFFFF;">Only approve if you fully trust this site. Rejecting is safe.</p>
+  </div>
+
+  <div class="micro-label">THIS SITE IS ASKING TO:</div>
+  <div class="perm-list">
+    <div class="perm-row is-warning"><svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg><span>Share SHIELDED information — this reduces your privacy</span></div>
+    <div class="perm-row is-warning"><svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg><span>View full shielded transaction history</span></div>
+  </div>
+</div>
+<footer class="popup-footer row">
+  <button type="button" class="btn btn-secondary" style="border-color:#FFFFFF;border-width:1.5px;">Reject</button>
+  <button type="button" class="btn btn-primary">Approve</button>
+</footer>
+</main><main class="popup state-view" data-view="4">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="popup-body" style="gap:10px;">
+  <div class="site-badge">
+    <div class="site-favicon">DV</div>
+    <div style="min-width:0;flex:1;">
+      <div style="font-weight:700;font-size:14px;color:#FFFFFF;">demo-voting.midnight.example</div>
+      <div class="caption muted">Sign transaction · Preview (testnet)</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;">
+    <svg viewBox="0 0 108 96" xmlns="http://www.w3.org/2000/svg" width="68" height="60" role="img" aria-label="Astronaut pointing at warning triangle"><!-- Backpack -->
+    <rect x="15" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="26" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="39" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="23" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm pointing toward warning triangle -->
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="14" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="55" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="36.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="24.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="31" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- Warning triangle -->
+    <path d="M84 26 L101 56 C102 57.8 100.7 60 98.6 60 L69.4 60 C67.3 60 66 57.8 67 56 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <line x1="84" y1="37" x2="84" y2="48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="53.5" r="1.6" fill="#FFFFFF"/></svg>
+    <div>
+      <div class="title-md">Review transaction</div>
+      <p class="caption">Check exact amounts and recipient before signing.</p>
+    </div>
+  </div>
+
+  <div class="kv-list">
+    <div class="kv-row">
+      <span class="kv-key">Sending</span>
+      <span class="kv-val">150.000000 tNIGHT</span>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">Balance mode</span>
+      <span class="kv-val" style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Unshielded</span></span>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">To</span>
+      <span class="kv-val mono">mn_preview_unsh1x4r9…7m2k</span>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">Network</span>
+      <span class="kv-val">Preview (testnet)</span>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">Network fee</span>
+      <span class="kv-val battery-inline"><span class="battery-mini-shell" aria-hidden="true"><span class="battery-mini-body"><span class="battery-mini-fill" style="width:35%;"></span></span><span class="battery-mini-cap"></span></span><span>0.21 DUST</span></span>
+    </div>
+  </div>
+</div>
+<footer class="popup-footer row">
+  <button type="button" class="btn btn-secondary">Reject</button>
+  <button type="button" class="btn btn-primary">Approve</button>
+</footer>
+</main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Shade Wallet</title>
+  <link rel="stylesheet" href="shade-wallet.css">
+</head>
+<body>
+  <div class="spec-stage">
+    <input type="radio" name="screen-state" id="s-1" class="state-radio" checked><input type="radio" name="screen-state" id="s-2" class="state-radio">
+    <nav class="state-bar" aria-label="Screen state preview">
+  <span class="state-bar-title">11 · Settings</span>
+  <label for="s-1" class="state-pill">Settings</label><label for="s-2" class="state-pill">Remove Confirm</label>
+</nav>
+    <main class="popup state-view" data-view="1">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Settings</h1>
+</div>
+<div class="popup-body" style="gap:12px;">
+  <div class="settings-group">
+    <span class="micro-label">NETWORK</span>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg>
+          <div>
+            <div class="settings-row-title">Preview (testnet)</div>
+            <div class="settings-row-sub">Active network</div>
+          </div>
+        </div>
+        <span class="badge-locked"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Locked</span></span>
+      </div>
+      <div class="settings-row is-disabled" aria-disabled="true">
+        <div class="settings-row-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <div>
+            <div class="settings-row-title">Mainnet (gated) — not available yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <span class="micro-label">SECURITY</span>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <div class="settings-row-title">Lock now</div>
+        </div>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <span class="micro-label">CONNECTED SITES</span>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-title mono" style="font-size:12px;">preview-faucet.midnight.example</div>
+        <button type="button" class="btn btn-secondary btn-sm">Revoke</button>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-title mono" style="font-size:12px;">demo-voting.midnight.example</div>
+        <button type="button" class="btn btn-secondary btn-sm">Revoke</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <span class="micro-label">ABOUT</span>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-title">Shade Wallet — Preview build</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <span class="micro-label">DANGER ZONE</span>
+    <button type="button" class="btn btn-danger-outline"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Remove wallet from this device</span></button>
+  </div>
+</div>
+</main><main class="popup state-view" data-view="2">
+<header class="header">
+  
+  <div class="header-brand">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" class="header-logo" aria-hidden="true"><rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/></svg>
+    <span class="header-wordmark">Shade Wallet</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2;">
+    <span class="testnet-pill"><span class="testnet-pill-dot"></span>Preview (testnet)</span>
+    
+  </div>
+</header>
+<div class="subhead">
+  <button type="button" class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 class="subhead-title">Remove wallet?</h1>
+</div>
+<div class="popup-body centered" style="gap:14px;">
+  <svg viewBox="0 0 108 96" xmlns="http://www.w3.org/2000/svg" width="92" height="82" role="img" aria-label="Astronaut pointing at warning triangle"><!-- Backpack -->
+    <rect x="15" y="48" width="10" height="20" rx="4" fill="#111111" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Legs -->
+    <rect x="26" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="39" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Torso -->
+    <rect x="23" y="49" width="27" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <!-- Left arm -->
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25 56 C19 60 19 66 22 70" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Right arm pointing toward warning triangle -->
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 55 C56 54 61 52 66 49" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="14" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="55" y="26" width="4" height="10" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="36.5" cy="31" r="19" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="24.5" y="22" width="24" height="17.5" rx="8.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="31" cy="28.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.5" cy="33.5" r="1.1" fill="#FFFFFF"/>
+    <!-- Warning triangle -->
+    <path d="M84 26 L101 56 C102 57.8 100.7 60 98.6 60 L69.4 60 C67.3 60 66 57.8 67 56 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.25" stroke-linejoin="round"/>
+    <line x1="84" y1="37" x2="84" y2="48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="84" cy="53.5" r="1.6" fill="#FFFFFF"/></svg>
+  <h2 class="title-md">Remove wallet from this device</h2>
+  <div class="notice" style="text-align:left;">
+    <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+    <span>This deletes your encrypted local vault from this browser. Without your 24-word recovery phrase, your wallet cannot be restored.</span>
+  </div>
+  <p class="caption muted">Your Preview (testnet) balances on-chain are unaffected, but local keys will be erased.</p>
+</div>
+<footer class="popup-footer row">
+  <button type="button" class="btn btn-secondary">Cancel</button>
+  <button type="button" class="btn btn-primary">Remove wallet</button>
+</footer>
+</main>
+  </div>
+</body>
+</html>
