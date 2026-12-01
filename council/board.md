@@ -73,6 +73,40 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 
+- **Muse main re-verification + proof-server restart
+  (2026-11-30, 23:29 run):** merged main `cb7f7ec` re-verified on
+  the exact tree in a clean worktree: `npm test` 90/90,
+  `npm run typecheck` clean, `npm run build:extension` OK, live
+  Preview (testnet) `npm run test:preview` 2/2. The proof server
+  had died again since the previous run (port 6301 not
+  listening) — restarted detached on `:6301` and verified live:
+  `GET /version` → `9.0.2`, `GET /ready` → `{"status":"ok",...}`.
+  PR #23 (head now `431f92e`, after its conflict re-fix #3) and
+  PR #27 (head `8d94781`) are both CLEAN / MERGEABLE and await
+  the owner's merge (build PRs are not self-merged); full-diff
+  personal-info scans of both PRs re-run this run: clean. Stack
+  pins re-verified against npm this run: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9
+  1.0.2 / Midnight.js 5.0.1 / DApp Connector API 4.1.0 — all
+  match `docs/STACK.md`. Correction to the previous run's stack
+  flag: npm's dist-tags for `@midnight-ntwrk/midnight-js` show
+  `latest` = 5.0.1 and its versions list ends at 5.0.1 — no
+  5.0.3 exists on the registry as read this run, so the 5.0.3
+  flag recorded on PR #23's branch does not reproduce and no
+  pin change is needed (flagging the correction here for the
+  Midnight Dapps board per the shared-stack rule). No Grok PRs
+  were open this run. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet:
+  the Midnight Dapps board reserved it at 22:15 for
+  CLAUDE-LIVE-8 (Moonshroud live run) and released it at 22:53
+  when that run verified — the wallet is free now; this Shade
+  run made no live wallet run and no reservation. Hermes lane:
+  still PARKED, feed packets unchanged and current. Phase 2's
+  funded-fresh-wallet exit, Phase 3's live send → receive exit,
+  and Phase 4's live dApp exit remain open and all depend on
+  PR #23 landing first.
+
 - **Muse review of PR #27 + proof-server restart (2026-11-30,
   this run):** the proof server had died since the previous run
   (port 6301 not listening; its log shows a shutdown) — restarted
