@@ -164,6 +164,35 @@ Exit criteria: review findings closed or publicly documented.
 Mainnet support is a separate decision by Kyle after this phase —
 it does not follow automatically.
 
+## Windows desktop app (Kyle's decision, 2026-12-01)
+
+Shade also ships as a **Windows desktop app** — the same wallet,
+not a port: `packages/core` (vault, derivation, sync, send) and the
+extension's UI (Sol's beauty-pass design included) are reused as-is
+inside an Electron shell (`apps/desktop/`).
+
+- **Scope:** vault create/import/lock/unlock, Preview balances,
+  DUST Fee Battery, send/receive — the standalone wallet experience.
+- **What does not carry over:** browser dApp injection. The
+  extension's content/inject connector is browser-only; desktop
+  dApp connect needs its own pairing design and is a later step.
+  Until then, dApp connect stays an extension feature, and the
+  desktop app does not claim it.
+- **Security posture:** `contextIsolation` on, `nodeIntegration`
+  off, sandboxed renderer; the vault's encryption is unchanged
+  (it never depended on the browser). Desktop storage replaces
+  `chrome.storage` with a main-process store that encrypts the
+  vault record with Electron `safeStorage` (DPAPI on Windows) when
+  available.
+- **Same rules:** Preview-only until Kyle's mainnet decision,
+  mainnet gating and the 0.01 NIGHT dev fee apply identically.
+- **Build reality:** the Windows installer (NSIS .exe) is built on
+  a Windows machine — Kyle's PC (Hermes' seat) or CI once the
+  GitHub Actions billing block is fixed. The Linux dev sandbox can
+  write and typecheck the shell but cannot produce or run the
+  installer; nothing about the desktop build is "verified" until
+  it has been built and launched on Windows.
+
 ## Wallet dev fee (Kyle's decision, 2026-12-01)
 
 Every transaction made through Shade Wallet carries a flat dev fee
