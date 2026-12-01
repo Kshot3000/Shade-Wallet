@@ -40,6 +40,8 @@ await esbuild.build({
 
 cpSync(resolve(src, "popup/popup.html"), resolve(dist, "popup.html"));
 cpSync(resolve(src, "popup/popup.css"), resolve(dist, "popup.css"));
+cpSync(resolve(src, "ui/shade-tokens.css"), resolve(dist, "shade-tokens.css"));
+cpSync(resolve(src, "ui/shade-polish.css"), resolve(dist, "shade-polish.css"));
 cpSync(resolve(src, "approve/approve.html"), resolve(dist, "approve.html"));
 cpSync(resolve(src, "approve/approve.css"), resolve(dist, "approve.css"));
 cpSync(resolve(root, "manifest.json"), resolve(dist, "manifest.json"));

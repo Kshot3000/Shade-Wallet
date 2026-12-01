@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Shade Wallet · Welcome mockup</title>
+  <link rel="stylesheet" href="../shade-tokens.css"/>
+  <link rel="stylesheet" href="../shade-polish.css"/>
+</head>
+<body class="shade-ui" data-window="popup">
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+<symbol id="astronaut-mini" viewBox="0 0 28 28">
+    <rect x="2.5" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <rect x="23" y="10.5" width="2.5" height="7" rx="1.25" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="14" cy="14" r="10.5" fill="#000000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="7.5" y="9" width="13" height="9.5" rx="4.75" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="11.2" cy="12.5" r="1.15" fill="#FFFFFF"/>
+    <circle cx="15.8" cy="15.2" r="0.75" fill="#FFFFFF"/>
+  </symbol>
+<symbol id="astronaut-waving" viewBox="0 0 96 96">
+    <!-- Backpack -->
+    <rect x="26" y="47" width="12" height="22" rx="4.5" fill="#111111" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Left arm relaxed -->
+    <path d="M35 55 C28 58 26 65 28 70" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M35 55 C28 58 26 65 28 70" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Right arm waving -->
+    <path d="M61 54 C70 50 75 41 77 32" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M61 54 C70 50 75 41 77 32" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Wave motion arcs -->
+    <path d="M82 26 C85 28 86 32 85 36" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M86 24 C90 27 91 32 90 37" fill="none" stroke="#B3B3B3" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Legs -->
+    <rect x="37" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="50" y="70" width="9" height="14" rx="4.5" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <path d="M35 84 H47" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M49 84 H61" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Torso -->
+    <rect x="34" y="49" width="28" height="24" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="2.2"/>
+    <rect x="42" y="56" width="12" height="7" rx="2.5" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="45.5" cy="59.5" r="1.1" fill="#FFFFFF"/>
+    <line x1="49" y1="59.5" x2="51.5" y2="59.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <rect x="24" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="68" y="27" width="4" height="11" rx="2" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="48" cy="32" r="20" fill="#000000" stroke="#FFFFFF" stroke-width="2.25"/>
+    <rect x="35" y="22.5" width="26" height="18.5" rx="9.25" fill="#111111" stroke="#FFFFFF" stroke-width="1.8"/>
+    <!-- Visor star reflections -->
+    <circle cx="42" cy="29" r="1.9" fill="#FFFFFF"/>
+    <circle cx="52.5" cy="34.5" r="1.15" fill="#FFFFFF"/>
+  </symbol>
+<symbol id="astronaut-waving-visor-dim" viewBox="0 0 96 96">
+    <circle cx="42" cy="29" r="2.1" fill="#111111"/>
+    <circle cx="52.5" cy="34.5" r="1.35" fill="#111111"/>
+  </symbol></svg>
+<main class="shade-app">
+  <header class="header">
+    <div class="header-brand">
+      <svg class="header-astro" aria-hidden="true"><use href="#astronaut-mini"/></svg>
+      <span class="header-wordmark">Shade Wallet</span>
+    </div>
+    <span class="network-pill">Preview (testnet)</span>
+  </header>
+  <div class="shade-screens">
+<div class="stack" data-shade-screen="welcome" data-shade-enter>
+  <div class="shade-orbit-stage" aria-hidden="true">
+    <svg class="welcome-astro shade-float" viewBox="0 0 96 96">
+      <use href="#astronaut-waving"/>
+      <use class="shade-visor-dim" href="#astronaut-waving-visor-dim"/>
+    </svg>
+  </div>
+  <div class="shade-welcome-copy">
+    <h2>Get started</h2>
+    <p class="note">Create or import your Midnight Preview wallet.</p>
+  </div>
+  <div class="shade-welcome-actions">
+    <button id="go-create" type="button">Create wallet</button>
+    <button id="go-import" class="secondary" type="button">Import wallet</button>
+    <p class="shade-helper">Use a testnet-only recovery phrase.</p>
+  </div>
+</div>
+  </div>
+</main>
+</body>
+</html>

@@ -80,8 +80,8 @@ function renderUnlockedConnect(request: ConnectRequest): void {
       <div class="addr shielded"><span>Shielded</span>${escapeHtml(addresses?.shielded ?? "Unavailable")}</div>
       <div class="addr dust"><span>DUST</span>${escapeHtml(addresses?.dust ?? "Unavailable")}</div>
       <div class="actions">
-        <button id="do-approve" type="button">Approve</button>
         <button id="do-reject" class="secondary" type="button">Reject</button>
+        <button id="do-approve" type="button">Approve</button>
       </div>
     </div>`;
   document.getElementById("do-reject")?.addEventListener("click", () => void reject());

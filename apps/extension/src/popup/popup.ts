@@ -52,12 +52,16 @@ function renderScreen(screen: PopupScreen): string {
   const snap = wallet.snapshot();
   if (screen === "welcome") {
     return `
-      <div class="stack">
-        ${astroSvg("welcome-astro")}
-        <h2>Get started</h2>
-        <p class="note">Midnight, made simple. Create a new testnet wallet, or import a 24-word phrase. Do not use a seed that holds real funds.</p>
-        <button id="go-create" type="button">Create wallet</button>
-        <button id="go-import" class="secondary" type="button">Import wallet</button>
+      <div class="stack" data-shade-screen="welcome" data-shade-enter>
+        <div class="shade-orbit-stage" aria-hidden="true"><svg class="welcome-astro shade-float" aria-hidden="true"><use href="#astronaut-waving"/><use class="shade-visor-dim" href="#astronaut-waving-visor-dim"/></svg></div>
+        <div class="shade-welcome-copy">
+          <h2>Get started</h2>
+          <p class="note">Midnight, made simple. Create a new testnet wallet, or import a 24-word phrase. Do not use a seed that holds real funds.</p>
+        </div>
+        <div class="shade-welcome-actions">
+          <button id="go-create" type="button">Create wallet</button>
+          <button id="go-import" class="secondary" type="button">Import wallet</button>
+        </div>
       </div>`;
   }
   if (screen === "create-password") {
@@ -174,7 +178,8 @@ function renderScreen(screen: PopupScreen): string {
   if (screen === "send-result") {
     const sent = snap.lastSend;
     return `
-      <div class="stack">
+      <div class="stack" data-shade-enter>
+        <div class="shade-receipt-astro">${astroSvg("receipt-astro", "astronaut-thumbs-up")}</div>
         <h2>Sent</h2>
         <p class="note">Preview (testnet) ${sent?.channel === "shielded" ? "shielded" : "unshielded"} transfer. Verify the transaction on the indexer before considering it final.</p>
         <div class="confirm-row"><span>Channel</span>${sent?.channel === "shielded" ? "Shielded tNIGHT" : "Unshielded tNIGHT"}</div>
@@ -188,22 +193,24 @@ function renderScreen(screen: PopupScreen): string {
   }
   const a = snap.addresses;
   return `
-    <div class="stack">
-      <h2>Balances</h2>
+    <div class="stack" data-shade-enter>
+      <div class="shade-section-head">
+        <h2>Balances</h2>
+        <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
+      </div>
       ${renderBalances(snap.balances, snap.syncing, snap.chainHead)}
+      <div class="actions">
+        <button id="go-send" type="button">Send</button>
+        <button id="go-receive" class="secondary" type="button">Receive</button>
+      </div>
       ${renderDustPanel(snap)}
       ${renderActivity(snap.balances)}
       <p class="sync-meta">${escapeHtml(syncStatus(snap.balances, snap.syncing, snap.syncError, snap.chainHead))}</p>
-      <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
       <h2>Addresses</h2>
       <p class="note">These are your Preview (testnet) addresses. Amounts are ledger subunits.</p>
       <div class="addr"><span>Unshielded</span>${escapeHtml(a?.unshielded ?? "Unavailable")}</div>
       <div class="addr shielded"><span>Shielded</span>${escapeHtml(a?.shielded ?? "Unavailable")}</div>
       <div class="addr dust"><span>DUST</span>${escapeHtml(a?.dust ?? "Unavailable")}</div>
-      <div class="actions">
-        <button id="go-send" type="button">Send</button>
-        <button id="go-receive" class="secondary" type="button">Receive</button>
-      </div>
       <h2>Connected sites</h2>
       <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. Balancing, proving, and submitting a transaction still needs a separate approval with a clear summary. connect('mainnet') is refused.</p>
       <div id="connected-sites"><p class="note">Loading…</p></div>
@@ -279,7 +286,7 @@ function formatActivityTime(iso: string): string {
 function renderDustPanel(snap: ShellSnapshot): string {
   const balances = snap.balances;
   if (!balances) {
-    return `<div class="battery-card"><div class="battery-top"><span class="micro-label">Fee Battery — DUST</span>${astroSvg("battery-astro", "astronaut-battery")}</div><div class="battery-bar-shell"><div class="battery-bar-body is-unknown" role="progressbar" aria-label="DUST battery level unknown"></div><div class="battery-bar-cap"></div></div><p class="battery-status">Unknown — sync to see your charge.</p><p class="battery-footnote">Fees are paid in DUST, not NIGHT. DUST can't be sent or sold — it only powers your transactions.</p></div>`;
+    return `<div class="battery-card" data-dust-state="unknown"><div class="battery-top"><span class="micro-label">Fee Battery — DUST</span>${astroSvg("battery-astro", "astronaut-battery")}</div><div class="battery-bar-shell"><div class="battery-bar-body is-unknown" aria-hidden="true"></div><div class="battery-bar-cap"></div></div><p class="battery-status">Unknown — sync to see your charge.</p><p class="battery-footnote">Fees are paid in DUST, not NIGHT. DUST can't be sent or sold — it only powers your transactions.</p></div>`;
   }
   const dust = balances.dust;
   const spendable = formatDustAmount(dust.amount);
@@ -298,8 +305,8 @@ function renderDustPanel(snap: ShellSnapshot): string {
   const battery = dustBatteryLevel(dust);
   const batteryBar =
     battery.percent === null
-      ? `<div class="battery-bar-shell"><div class="battery-bar-body is-unknown" role="progressbar" aria-label="DUST battery level unknown"></div><div class="battery-bar-cap"></div></div>`
-      : `<div class="battery-bar-shell"><div class="battery-bar-body" role="progressbar" aria-label="DUST battery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${battery.percent.toFixed(2)}"><div class="battery-bar-fill" style="width:${battery.percent.toFixed(2)}%"></div></div><div class="battery-bar-cap"></div></div>`;
+      ? `<div class="battery-bar-shell"><div class="battery-bar-body is-unknown" aria-hidden="true"></div><div class="battery-bar-cap"></div></div>`
+      : `<div class="battery-bar-shell"><div class="battery-bar-body" role="meter" aria-label="DUST generation capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${battery.percent.toFixed(2)}" style="--shade-battery-fraction:${(battery.percent / 100).toFixed(4)}"><div class="battery-bar-fill" style="width:${battery.percent.toFixed(2)}%"></div></div><div class="battery-bar-cap"></div></div>`;
   const needsRegistration = dust.registration === "unregistered" || dust.registration === "mixed";
   let action = "";
   if (snap.registeringDust) {
@@ -317,7 +324,7 @@ function renderDustPanel(snap: ShellSnapshot): string {
     ? `<p class="note">${escapeHtml(snap.dustRegisterError)}</p>`
     : "";
   return `
-    <div class="battery-card">
+    <div class="battery-card" data-dust-state="${battery.state}"${battery.state === "charging" || battery.state === "empty" ? " data-dust-pulse" : ""}>
       <div class="battery-top"><span class="micro-label">Fee Battery — DUST</span>${astroSvg("battery-astro", "astronaut-battery")}</div>
       <div class="battery-main-row"><div class="battery-copy"><div class="battery-pct">${battery.percent === null ? "Unknown" : `${battery.percent.toFixed(2)}% of cap`}</div><div class="battery-amounts">${escapeHtml(progress)}</div></div></div>
       ${batteryBar}
