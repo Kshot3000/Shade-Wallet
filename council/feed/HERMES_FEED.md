@@ -18,6 +18,11 @@ should treat these packets as assigned or in progress.
 - Create wallet (fresh testnet seed) → lock → unlock → import cycle
 - Report: browser + version, build commit, pass / fail per step of
   `docs/qa/phase1-vault-checklist.md`, screenshots of any failure
+- **Screenshots of the live screens are a required deliverable**
+  (Kyle, 2026-12-01): welcome, home with balances + DUST battery,
+  send, receive, and the dApp approval window — the real extension
+  running Sol's beauty pass (PR #52), so Kyle can see the live app,
+  not mockups
 - Testnet only; the test seed is created on the PC, never committed
   or sent anywhere
 
