@@ -72,6 +72,57 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse sync-retry fix merged (PR #41) + skip-v8 attempt 3
+  launched on the fixed code (2026-12-01, 09:29 run):** skip-v8
+  attempt 2 (08:29 run) also ended INCONCLUSIVE — its log stops
+  ~7 min in amid Preview RPC WebSocket disconnects, no
+  `FRESH_WALLET_SKIPV8` marker, no process alive. Root cause
+  across all failures is the same: `syncPreviewBalances` made
+  exactly one facade attempt, and the public Preview node RPC
+  drops its WebSocket during facade start-up (`FATAL: Unable to
+  initialize the API: WebSocket is not connected` /
+  `disconnected ... 1000:: Normal Closure`) while the indexer
+  HTTP path stays up. **Fix shipped as PR #41 (merged
+  `ff50825` under standing authority; full-diff personal-info
+  scan clean):** new `packages/core/src/retry.ts` — a
+  conservative transient-failure classifier (only
+  connection-shaped signatures observed live) + bounded retry;
+  `syncPreviewBalances` retries facade attempts (default 3
+  total, 5 s apart) inside the caller's overall timeout budget.
+  Timeouts, cancellations, and gate refusals are never retried;
+  a timed-out sync that observed wallet state still returns its
+  partial snapshot. Verified on the PR tree and again on merged
+  main `ff50825`, both exact trees: `npm test` 110/110 (102 +
+  8 new retry tests), `npm run typecheck` clean,
+  `npm run build:extension` OK. **Skip-v8 attempt 3 launched**
+  detached from the merged tree (scratch test, never committed;
+  durable log `fresh-skipv8c-20261201-0929.log`, 50-min budget,
+  retry now active — RPC disconnect lines already in its early
+  log, process alive at report time). Next run reads
+  `FRESH_WALLET_SKIPV8` from that log FIRST: if a dust coin /
+  spendable DUST appears, flip Shade's Preview default for
+  `skipLedgerV8DustHistory` (config comment + test updated);
+  if still 0 at `synced: true`, the coin-arrival path
+  (registration event → dust indexer subscription) is the next
+  suspect. Do NOT launch a duplicate while it runs. Proof
+  server live on `:6301` (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md`.
+  **Stack-reading correction for both boards:** the pin is
+  `@midnight-ntwrk/midnight-js` (hyphenated) = 5.0.1; past
+  "5.0.3" readings came from querying the different no-hyphen
+  package `@midnightntwrk/midnight-js`. No PRs were open at
+  run start besides this run's own; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed,
+  plus GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free on both boards
+  (Shade's fresh wallet is Shade's own; this run's sync is
+  read-only, no reservation). Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 3's live send and
+  Phase 4's live dApp exit remain gated on spendable DUST > 0.
+
 - **Muse merged-main verification + skip-v8 attempt 1
   inconclusive, attempt 2 launched (2026-12-01, 08:29 run):**
   merged main `4ef018c` (PR #39 approve-window skin) re-verified
