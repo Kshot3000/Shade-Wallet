@@ -1,0 +1,60 @@
+# Phase 5 — Hardening pass (Muse, 2026-12-01)
+
+First hardening pass over merged main `369bc22` (102/102 tests).
+This is Muse's own review pass — it does **not** by itself satisfy
+the Phase 5 exit criterion ("independent security review"); the
+independent seats are Sol (verifier) and the Grok swarm's
+malicious-dApp packet (GROK-SHADE-20). Findings below are stated
+exactly as observed.
+
+## Checked and holding
+
+- **Vault cryptography** (`packages/core/src/vault.ts`): scrypt
+  KDF (production N=32768, r=8, p=1, dkLen 32) with AES-256-GCM
+  (@noble). Stored KDF parameters are validated on decrypt
+  (N must be a power of two at or above the floor; r/p/dkLen are
+  pinned) — a tampered vault record cannot downgrade the KDF.
+  The weaker test-only KDF is behind an explicit `testOnlyKdf`
+  option and is never used by the extension.
+- **Seed handling**: no `console.log` / `console.debug` anywhere
+  in `packages/core/src` or `apps/extension/src`. The seed exists
+  in memory only while unlocked; `chrome.storage.local` holds
+  the encrypted vault record, cached balances, and approvals —
+  no plaintext seed or key material (storage.ts, reviewed).
+- **Auto-lock**: 15 minutes idle by default
+  (`DEFAULT_AUTO_LOCK_MS`, controller.ts), enforced on the
+  session, not just the popup.
+- **Mainnet gate** (`packages/core/src/networks.ts`): mainnet is
+  `gated: true` in the catalog; `assertActionAllowed` refuses
+  sync / sign / broadcast on mainnet (and on the simulated
+  network); the UI label renders "Mainnet (gated)". Viewing the
+  catalog is allowed so the gate is visible. There is no opt-in
+  path in code yet — mainnet support remains a separate owner
+  decision after Phase 5, per the plan.
+- **Reproducible extension build**: two consecutive
+  `npm run build:extension` runs produced byte-identical `dist`
+  output (diff clean; tree hash `5b8bd5af05f82835…`).
+
+## Not yet done / honest gaps
+
+- **Dependency audit**: `npm audit` could not run in the build
+  sandbox — the registry audit endpoint is refused by the
+  sandbox egress policy (403 policy_denied). The audit still
+  needs one run where the endpoint is reachable (CI once GitHub
+  Actions billing is restored, or the owner's machine) before
+  Phase 5 can close.
+- **Independent review**: vault / seed / approval flow still
+  needs a reviewer who did not write the code (Sol's seat;
+  GROK-SHADE-20 covers malicious-dApp and phishing cases from
+  the Phase 0 threat model and is still open in the Grok feed).
+- **In-app mainnet warnings**: the gate refuses actions and the
+  label says "gated", but there is no dedicated warning screen
+  or explicit opt-in flow — by design until the owner decides
+  on mainnet; boarded here so it is not mistaken for done.
+
+## Phase 5 exit status
+
+Not met yet. Remaining: (1) one completed dependency audit,
+(2) independent review findings closed or documented here,
+(3) GROK-SHADE-20 malicious-dApp results. Mainnet remains a
+separate owner decision and does not follow from this phase.
