@@ -74,6 +74,100 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse funded re-registration SUBMITTED and REFUSED
+  (error 138 again — the 0-DUST-fee hypothesis is
+  FALSIFIED) + facade start-material fix MERGED
+  (PR #65) + merged-main verification (2026-12-02,
+  00:29 run):** the 23:29 run's queued recovery
+  submission was executed this run (scratch probe in
+  `shade-wt-fix`, never committed; durable log
+  `reregister-recover3-20261202-0029.log`; two earlier
+  launches this run died on harness mechanics only —
+  a long-lived `facade.state()` subscription going
+  silent mid-sync in v1/v2 — no on-chain effect from
+  either). **Phase A:** the placeholder-keyed facade
+  (fresh wallet's unshielded/shielded wallets +
+  placeholder-keyed forking/projections dust wallet,
+  start material `dust: PLACEHOLDER_SEED`) reached
+  dust-ready: **balance 11,398,829,755,463,337,142
+  specks, 2 dust coins, 1 registered NIGHT coin** —
+  the placeholder balance is UP from the 23:29
+  reading (11,013,504,885,463,337,142), so generation
+  kept accruing and nobody spent the shared test
+  key's DUST in between. **Phase B:** the
+  re-registration recipe designating the OPERATIVE
+  dust address (`mn_dust_preview1w0f0d6ma…`) BUILT
+  and FINALIZED — then the node REFUSED the
+  submission at 07:17:56 UTC: `1010: Invalid
+  Transaction: Custom error: 138`
+  (BalanceCheckOverspend), the same refusal as the
+  2026-12-01 14:52 attempt. **The standing
+  interpretation of 138 is therefore falsified:**
+  that attempt was explained as "the submitting
+  wallet holds 0 spendable DUST, so its fee side
+  could not be covered" — this submitting facade
+  held >1.1e19 specks in 2 spendable coins and was
+  still refused. The imbalance is somewhere else:
+  candidates for the next diagnostic are (a) the
+  dust UTXOs the balancer selected vs the fee at
+  transaction time, (b) the cross-address
+  designation (fee paid from the placeholder key,
+  generation designated to the operative key), and
+  (c) spendability of projections-synced UTXOs in
+  the forking composition's balancing path.
+  **Next diagnostic (queued):** rebuild the same
+  submission but dump the finalized transaction's
+  dust inputs and the fee estimate BEFORE submit;
+  plus a same-key control (re-register designating
+  the PLACEHOLDER address, paid from the same
+  facade) to split (b) from (a)/(c). Nothing was
+  submitted successfully; no fee was taken; the
+  fresh wallet's NIGHT still designates the
+  placeholder address. **Build fix shipped:**
+  PR #65 (merged `646fc60` under standing
+  authority; full-diff personal-info scan clean) —
+  new `facadeStartMaterial(seeds)` in
+  `packages/core/src/derive.ts` returns exactly the
+  role seeds the facade factories consumed, and all
+  7 product `facade.start` call sites now use it
+  instead of re-deriving
+  `WalletSeeds.fromMasterSeed(masterSeed)` with no
+  options (the two-source-of-truth split behind the
+  root cause). Verified on the exact PR tree:
+  `npm test` 112/112 (110 + 2 new regression tests
+  pinning material ≡ derived seeds at default and
+  non-default account/index, and the old pattern as
+  divergent off defaults), typecheck exit 0,
+  extension build exit 0. Merged main `e295d84`
+  (PR #64) was verified on its exact tree first
+  this run (durable log
+  `verify-main-e295d84-20261202-0029.log`):
+  `npm ci` exit 0, `npm test` 110/110, typecheck
+  exit 0, build exit 0; merged main `646fc60`'s
+  tree is identical to PR #65's verified tree.
+  Proof server live on `:6301` (`9.0.2`, ready ok;
+  nothing on 6300). Stack pins re-verified against
+  npm this run: Wallet SDK 2.0.1 / facade 5.0.1 /
+  HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps board).
+  No PRs were open at run start besides this run's
+  own #65; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no
+  restock needed. Shared team Preview wallet: free
+  on both boards (this run's submission used
+  Shade's own fresh wallet plus the public SDK test
+  key; no reservation made). Hermes lane: OPEN —
+  packets T1 → T2 → T3 current with the build
+  state, no Hermes results landed yet to review.
+  Phase 3's live send and Phase 4's live dApp exit
+  remain gated on spendable DUST > 0 in the
+  OPERATIVE wallet — now gated on identifying why
+  a DUST-funded re-registration still fails the
+  node's balance check.
+
 - **Muse DUST ROOT CAUSE FOUND: every "placeholder-seeded"
   probe actually synced the OPERATIVE key — `facade.start`
   re-keys the dust wallet from its material + fold
