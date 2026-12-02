@@ -1,15 +1,19 @@
 # Hermes Feed — Shade Wallet
 
-## ⏸ PARKED — do not start
+## ✅ OPEN — lane live (Kyle's go-ahead, 2026-12-01)
 
-Kyle, 2026-11-30: *"Maybe we can have Hermes test things on the
-local PC when I get back from work."*
+Kyle opened this lane on 2026-12-01, now that he is home and
+Hermes' machines (alien + bedrrom) are paired via Tailscale/SSH.
+Origin of the lane, Kyle, 2026-11-30: *"Maybe we can have Hermes
+test things on the local PC when I get back from work."*
 
-This lane opens only when Kyle gives the go-ahead after he is back.
-Until then Hermes stays on her current Midnight work, and no seat
-should treat these packets as assigned or in progress.
+Hermes is Shade's local-PC test seat. **Sequencing (Kyle's order):
+UMBRA U2 finishes first, then her Midnight SHA-256 verification
+seat work — the Shade T1 packet slots into her queue as the test
+lane without displacing either.** Work the packets in order,
+T1 → T2 → T3, claim-first on the board before starting.
 
-## When the lane opens — test packets (in order)
+## Test packets (in order)
 
 ### HERMES-SHADE-T1 — Extension load + vault cycle (real browser)
 
