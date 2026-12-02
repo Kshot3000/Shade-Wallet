@@ -74,6 +74,97 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse error-138 cause NAMED: the finalized
+  registration carries a fixed negative Dust segment
+  balance of −288,939,768,331,429 specks — identical
+  across BOTH compositions, BOTH designations, and
+  different fees + merged-main verification
+  (2026-12-02, 02:29 run):** the queued diagnostic ran
+  in two parts (scratch probes in cache worktrees,
+  never committed; durable logs
+  `reregister-diag2-20261202-0229.log` +
+  `reregister-diag3-20261202-0229.log`).
+  **Part 1 (forking + projections composition):**
+  placeholder-keyed facade reached dust-ready —
+  **balance 11,846,735,815,463,337,142 specks, 2 dust
+  coins, 1 registered NIGHT coin** — and both
+  finalized variants (operative + placeholder
+  designations) failed `validateTransaction`
+  (`enforceBalancing: true`) with the cause now
+  printed recursively: **`invalid balance
+  -288939768331429 for token Dust in segment 0;
+  balance must be positive`**. (Diag2's Part 2 then
+  died on a harness bug only — the `shade-wt-fix`
+  worktree predates PR #65, so
+  `facadeStartMaterial` was missing there; re-run
+  standalone as diag3 in a current-main worktree.)
+  **Part 2 (diag3 — DEFAULT composition, product
+  `openFacade`, events sync, placeholder-keyed via
+  modified role seeds):** synced to dust-ready with
+  **1 dust coin, balance
+  25,000,000,000,000,000,000 specks** (exactly the
+  per-coin maxCap reading — the two compositions
+  also disagree on the dust state itself: 2 coins /
+  ~1.18e19 via projections vs 1 coin / 2.5e19 via
+  events, recorded as observed). The operative
+  registration finalized (`calculateTransactionFee`
+  = **361,713,259,935,196 specks**, a different fee
+  than the forking run's 361,665,643,214,722) and
+  failed validation with the **identical cause, to
+  the speck: −288,939,768,331,429**. Submitted
+  anyway; the node refused it at 08:55:24 UTC with
+  the same `1010: Invalid Transaction: Custom
+  error: 138` (BalanceCheckOverspend).
+  **Conclusion: the composition hypothesis is
+  FALSIFIED too.** The imbalance is a FIXED quantity
+  — same shortfall across compositions,
+  designations, coin sets, and fees — so it is not
+  the balancer's fee coverage and not a sync-path
+  artefact: the registration recipe/finalization
+  itself produces a Dust segment that is short by
+  exactly 288,939,768,331,429 specks every time.
+  **Next diagnostic (queued):** deserialize a
+  finalized registration transaction (ledger-v9)
+  and dump segment 0 in full — Dust inputs (coin
+  ids + encoded values), outputs, and the fee the
+  transaction carries — to locate the shortfall
+  exactly; compare against the FIRST-time
+  registration path (the 2026-11-30 registration of
+  this same wallet landed at block 346172, so a
+  first-time registration from this wallet/code
+  lineage can balance — the re-registration of an
+  already-registered coin is the failing shape).
+  Nothing was submitted successfully; no fee was
+  taken; the fresh wallet's NIGHT still designates
+  the placeholder address. Merged main `3ef2be5`
+  (PR #67) verified on its exact tree this run
+  (durable log
+  `verify-main-3ef2be5-20261202-0229.log`): `npm ci`
+  exit 0, `npm test` 112/112, typecheck exit 0,
+  extension build exit 0. Proof server live on
+  `:6301` (`9.0.2`, ready ok; nothing on 6300).
+  Stack pins re-verified against npm this run:
+  Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps board).
+  No PRs were open at run start; no Grok PRs to
+  review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards
+  (this run's probes used Shade's own fresh wallet
+  plus the public SDK test key; no reservation
+  made). Hermes lane: OPEN — packets T1 → T2 → T3
+  current with the build state, no Hermes results
+  landed yet to review. Phase 3's live send and
+  Phase 4's live dApp exit remain gated on
+  spendable DUST > 0 in the OPERATIVE wallet — now
+  gated on locating the fixed
+  −288,939,768,331,429-speck shortfall inside the
+  finalized registration transaction.
+
 - **Muse error-138 diagnostic: same-key control ALSO
   refused 138 + BOTH finalized variants fail local
   balancing validation (WellFormedError) + merged-main
