@@ -75,6 +75,116 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse BREAKTHROUGH: a Dust spend DATES at full
+  sync — every diag-era failure was a MID-SYNC
+  artefact; the probes' "dust-ready" wait, not the
+  wallet, was the defect + merged-main verification
+  (2026-12-02, 05:29 run):** diag10 ran the 04:29
+  run's queued root poll (scratch probe in
+  `shade-wt-verify68`, never committed; durable log
+  `reregister-diag10-20261202-0529.log`; both tests
+  passed — the vitest exit 1 came from 7 unhandled
+  RxJS errors in the scratch `readState` helper
+  after both tests passed, harness noise, not a
+  product failure). **Phase B (forking +
+  projections composition, placeholder-keyed via
+  `facadeStartMaterial` with `dust:
+  PLACEHOLDER_SEED`):** synced to **2 dust coins /
+  balance 12,861,840,745,463,337,142 specks**,
+  `syncKind="projections"`, **generation tree
+  first-free 7107, commitment tree first-free
+  157926, 2 core UTXOs** — and on the FIRST poll
+  round, `transferTransaction` (tiny unshielded
+  self-send) **built its recipe successfully:
+  `P10B_SEND_RECIPE_OK` — a Dust spend could be
+  dated.** The recipe was reverted; nothing was
+  signed or submitted. **Phase A (default events
+  composition, same key):** all 6 dating attempts
+  failed with the same `No Dust spend can be dated
+  yet` error — but the polls prove the wallet was
+  NEVER fully synced during them: commitment
+  first-free climbed 8721 → 17506 → 28799 → 48408
+  → 78493 → 107783 (of ~155k+) and generation
+  first-free 2627 → 6058 across the polls, the
+  chain's generation root stayed constant at
+  `73c1a2a5…a44a61` throughout (it had moved from
+  yesterday's `735c7a4c…f15208` — chain roots do
+  move as new generations land), and the facade
+  state's dust balance **fell back to 0 from poll
+  2 onward** as the v2 replay rebuilt the trees —
+  the "dust-ready" state (bal > 0, 1 coin) every
+  diag since diag1 has acted on is a TRANSIENT
+  mid-replay state. **The maxCap question is
+  answered by contrast:** Phase A's only coin was
+  an at-cap coin (ctime 2026-11-09, initial value
+  29,637,600,231,668,571 specks, at its
+  25,000,000,000,000,000,000-speck cap since
+  2026-11-16, commitment index 8720) in a mid-sync
+  wallet; Phase B's 2 coins are NOT at cap
+  (generated-now 7,286,534,205,231,668,571 and
+  5,490,156,440,231,668,571 specks, ctimes
+  2026-11-30 / 2026-12-01, commitment indices
+  142326 / 148267 — shared test-key traffic, not
+  Shade's generation 6983) in a fully synced
+  wallet, and they dated fine. Whether an at-cap
+  coin dates at full sync is still untested, but
+  the gate was sync completeness, not the coin.
+  **Product re-assessment:** Shade's own send /
+  registration paths wait via
+  `facade.waitForSyncedState()` (full sync —
+  `preview-send.ts` `waitForSync`), a wait NO diag
+  probe ever used; the node-138 submissions
+  (diag3 and the 2026-12-01 attempt) were built
+  from dust-ready-only probe states. The
+  finalized-registration shape from diag7 (no
+  segment 0, `allowFeePayment` = 0, the fixed
+  −288,939,768,331,429-speck deficit) is what a
+  registration built mid-sync looks like when its
+  fee spend cannot be dated. This does not yet
+  prove the product path works live — that is
+  exactly the next step. **Next step (queued,
+  diag11):** placeholder-keyed facade, wait for
+  FULL sync via `facade.waitForSyncedState()` (the
+  product wait) in BOTH compositions; then (a)
+  build + finalize the registration designating
+  the OPERATIVE dust address and validate with
+  `enforceBalancing: true` — expect a segment-0
+  Dust spend to now be present; (b) if it
+  validates, submit it and verify the
+  re-designation on the indexer, so the operative
+  wallet starts generating its own DUST and
+  Phase 3's live send unblocks. Merged main
+  `08c43b3` (PR #70) verified on its exact tree
+  this run (durable log
+  `verify-main-08c43b3-20261202-0529.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server:
+  found down at run start; restarted detached on
+  `:6301` only — verified live `GET /version` →
+  `9.0.2`, `GET /ready` ok, nothing on 6300. Stack
+  pins re-verified against npm this run: Wallet
+  SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok
+  PRs to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards
+  (this run's probes used Shade's own fresh wallet
+  plus the public SDK test key, dump-only; no
+  reservation made). Hermes lane: RE-PARKED at
+  Kyle's order (2026-12-02, Hermes all-in on
+  UMBRA) — packets T1 → T2 → T3 stay queued, no
+  Hermes results landed to review. Phase 3's live
+  send and Phase 4's live dApp exit remain gated
+  on spendable DUST > 0 in the OPERATIVE wallet —
+  now gated on the diag11 full-sync registration
+  queued above, the first diag step expected to
+  be able to pay its own fee.
+
 - **Muse error-138 root narrowed to DUST SPEND
   DATING: every fee-paying path fails `Wallet.Sync:
   No Dust spend can be dated yet` — the placeholder
