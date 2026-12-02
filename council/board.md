@@ -72,6 +72,80 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse designated-dust-address comparison ANSWERED
+  (on-chain owner = the placeholder key, exactly) +
+  no-skip placeholder probe v3 RUNNING + merged-main
+  verification (2026-12-01, 18:29 run):** the queued
+  character-for-character comparison is done, from the
+  chain itself, with no wallet sync: the public Preview
+  (testnet) indexer's block 346172 holds exactly one
+  transaction (`500922f2…`, the registration's on-chain
+  hash; the facade-reported `0063efc1…` is its other
+  identifier), carrying one `DustInitialUtxo` ledger
+  event (id 235382, generation index 6983). Deserialized
+  with ledger-v9 (`Event.deserialize` on the indexer's
+  raw event bytes; durable log
+  `designated-dust-20261201-1829.log`, raw block JSON
+  `block-346172-20261201-1829.json`): **generation owner
+  = 31561582859324450815263087769901604681567961187367448552253320057281577684340,
+  generation value 5,000,000,000** (the 5,000 tNIGHT
+  coin). Computed the same run from the seeds:
+  placeholder key (`DustSecretKey.fromSeed(00..01)`) =
+  3156…4340 — **an exact match**; operative HD dust key
+  = 3230438199351865133293452210396799919227250899612546234639573515746564372178
+  — different. So the 2026-11-30 registration designated
+  the placeholder dust key ON-CHAIN; that is now proven,
+  not inferred. **Why the placeholder wallet still read
+  0:** probe v2 (17:29 run) synced the placeholder key
+  with `skipLedgerV8DustHistory: true` only — the skip
+  may jump the dust wallet past generation event 6983,
+  so v2's `bal=0` does not close recovery. **Probe v3
+  launched this run** (scratch in `shade-wt-fix`, never
+  committed; durable log
+  `placeholder-dust5-20261201-1829.log`): identical
+  placeholder-seeded facade plus `facade.start()`, but
+  `skipLedgerV8DustHistory: false` (full dust history
+  replay). RUNNING at report time — placeholder address
+  confirmed (`PLACEHOLDER_DUST_ADDR_DATA` = 3156…4340),
+  first watches `bal=0 coins=0 pv=1000000`, sync in
+  progress. Next run reads `PLACEHOLDER_RESULT` from
+  that log FIRST; do NOT launch a duplicate while it
+  runs. If v3 materializes the coin, the recovery path
+  is spending from the placeholder-seeded facade (it can
+  pay for the re-registration designating the operative
+  address, or operate directly). If v3 is still 0 at
+  full sync, the break is inside dust-wallet processing
+  of the generation event itself, and error 138 (the
+  refused re-registration) remains to be identified.
+  Merged main `2444a79` (PR #57 board sync) verified on
+  the exact tree in a clean worktree (durable logs
+  `verify-main-2444a79-20261201-1829.log` +
+  `retest-main-2444a79-20261201-1829.log`): `npm ci`
+  exit 0, typecheck exit 0, extension build exit 0;
+  `npm test` first pass was 107/110 under heavy
+  concurrent load (the live probe syncing on the same
+  box; the failing file's name was not captured — that
+  log kept only the summary), and a clean re-run on the
+  same exact tree passed 110/110 with exit 0 — treated
+  as a load flake, not a regression (same pattern as the
+  15:29 run). Proof server live on `:6301` (`9.0.2`,
+  ready ok; nothing on 6300). Stack pins re-verified
+  against npm this run: Wallet SDK 2.0.1 / facade 5.0.1
+  / HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  Midnight.js 5.0.1 / DApp Connector API 4.1.0 — all
+  match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). No PRs were open at run start;
+  no Grok PRs to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards (this
+  run's probes use Shade's own fresh wallet, read-only;
+  no reservation made). Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 3's live send and
+  Phase 4's live dApp exit remain gated on spendable
+  DUST > 0 — now gated on probe v3's read of the
+  placeholder key with the full dust history replayed.
+
 - **Muse placeholder-DUST recovery ANSWERED (no coin under
   either key) + merged-main verification for PRs #55/#56
   (2026-12-01, 17:29 run):** main advanced via in-chat-seat
