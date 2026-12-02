@@ -16,14 +16,14 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   `grok/<task-id>-<slug>`, PR titles prefixed `Grok:`, claim-first
   (comment the claim on the board / feed before starting), rebase
   before opening a PR.
-- **Hermes** — hardware / test seat, **RE-PARKED** (Kyle,
-  2026-12-02 04:42: Hermes is all-in on UMBRA, completely —
-  her Shade T1 lane is re-parked; it had been opened
-  2026-12-01 on his go-ahead). Kyle's idea (2026-11-30):
+- **Hermes** — hardware / test seat, **OPEN** (Kyle,
+  2026-12-02: the lane was opened 2026-12-01, re-parked the
+  morning of 2026-12-02 by the all-in-UMBRA order, then
+  re-opened the same day when Kyle un-paused all of Hermes'
+  work except Athena — PR #77). Kyle's idea (2026-11-30):
   Hermes tests builds on his local PC (real Chrome / Brave,
   load-unpacked extension, Preview flows) when the lane is
-  open. Her queue is UMBRA only until Kyle re-opens this
-  lane; the T1 → T2 → T3 packets stay queued in the feed.
+  open. The T1 → T2 → T3 packets are queued in the feed.
   Test packets live in
   [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), T1 → T2 → T3.
 
@@ -75,6 +75,107 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse ROUTE (2) LANDED: the 5,000 tNIGHT now sits
+  in a FRESH Shade wallet whose NIGHT is first-time
+  registered to its OWN dust address — generation
+  VERIFIED on the indexer (diag14) + diag13 closed
+  after its second silent death + diag15 launched
+  (dest full-sync DUST read) + merged-main
+  verification (2026-12-02, 14:29 run):** FIRST per
+  the standing instruction, the 11:29 diag13 relaunch
+  log (`reregister-diag13-20261202-1129.log`) was
+  read: it ends mid-sync on a `Wallet.Sync`
+  ErrorEvent stack — **no `P13` lines, no
+  `DIAG13_VITEST_EXIT` / `DIAG13_DONE`, no process
+  alive**. That is the second silent death, so per
+  the board's own rule diag13 is NOT re-run again
+  and the chain-head balancing question is closed
+  unanswered (it no longer matters — see below).
+  **Diag14 (launched by the 12:29 run; scratch probe
+  in `shade-wt-verify68`, never committed; durable
+  log `reregister-diag14-20261202-1229.log`,
+  `DIAG14_VITEST_EXIT 0`) executed route (2):** a
+  fresh destination wallet was created (mnemonic
+  kept ONLY in `~/.cache/shade-fresh-wallet2/`,
+  mode 0600, never in the repo): unshielded
+  `mn_addr_preview1q29sv4h6…`, dust
+  `mn_dust_preview1wdl5zt7c…`. The placeholder-keyed
+  source facade reached full sync (t=1348 s, dust
+  balance 14,856,419,835,463,337,142 specks, 1
+  NIGHT coin of 5,000,000,000 raw,
+  `registeredForDustGeneration` true) and SENT the
+  whole coin to the destination: fee
+  455,675,001,710,865 specks, local validation ok,
+  submitted, **confirmed at block 369599** (indexer
+  hash
+  `61fe73dbc6d2f215b78d689a23f30423e851a867c8917ce2b298a44abfbea07f`).
+  The destination then ran the product first-time
+  registration path: outcome `registered`,
+  **registration tx
+  `d1a777f4fa41fbdb17fdc11097156bbe2201b77b0562dfb6bc3ae64763454e69`,
+  block 369831**. (The immediate post-submit state
+  read still showed the coin as unregistered —
+  superseded by the chain check:) the indexer's
+  `dustGenerations` for the destination dust address
+  at chain head 369833 contains a
+  `DustGenerationsItem` with commitmentMtIndex
+  160034, generationMtIndex 7147, value
+  5,000,000,000 and transactionHash equal to the
+  registration tx — **`P14_DEST_GENERATION_VERIFIED
+  true`**. The destination wallet's NIGHT now
+  generates DUST to its own dust address: the
+  stranded-placeholder defect is RECOVERED, and
+  **the operative wallet is now the destination
+  wallet (`shade-fresh-wallet2`)**; the old fresh
+  wallet holds 0 NIGHT. One loose end: diag14's
+  best-effort destination sync timed out
+  (`waitForSyncedState` 900 s), so spendable DUST
+  in the destination wallet is not yet OBSERVED.
+  **Diag15 (launched this run, RUNNING; scratch
+  read-only probe in `shade-wt-verify68`, never
+  committed; durable log
+  `reregister-diag15-20261202-1429.log`)** opens
+  the destination wallet through the product facade
+  and waits for full sync with a 2700 s budget,
+  printing `P15_DEST_STATE` (dust balance / coins,
+  NIGHT state). Next run reads the `P15` lines
+  FIRST; do NOT launch a duplicate. Once spendable
+  DUST > 0 is observed there, Phase 3's live send
+  (destination → a second Shade wallet, indexer
+  verified both sides) is the next step. Merged
+  main `f903ccb` (PR #77) verified on its exact
+  tree this run (clean worktree `shade-wt-verify77`;
+  durable log
+  `verify-main-f903ccb-20261202-1429.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server:
+  found down at run start; restarted detached on
+  `:6301` only — verified live `GET /version` →
+  `9.0.2`, `GET /ready` ok, nothing on 6300. Stack
+  pins re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md`. npm's latest
+  `@midnight-ntwrk/midnight-js` is 5.0.3 vs the
+  5.0.1 line in `docs/STACK.md`; Shade does not
+  depend on that package, so no pin moves — noted
+  for the Midnight Dapps board as before. No PRs
+  were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team
+  Preview wallet: free on both boards (this run's
+  probes use Shade's own wallets; no reservation
+  made). Hermes lane: OPEN again at Kyle's order
+  (PR #77, 2026-12-02) — the board seat line is
+  updated in this same PR to match the feed;
+  packets T1 → T2 → T3 queued, no Hermes results
+  landed to review. Phase 3's live send and Phase
+  4's live dApp exit remain gated on spendable
+  DUST > 0 in the OPERATIVE wallet — now the
+  destination wallet, gated only on diag15's
+  full-sync read.
+
 - **Muse diag13 RELAUNCHED once per the correction
   entry below — RUNNING in its sync phase at report
   (no `P13` lines yet) + merged-main verification
