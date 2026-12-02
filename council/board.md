@@ -16,13 +16,14 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   `grok/<task-id>-<slug>`, PR titles prefixed `Grok:`, claim-first
   (comment the claim on the board / feed before starting), rebase
   before opening a PR.
-- **Hermes** — hardware / test seat, **OPEN** (Kyle's go-ahead,
-  2026-12-01; lane live, T1 first). Kyle's idea (2026-11-30):
+- **Hermes** — hardware / test seat, **RE-PARKED** (Kyle,
+  2026-12-02 04:42: Hermes is all-in on UMBRA, completely —
+  her Shade T1 lane is re-parked; it had been opened
+  2026-12-01 on his go-ahead). Kyle's idea (2026-11-30):
   Hermes tests builds on his local PC (real Chrome / Brave,
-  load-unpacked extension, Preview flows) now that he is home and
-  her machines are paired via Tailscale/SSH. Sequencing per Kyle:
-  UMBRA U2 finishes first, then her Midnight SHA-256 verification
-  work — Shade T1 slots into her queue without displacing those.
+  load-unpacked extension, Preview flows) when the lane is
+  open. Her queue is UMBRA only until Kyle re-opens this
+  lane; the T1 → T2 → T3 packets stay queued in the feed.
   Test packets live in
   [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), T1 → T2 → T3.
 
@@ -154,12 +155,15 @@ donation-address footer does not apply to Shade surfaces.
   Preview wallet: free on both boards (this run's
   probes used Shade's own fresh wallet plus the
   public SDK test key; no reservation made).
-  Hermes lane: OPEN — packets T1 → T2 → T3 current
-  with the build state, no Hermes results landed
-  yet to review. Phase 3's live send and Phase 4's
-  live dApp exit remain gated on spendable DUST
-  > 0 in the OPERATIVE wallet — now gated on why
-  this wallet's Dust trees cannot date a spend.
+  Hermes lane: RE-PARKED this run at Kyle's order
+  (2026-12-02 04:42, Hermes all-in on UMBRA; the
+  re-park is applied in this same PR — board seat
+  line + HERMES_FEED header) — packets T1 → T2 → T3
+  stay queued, no Hermes results landed to review.
+  Phase 3's live send and Phase 4's live dApp exit
+  remain gated on spendable DUST > 0 in the
+  OPERATIVE wallet — now gated on why this wallet's
+  Dust trees cannot date a spend.
 
 - **Muse error-138 shortfall LOCATED: the finalized
   registration transaction has NO segment 0 and NO
