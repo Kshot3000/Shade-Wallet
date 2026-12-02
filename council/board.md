@@ -75,6 +75,89 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag17 LEG 2 FIRST ATTEMPT FAILED on a
+  DUST shortfall — the recipient's coin DID register
+  (registration tx confirmed), then the send could
+  not balance its DUST fee; the shortfall is a
+  generation-rate arithmetic fact, not a new defect
+  + diag18 (leg-2 retry) launched + merged-main
+  verification (2026-12-02, 17:29 run):** FIRST per
+  the standing instruction, the diag17 log
+  (`phase3-send-diag17-20261202-1629.log`,
+  `DIAG17_VITEST_EXIT 1`) was read: the recipient
+  wallet's product-path send ran starting → syncing
+  → registering-dust → waiting-for-dust → proving
+  → submitting → confirming, so its previously
+  unregistered 10 tNIGHT coin IS now registered for
+  DUST generation — **registration tx
+  `00c2670f6ff777232118bf5ceded80801c089b4ce7c198304d01e3a7fb4df28722`**
+  (the id carried in the send error itself). After
+  confirmation the path waited for DUST, reached
+  building, and failed with `Insufficient Funds:
+  could not balance dust` — no send tx was
+  submitted, no NIGHT moved; the recipient still
+  holds the 10 tNIGHT, now registered. **Why this
+  is arithmetic, not a defect:** DUST generation
+  (ledger-v9 parameters in `dust-status.ts`) accrues
+  at 5,000,000,000 specks cap per NIGHT subunit over
+  604,815 s (≈8,267 specks/s per subunit). The
+  recipient coin is 10,000,000 subunits, so it
+  accrues ≈8.3e10 specks/s; a Preview send fee is
+  ≈4.6e14 specks (diag14's observed fee
+  455,675,001,710,865), i.e. ≈92 minutes of accrual
+  from the coin's creation — diag17's build attempt
+  came marginally before that line, exactly the
+  first-attempt shortfall the 16:29 entry predicted
+  ("once registered, DUST keeps accruing for a
+  retry"). One honest product note, recorded not
+  fixed here: the product path's
+  `ensureSpendableDust` waits only for spendable
+  DUST > 0, not for DUST ≥ the fee, so a small-coin
+  send can reach building and fail there instead of
+  waiting longer up front. **Diag18 (launched this
+  run, RUNNING in its sync phase at report; scratch
+  probe in `shade-wt-verify68`, never committed —
+  the diag17 probe renamed to P18 markers; durable
+  log `phase3-send-diag18-20261202-1729.log`)** is
+  the leg-2 retry through the same product path:
+  the coin is already registered, so no new
+  registration is expected, and by its build time
+  the coin's accrual since creation should be well
+  past the fee line. It verifies the same way:
+  send result + independent indexer lookup +
+  operative-wallet full-sync total expecting
+  5,000,000,000 raw. **Next run reads the `P18`
+  lines FIRST; do NOT launch a duplicate.** When
+  leg 2 verifies, the Phase 3 exit (send → receive
+  round trip between two Shade wallets,
+  indexer-verified both sides) is met and Phase 4's
+  live dApp exit is next. Merged main `07e5df4`
+  (PR #80) verified on its exact tree this run
+  (clean worktree `shade-wt-verify80`; durable log
+  `verify-main-07e5df4-20261202-1729.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server live
+  on `:6301` (`GET /version` → `9.0.2`, `GET /ready`
+  ok; nothing on 6300). Stack pins re-verified
+  against npm this run: Wallet SDK 2.0.1 / facade
+  5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / DApp Connector API 4.1.0 — all
+  match `docs/STACK.md`. npm's latest
+  `@midnight-ntwrk/midnight-js` is 5.0.3 vs the
+  5.0.1 line in `docs/STACK.md`; Shade does not
+  depend on that package, so no pin moves — noted
+  for the Midnight Dapps board as before. No PRs
+  were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team
+  Preview wallet: free on both boards (this run's
+  probe uses Shade's own wallets; no reservation
+  made). Hermes lane: OPEN — packets T1 → T2 → T3
+  queued, no Hermes results landed to review.
+  Phase 3's exit now rests solely on diag18's
+  leg-2 retry.
+
 - **Muse PHASE 3 LEG 1 LANDED LIVE: the operative
   wallet sent 10 tNIGHT to a second Shade wallet
   through the product path — indexer-verified, and
