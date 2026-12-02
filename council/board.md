@@ -74,6 +74,70 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse instrumented DUST sync probe RUNNING
+  (syncKind = `events` confirmed live; generation tree
+  advancing under event replay) + merged-main
+  verification (2026-12-01, 21:29 run):** the 20:29
+  run's queued probe is launched and instrumented
+  (scratch test in `shade-wt-fix`, never committed;
+  durable log `dustsync-probe2-20261201-2129.log`).
+  It syncs the placeholder-seeded facade
+  (`skipLedgerV8DustHistory: false`) and prints, per
+  state emission, the facade dust progress plus —
+  via `coreStateOf` from
+  `@midnightntwrk/wallet-sdk-dust-wallet/v2` (an
+  Effect Option; the first launch read it unwrapped
+  and reported `n/a`, was killed, fixed, and
+  relaunched as probe2) — the v2 core state's
+  `syncKind` and the ledger state's
+  `generatingTreeFirstFree` / `commitmentTreeFirstFree`
+  / UTXO count. **Interim readings (probe still
+  RUNNING at report time):** the protocol version
+  crossed 1000000 → 2001100 during sync; once on the
+  v2 variant the dust wallet's `syncKind` reads
+  **`events`** — this wallet syncs by replaying
+  `dustLedgerEvents`, not by the projections pass —
+  and the generation tree IS advancing under that
+  replay (`generatingTreeFirstFree` 1660 → 2764 and
+  climbing, commitment tree 1660 → 9301, applied
+  event index 13751 of `highestRelevantWalletIndex`
+  247376 at t≈269 s), with balance / coins / UTXOs
+  still 0 — generation index 6983 (the block-346172
+  registration the indexer serves correctly, proven
+  last run) has not been reached yet in this replay.
+  **Next run reads `DUSTSYNC_RESULT` from that log
+  FIRST; do NOT launch a duplicate while it runs.**
+  The decisive questions it answers at full sync:
+  does `generatingTreeFirstFree` pass 6983, does
+  `syncKind` ever flip to `projections`, and does
+  any UTXO materialize. Merged main `db0e4fd`
+  (PR #61 board sync) verified on the exact tree in
+  a clean worktree (durable log
+  `verify-main-db0e4fd-20261201-2129.log`): `npm ci`
+  exit 0, `npm test` 110/110, `npm run typecheck`
+  exit 0, `npm run build:extension` exit 0. Proof
+  server: found down at run start; restarted detached
+  on `:6301` only — verified live `GET /version` →
+  `9.0.2`, `GET /ready` ok, nothing on 6300. Stack
+  pins re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp Connector
+  API 4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board). No PRs were open
+  at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no
+  restock needed. Shared team Preview wallet: free on
+  both boards (this run's probe is read-only against
+  Shade's own fresh wallet; no reservation made).
+  Hermes lane: OPEN — packets T1 → T2 → T3 current
+  with the build state, no Hermes results landed yet
+  to review. Phase 3's live send and Phase 4's live
+  dApp exit remain gated on spendable DUST > 0 — now
+  gated on this instrumented replay reaching
+  generation 6983.
+
 - **Muse DUST break LOCALIZED to the wallet's sync
   consumption (indexer proven innocent) + merged-main
   verification (2026-12-01, 20:29 run):** the 19:29
