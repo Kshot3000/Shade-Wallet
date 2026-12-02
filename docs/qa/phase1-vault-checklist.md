@@ -8,10 +8,11 @@ separate.
 **Preview (testnet) only. Not mainnet-ready. Do not use a seed that
 holds real funds. Never paste a production mnemonic into this build.**
 
-Hermes is currently parked and is **not** assigned this work. The
-"On a real PC" steps are written so a later local operator — or
-Hermes if it is unparked — can follow them on a machine that can
-load an unpacked Chrome / Brave extension.
+Hermes' test lane is **OPEN** (Kyle, 2026-12-02 — she is un-paused
+for all work except Athena) and she is the assigned operator for the
+"On a real PC" steps, per council/feed/HERMES_FEED.md (T1 first). The
+steps are written to be followed on a machine that can load an
+unpacked Chrome / Brave extension.
 
 ## Fixtures (test-only)
 
