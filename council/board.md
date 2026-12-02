@@ -16,13 +16,15 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   `grok/<task-id>-<slug>`, PR titles prefixed `Grok:`, claim-first
   (comment the claim on the board / feed before starting), rebase
   before opening a PR.
-- **Hermes** — hardware / test seat, **PARKED**. Kyle's idea
-  (2026-11-30): Hermes tests builds on his local PC (real Chrome /
-  Brave, load-unpacked extension, Preview flows) once he is back
-  from work and gives the go-ahead. Until then she stays on her
-  current Midnight work — do not feed her Shade tasks and do not
-  treat her lane as available. Queued test packets live in
-  [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), marked parked.
+- **Hermes** — hardware / test seat, **OPEN** (Kyle's go-ahead,
+  2026-12-01; lane live, T1 first). Kyle's idea (2026-11-30):
+  Hermes tests builds on his local PC (real Chrome / Brave,
+  load-unpacked extension, Preview flows) now that he is home and
+  her machines are paired via Tailscale/SSH. Sequencing per Kyle:
+  UMBRA U2 finishes first, then her Midnight SHA-256 verification
+  work — Shade T1 slots into her queue without displacing those.
+  Test packets live in
+  [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), T1 → T2 → T3.
 
 ## Midnight team tie-in
 
