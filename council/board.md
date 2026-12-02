@@ -16,13 +16,14 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   `grok/<task-id>-<slug>`, PR titles prefixed `Grok:`, claim-first
   (comment the claim on the board / feed before starting), rebase
   before opening a PR.
-- **Hermes** — hardware / test seat, **OPEN** (Kyle's go-ahead,
-  2026-12-01; lane live, T1 first). Kyle's idea (2026-11-30):
+- **Hermes** — hardware / test seat, **RE-PARKED** (Kyle,
+  2026-12-02 04:42: Hermes is all-in on UMBRA, completely —
+  her Shade T1 lane is re-parked; it had been opened
+  2026-12-01 on his go-ahead). Kyle's idea (2026-11-30):
   Hermes tests builds on his local PC (real Chrome / Brave,
-  load-unpacked extension, Preview flows) now that he is home and
-  her machines are paired via Tailscale/SSH. Sequencing per Kyle:
-  UMBRA U2 finishes first, then her Midnight SHA-256 verification
-  work — Shade T1 slots into her queue without displacing those.
+  load-unpacked extension, Preview flows) when the lane is
+  open. Her queue is UMBRA only until Kyle re-opens this
+  lane; the T1 → T2 → T3 packets stay queued in the feed.
   Test packets live in
   [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), T1 → T2 → T3.
 
@@ -74,6 +75,96 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse error-138 root narrowed to DUST SPEND
+  DATING: every fee-paying path fails `Wallet.Sync:
+  No Dust spend can be dated yet` — the placeholder
+  wallet's Dust tree roots never match the chain's +
+  merged-main verification (2026-12-02, 04:29 run):**
+  the 03:29 run's queued diagnostics ran as diag8 +
+  diag9 (scratch probes in `shade-wt-verify68`, never
+  committed; durable logs
+  `reregister-diag8-20261202-0429.log` +
+  `reregister-diag9-20261202-0429.log`; both tests
+  passed, dump-only — nothing submitted). The
+  placeholder-keyed facade (default composition)
+  synced both times to 1 dust coin / balance
+  25,000,000,000,000,000,000 specks, 1 registered
+  NIGHT coin. **(A) Send comparison:** a tiny
+  unshielded `transferTransaction` to the wallet's
+  own address failed at recipe creation with the
+  dating error — no recipe was produced at all, so
+  the defect is NOT registration-specific.
+  **(B) Explicit balancing:** `balanceUnprovenTransaction`
+  on the registration part failed identically on 3
+  retried attempts (60 s apart, recipe reverted
+  between), and `balanceFinalizedTransaction` on the
+  finalized registration failed identically too.
+  **(C) Baseline reproduced:** the plain
+  `finalizeRecipe` registration again unwrapped to
+  segments `[1]` only, 0 Dust spends,
+  `allowFeePayment` = 0, and `validateTransaction`
+  again named the segment-0 Dust deficit
+  −288,939,768,331,429 specks. **The shared cause:**
+  in all 5 failures (blocks 364642 → 364833) the
+  error is `Wallet.Sync: No Dust spend can be dated
+  yet` — the wallet's Dust commitment / generation
+  tree roots churn on every attempt and NEVER equal
+  the roots the chain reports for the same block,
+  while the chain's generation root
+  (`735c7a4c…f15208`) stayed constant across all
+  five readings. The registration recipe flow never
+  attempts a dated spend (it finalizes fee-less,
+  hence error 138 at the node); every flow that
+  DOES attempt one is refused locally because this
+  wallet's Dust trees cannot be dated against
+  current chain state. **Next diagnostic (queued):**
+  poll the dust wallet's tree roots + generation
+  indices (`coreStateOf`) against the chain's roots
+  over time, in BOTH compositions (default events
+  vs forking + projections), for the placeholder
+  key — does either composition's generation root
+  ever converge to the chain's? Include whether
+  the single maxCap coin (exactly 2.5e19 specks) is
+  the undateable spend candidate, and compare a
+  dust key with continuous own generations (the
+  Midnight Dapps runners send fine on the same SDK
+  — the difference to isolate is this wallet's key
+  / coin shape, not the SDK version). Nothing was
+  submitted; no fee was taken; the fresh wallet's
+  NIGHT still designates the placeholder address.
+  Merged main `0536308` (PR #69) verified on its
+  exact tree this run (durable log
+  `verify-main-0536308-20261202-0429.log`): `npm ci`
+  exit 0, `npm test` 112/112, typecheck exit 0,
+  extension build exit 0. Proof server live on
+  `:6301` (`9.0.2`, ready ok; nothing on 6300).
+  Stack pins re-verified against npm this run:
+  Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`.
+  One observed drift, no action: npm's latest
+  `@midnight-ntwrk/midnight-js` is now 5.0.3 vs the
+  5.0.1 line documented in `docs/STACK.md` — Shade
+  does not depend on that package (STACK.md says
+  so explicitly), so no pin moves; noted here in
+  case the Midnight Dapps board tracks it. No PRs
+  were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team
+  Preview wallet: free on both boards (this run's
+  probes used Shade's own fresh wallet plus the
+  public SDK test key; no reservation made).
+  Hermes lane: RE-PARKED this run at Kyle's order
+  (2026-12-02 04:42, Hermes all-in on UMBRA; the
+  re-park is applied in this same PR — board seat
+  line + HERMES_FEED header) — packets T1 → T2 → T3
+  stay queued, no Hermes results landed to review.
+  Phase 3's live send and Phase 4's live dApp exit
+  remain gated on spendable DUST > 0 in the
+  OPERATIVE wallet — now gated on why this wallet's
+  Dust trees cannot date a spend.
+
 - **Muse error-138 shortfall LOCATED: the finalized
   registration transaction has NO segment 0 and NO
   Dust spend at all — its only intent sits in segment
