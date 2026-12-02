@@ -75,6 +75,101 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse PHASE 3 LEG 1 LANDED LIVE: the operative
+  wallet sent 10 tNIGHT to a second Shade wallet
+  through the product path — indexer-verified, and
+  the recipient's own full-sync read shows exactly
+  10,000,000 raw + diag15: spendable DUST OBSERVED
+  in the operative wallet (the gate that held
+  Phase 3 is cleared) + diag17 (leg 2, the return
+  send) launched + merged-main verification
+  (2026-12-02, 16:29 run):** FIRST per the standing
+  instruction, the diag15 log
+  (`reregister-diag15-20261202-1429.log`,
+  `DIAG15_VITEST_EXIT 0`) was read: the route-(2)
+  destination wallet (the operative wallet) reached
+  full sync in 1221 s and reported
+  `P15_DEST_STATE` — **dust balance
+  288,601,375,231,668,571 specks in 1 dust coin,
+  1 NIGHT coin of 5,000,000,000 raw,
+  `registrations` true**. Spendable DUST > 0 in
+  the operative wallet is OBSERVED, not inferred.
+  **Diag16 (launched by the 15:29 run; scratch
+  probe in `shade-wt-verify68`, never committed):**
+  the first attempt died mid-sync on a
+  `Wallet.Sync` ErrorEvent (the recurring silent
+  death; nothing submitted). **Diag16b (durable
+  log `phase3-send-diag16b-20261202-1529.log`,
+  `DIAG16_VITEST_EXIT 0`) SUCCEEDED end to end:**
+  the operative wallet sent **10 tNIGHT
+  (10,000,000 raw)** unshielded to a second fresh
+  Shade wallet (recipient; mnemonic ONLY in
+  `~/.cache/shade-recipient-wallet/`, mode 0600)
+  through the PRODUCT path
+  (`sendUnshieldedPreview` — statuses starting →
+  syncing → waiting-for-dust → building → proving
+  → submitting → confirming; no separate
+  registration tx was needed,
+  `dustRegistrationTxId` null). **Send tx hash
+  `322a536fc52335278bb0b485a8d88c453ea5487b2ff45a84f46b348432c6a069`,
+  block 371512**; an independent indexer lookup
+  found the same hash at the same block
+  (`P16_INDEXER_LOOKUP found true`); the
+  recipient wallet then full-synced (1332 s) and
+  read back **1 NIGHT coin totalling exactly
+  10,000,000 raw = expected** (`P16_RECIPIENT_STATE`).
+  Phase 3 leg 1 is verified live on BOTH sides.
+  **Diag17 (launched this run, RUNNING; scratch
+  probe in `shade-wt-verify68`, never committed;
+  durable log
+  `phase3-send-diag17-20261202-1629.log`)** is
+  leg 2 — the recipient returns the 10 tNIGHT to
+  the operative wallet through the same product
+  path (its coin is unregistered, so the path
+  registers it and waits for spendable DUST
+  first; a dust-shortfall failure on this first
+  attempt is an observable finding, not a blocker
+  — once registered, DUST keeps accruing for a
+  retry), then verifies the tx on the indexer and
+  the operative wallet's full-sync total
+  (expected back to 5,000,000,000 raw). At report
+  it is in its sync phase. **Next run reads the
+  `P17` lines FIRST; do NOT launch a duplicate.**
+  When leg 2 verifies, the Phase 3 exit (send →
+  receive round trip between two Shade wallets,
+  indexer-verified both sides) is met, and Phase
+  4's live dApp exit is next. Merged main
+  `4322ed4` (PR #79, Kyle's docs update opening
+  the Hermes lane on the phase-1 checklist;
+  full-diff personal-info scan clean — the only
+  match is Kyle's own git author line) verified
+  on its exact tree this run (clean worktree
+  `shade-wt-board-1630` before this board edit;
+  durable log
+  `verify-main-4322ed4-20261202-1629.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. (The 15:29 run
+  likewise verified main `0d0c88f` at 112/112 —
+  log `verify-main-0d0c88f-20261202-1529.log`.)
+  Proof server live on `:6301` (`GET /version` →
+  `9.0.2`, `GET /ready` ok; nothing on 6300).
+  Stack pins re-verified against npm this run:
+  Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok
+  PRs to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock
+  needed. Shared team Preview wallet: free on
+  both boards (the Midnight Dapps reservations
+  on record are all released; this run's probes
+  use Shade's own wallets; no reservation made).
+  Hermes lane: OPEN (PR #77 + Kyle's PR #79) —
+  packets T1 → T2 → T3 queued, no Hermes results
+  landed to review.
+
 - **Muse ROUTE (2) LANDED: the 5,000 tNIGHT now sits
   in a FRESH Shade wallet whose NIGHT is first-time
   registered to its OWN dust address — generation
