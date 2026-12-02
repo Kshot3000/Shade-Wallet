@@ -6,11 +6,9 @@
  */
 import { Transaction } from "@midnightntwrk/ledger-v9";
 import { ProtocolVersion, Token, WalletTransaction, type TransactionStage } from "@midnightntwrk/wallet-sdk-abstractions";
-import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
 import { createKeystore } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
-import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
+import { deriveWalletSeeds, facadeStartMaterial, wipeDerivedSeeds } from "./derive.js";
 import { MainnetGatedError, NetworkError, SendError, SyncError } from "./errors.js";
-import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
 import {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   buildPreviewSyncConfig,
@@ -159,7 +157,6 @@ export async function executePreviewConnectorTransaction(
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const report = options.onStatus ?? (() => undefined);
-  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
   const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
   const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
   let facade: Awaited<ReturnType<typeof openFacade>> | undefined;
@@ -167,7 +164,7 @@ export async function executePreviewConnectorTransaction(
 
   try {
     facade = await openFacade(config, keystore, roleSeeds);
-    await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+    await facade.start(facadeStartMaterial(roleSeeds));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
 
@@ -282,7 +279,6 @@ export async function executePreviewConnectorTransaction(
     const message = err instanceof Error ? err.message : "unknown error";
     throw new SendError(`Preview (testnet) connector ${method} failed: ${message}`);
   } finally {
-    wipeBytes(masterSeed);
     wipeDerivedSeeds(roleSeeds);
     if (facade) {
       try {

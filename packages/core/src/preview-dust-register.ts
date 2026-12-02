@@ -1,9 +1,7 @@
-import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
 import { createKeystore } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
 import { isNightCoin, nightCoinRegistration, type NightCoinLike } from "./dust-status.js";
-import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
+import { deriveWalletSeeds, facadeStartMaterial, wipeDerivedSeeds } from "./derive.js";
 import { MainnetGatedError, NetworkError, SendError } from "./errors.js";
-import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
 import { buildPreviewSyncConfig, DEFAULT_PREVIEW_SYNC_TIMEOUT_MS } from "./preview-config.js";
 import {
   assertPreviewSendAllowed,
@@ -78,14 +76,13 @@ export async function registerPreviewDust(
   const confirmTimeoutMs = options.confirmTimeoutMs ?? 180_000;
   const report = options.onStatus ?? (() => undefined);
 
-  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
   const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
   const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
   let facade: Awaited<ReturnType<typeof openFacade>> | undefined;
   report("starting");
   try {
     facade = await openFacade(config, keystore, roleSeeds);
-    await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+    await facade.start(facadeStartMaterial(roleSeeds));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
     const counts = countNightRegistration([...state.unshielded.availableCoins]);
@@ -132,7 +129,6 @@ export async function registerPreviewDust(
     const message = err instanceof Error ? err.message : "unknown error";
     throw new SendError(`Preview (testnet) DUST registration failed: ${message}`);
   } finally {
-    wipeBytes(masterSeed);
     wipeDerivedSeeds(roleSeeds);
     if (facade) {
       try {
