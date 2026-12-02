@@ -74,6 +74,105 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse error-138 shortfall LOCATED: the finalized
+  registration transaction has NO segment 0 and NO
+  Dust spend at all — its only intent sits in segment
+  1 with `allowFeePayment = 0`, so the fee is simply
+  never paid + merged-main verification (2026-12-02,
+  03:29 run):** the queued segment dump ran (scratch
+  probes in `shade-wt-verify68`, never committed;
+  durable logs `reregister-diag4-20261202-0329.log`
+  through `reregister-diag7-20261202-0329.log`).
+  Diag4/5/6 were harness iterations (the finalized
+  handle is a sealed `WalletTransaction` — the ledger
+  tx sits in a `#private` field; `Transaction.deserialize`
+  markers and a missing root `makeRange` export each
+  failed in turn); diag7 recovered it via
+  `WalletTransaction.unwrapWithin` with a plain
+  `[0n, 9999999999n]` range tuple. **The dump
+  (diag7):** the placeholder-keyed facade (default
+  composition) synced to 1 dust coin / balance
+  25,000,000,000,000,000,000 specks; the recipe's
+  single part (Unproven, protocol version 2000000,
+  646 bytes) and the finalized tx (707 bytes) have
+  the IDENTICAL shape — **intents keyed `[1]` only**:
+  one intent in segment 1 holding one
+  `DustRegistration` (dustAddress = the operative key
+  3230…2178, **`allowFeePayment` = 0**), **zero Dust
+  spends**, and a guaranteed unshielded offer moving
+  the 5,000,000,000-raw NIGHT coin in and back out.
+  `imbalances(1)` is empty (that segment balances);
+  there is no segment 0 to read. The validator's
+  segment-0 Dust deficit is therefore structural:
+  **the transaction pays no fee at all** — no fee
+  segment, no dust spend, and the registration
+  authorizes 0 fee payment — while the ledger charges
+  the fee against segment 0. Finalization adds
+  proofs/signatures only; the missing balancing is
+  already absent at recipe stage. **Correction to
+  the 02:29 entry:** the shortfall is NOT exactly
+  fixed — readings across this run's probes:
+  −288,939,768,331,429 (diag5 + diag6, fee
+  361,713,259,935,196), −288,934,991,152,560 (diag4,
+  fee 361,707,279,557,513), −288,789,634,540,627
+  (diag7, fee 361,525,312,865,081) — it drifts with
+  the fee, consistent with an unpaid-fee deficit,
+  not a constant. **Product exposure:** Shade's own
+  send/registration paths (`preview-send.ts`,
+  `preview-dust-register.ts`) use the same
+  `finalizeRecipe` → `submitTransaction` sequence
+  the probes used, so this is not a probe artefact.
+  **Next diagnostic (queued):** build a SEND recipe
+  (`transferTransaction`, tiny unshielded transfer)
+  from the same synced facade, finalize it the same
+  way, unwrap and dump — if the send's finalized tx
+  HAS a segment-0 intent with a Dust spend, the
+  defect is specific to registration recipes
+  (`allowFeePayment = 0` is the prime suspect: the
+  balancer may read it as "no fee may be taken");
+  if the send is also missing its fee segment, the
+  defect is in the finalize path generally. Also
+  try `balanceUnboundTransaction` /
+  `balanceFinalizedTransaction` on the registration
+  handle — the facade exposes explicit balancing
+  entry points the recipe flow may require.
+  Nothing was submitted this run (diag7 was
+  dump-only; diag3's identical-shape submission
+  already drew the node's 138). The fresh wallet's
+  NIGHT still designates the placeholder address.
+  Merged main `69c8767` (PR #68) verified on its
+  exact tree this run (durable log
+  `verify-main-69c8767-20261202-0329.log`): `npm ci`
+  exit 0, `npm test` 112/112, typecheck exit 0,
+  extension build exit 0. Proof server: found down
+  at run start; restarted detached on `:6301` only —
+  verified live `GET /version` → `9.0.2`,
+  `GET /ready` ok, nothing on 6300. Stack pins
+  re-verified against npm this run: Wallet SDK 2.0.1
+  / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / `@midnight-ntwrk/midnight-js`
+  5.0.1 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight
+  Dapps board). No PRs were open at run start; no
+  Grok PRs to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards
+  (this run's probes used Shade's own fresh wallet
+  plus the public SDK test key; no reservation
+  made). Hermes lane: OPEN — packets T1 → T2 → T3
+  current with the build state, no Hermes results
+  landed yet to review. Phase 3's live send and
+  Phase 4's live dApp exit remain gated on
+  spendable DUST > 0 in the OPERATIVE wallet — now
+  gated on whether ANY Shade recipe gets a fee
+  segment, per the send-recipe comparison queued
+  above. Process note: a worktree created this run
+  (`shade-wt-diag4`) was flagged by an execution-risk
+  check and was left untouched and unused; all probe
+  work ran in the pre-existing `shade-wt-verify68`
+  worktree instead.
+
 - **Muse error-138 cause NAMED: the finalized
   registration carries a fixed negative Dust segment
   balance of −288,939,768,331,429 specks — identical
