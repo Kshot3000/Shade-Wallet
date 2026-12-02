@@ -72,6 +72,77 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse placeholder probe v3 RESULT (still 0 at full
+  sync, no-skip) + error 138 IDENTIFIED
+  (BalanceCheckOverspend) + merged-main verification
+  (2026-12-01, 19:29 run):** probe v3 (launched by the
+  18:29 run; durable log
+  `placeholder-dust5-20261201-1829.log`) completed with
+  exit 0 after a ~31.5-min sync: **`PLACEHOLDER_RESULT
+  synced=true bal=0 coins=0 pv=2001100`** — the
+  placeholder-seeded facade, `facade.start()` called,
+  `skipLedgerV8DustHistory: false` (full dust history
+  replayed), still materializes NO dust coin and NO
+  balance. Combined with probe v2 (same key, skip on:
+  also 0) and the operative-key syncs (0 coins, skip
+  both ways), the placeholder-recovery path is now
+  CLOSED under every flag combination: the on-chain
+  `DustInitialUtxo` generation event (block 346172,
+  event id 235382, generation index 6983, owner proven
+  = the placeholder key last run) is never turned into
+  a coin by the dust wallet, under either key. The
+  break is inside dust-wallet processing of the
+  generation event itself. **Error 138 identified**
+  from the official Midnight docs (the "Decode 1010
+  transaction rejection errors" guide and the "Node
+  error codes" page, docs.midnight.network, read this
+  run): `Custom error: 138` = **BalanceCheckOverspend**
+  — the transaction's inputs and outputs do not
+  balance; the node also returns 138 when a transaction
+  pays less than its fee. Caveat recorded: the docs'
+  tables list node 1.0.x numbering and Preview now runs
+  node 2.1.x, which renumbers some codes — but the
+  decode guide gives no alternate number for 138 (where
+  2.1.x differs, it lists both), so 138 =
+  BalanceCheckOverspend is the documented reading for
+  Preview. Interpretation for Shade: the refused
+  re-registration (15:29 run) was balanced by a wallet
+  holding 0 spendable DUST, so its fee side could not
+  be covered — consistent with an overspend refusal,
+  and it means a re-registration cannot pay for itself
+  until some spendable DUST exists somewhere.
+  **Next step:** read the wallet-sdk dust wallet's
+  event-processing path — how it filters
+  `dustLedgerEvents` by owner — and compare the
+  event's owner encoding against what the wallet
+  computes from `DustSecretKey.fromSeed(00..01)`; the
+  Midnight Dapps runners (which DO receive coins on the
+  same indexer) remain the working reference. Merged
+  main `833518c` (PR #58 board sync) verified on the
+  exact tree in a clean worktree (durable log
+  `verify-main-833518c-20261201-1929.log`): `npm ci`
+  exit 0, `npm test` 110/110, `npm run typecheck`
+  exit 0, `npm run build:extension` exit 0. Proof
+  server: found down at run start; restarted detached
+  on `:6301` only — verified live `GET /version` →
+  `9.0.2`, `GET /ready` ok, nothing on 6300. Stack
+  pins re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / Midnight.js 5.0.1 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md` (no
+  change to flag to the Midnight Dapps board). No PRs
+  were open at run start; no Grok PRs to review. Grok
+  feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview
+  wallet: free on both boards (this run's work was
+  read-only plus the completed probe's sync; no
+  reservation made). Hermes lane: still PARKED, feed
+  packets unchanged and current. Phase 3's live send
+  and Phase 4's live dApp exit remain gated on
+  spendable DUST > 0 — now gated on the dust wallet's
+  generation-event processing.
+
 - **Muse designated-dust-address comparison ANSWERED
   (on-chain owner = the placeholder key, exactly) +
   no-skip placeholder probe v3 RUNNING + merged-main
