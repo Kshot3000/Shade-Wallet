@@ -70,6 +70,7 @@ export {
   type DerivedSeeds,
   type DeriveOptions,
   deriveWalletSeeds,
+  facadeStartMaterial,
   wipeDerivedSeeds,
 } from "./derive.js";
 

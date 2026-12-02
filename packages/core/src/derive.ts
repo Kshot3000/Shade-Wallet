@@ -72,6 +72,38 @@ export async function deriveWalletSeeds(
   }
 }
 
+/**
+ * The ONLY material a WalletFacade may be started with: the exact role
+ * seeds the facade's wallets were built from (the `startWithSeed`
+ * factories in `openFacade` and friends).
+ *
+ * Why this exists (root cause found live on Preview, 2026-12-01):
+ * `WalletFacade.start(material)` re-keys every wallet from the
+ * material — the dust wallet's secret key is re-derived as
+ * `DustSecretKey.fromSeed(material.dust)` — silently overriding
+ * whatever seed a factory used. Callers used to pass
+ * `WalletSeeds.fromMasterSeed(masterSeed)` with NO derivation options,
+ * while the factories used `deriveWalletSeeds(...)` output. The two
+ * agree only at the default account / address index, and nothing
+ * checked that they agreed at all: a facade could report one dust
+ * address (`getAddress()`, from the factory seed) while syncing and
+ * generating DUST for a different one (from the start material). That
+ * split is how the 2026-11-30 registration designated an address the
+ * wallet never watched, stranding its DUST generation.
+ *
+ * Building the start material from the same `DerivedSeeds` the
+ * factories consumed makes the three identities — factory seed,
+ * start material, and the addresses Shade derives locally — agree
+ * by construction, at any account / address index.
+ */
+export function facadeStartMaterial(seeds: DerivedSeeds): WalletSeeds {
+  return {
+    shielded: seeds.shielded,
+    unshielded: seeds.unshielded,
+    dust: seeds.dust,
+  };
+}
+
 /** Wipe the three derived seed buffers. */
 export function wipeDerivedSeeds(seeds: DerivedSeeds | undefined | null): void {
   if (!seeds) return;

@@ -5,13 +5,11 @@
  */
 import { Token } from "@midnightntwrk/wallet-sdk-abstractions";
 import { MidnightBech32m, ShieldedAddress } from "@midnightntwrk/wallet-sdk-address-format";
-import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
 import { createKeystore } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
 import { decodeAddress } from "./address-codec.js";
 import { isNightTokenType } from "./balances.js";
-import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
+import { deriveWalletSeeds, facadeStartMaterial, wipeDerivedSeeds } from "./derive.js";
 import { MainnetGatedError, NetworkError, SendError } from "./errors.js";
-import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
 import {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   buildPreviewSyncConfig,
@@ -105,7 +103,6 @@ export async function sendShieldedPreview(
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const report = options.onStatus ?? (() => undefined);
 
-  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
   const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
   const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
   let facade: Awaited<ReturnType<typeof openFacade>> | undefined;
@@ -114,7 +111,7 @@ export async function sendShieldedPreview(
 
   try {
     facade = await openFacade(config, keystore, roleSeeds);
-    await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+    await facade.start(facadeStartMaterial(roleSeeds));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
     const from = String(state.shielded.address ?? "");
@@ -196,7 +193,6 @@ export async function sendShieldedPreview(
         : `Preview (testnet) shielded send failed: ${message}`,
     );
   } finally {
-    wipeBytes(masterSeed);
     wipeDerivedSeeds(roleSeeds);
     if (facade) {
       try {
@@ -294,14 +290,13 @@ export async function estimateShieldedPreviewFee(
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const report = options.onStatus ?? (() => undefined);
-  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
   const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
   const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
   let facade: Awaited<ReturnType<typeof openFacade>> | undefined;
   report("starting");
   try {
     facade = await openFacade(config, keystore, roleSeeds);
-    await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+    await facade.start(facadeStartMaterial(roleSeeds));
     report("syncing");
     const state = await waitForSync(facade, syncTimeoutMs, options.signal);
     const available = shieldedNightBalance(state);
@@ -352,7 +347,6 @@ export async function estimateShieldedPreviewFee(
     const message = err instanceof Error ? err.message : "unknown error";
     throw new SendError(`Preview (testnet) shielded fee estimate failed: ${message}`);
   } finally {
-    wipeBytes(masterSeed);
     wipeDerivedSeeds(roleSeeds);
     if (facade) {
       try {

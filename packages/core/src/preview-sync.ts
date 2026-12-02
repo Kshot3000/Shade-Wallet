@@ -6,7 +6,6 @@ import {
   WalletFacade,
   mergeWalletEntries,
 } from "@midnightntwrk/wallet-sdk-facade";
-import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
 import { type ShieldedKeysByEpoch, type ShieldedWalletAPI, ShieldedWallet } from "@midnightntwrk/wallet-sdk-shielded";
 import {
   PublicKey,
@@ -20,8 +19,7 @@ import {
   summarizeBalances,
 } from "./balances.js";
 import { NetworkError, SyncError } from "./errors.js";
-import { deriveWalletSeeds, wipeDerivedSeeds } from "./derive.js";
-import { mnemonicToMasterSeed, wipeBytes } from "./mnemonic.js";
+import { deriveWalletSeeds, facadeStartMaterial, wipeDerivedSeeds } from "./derive.js";
 import {
   DEFAULT_PREVIEW_SYNC_TIMEOUT_MS,
   buildPreviewSyncConfig,
@@ -117,7 +115,6 @@ async function syncPreviewBalancesOnce(
     throw new SyncError("Preview (testnet) sync was cancelled.");
   }
 
-  const masterSeed = await mnemonicToMasterSeed(mnemonic, options.passphrase ?? "");
   const roleSeeds = await deriveWalletSeeds(mnemonic, { passphrase: options.passphrase ?? "" });
   let facade: WalletFacade | undefined;
   const started = Date.now();
@@ -179,7 +176,7 @@ async function syncPreviewBalancesOnce(
     });
 
     try {
-      await facade.start(WalletSeeds.fromMasterSeed(masterSeed));
+      await facade.start(facadeStartMaterial(roleSeeds));
       const state = await withTimeout(
         facade.waitForSyncedState(),
         timeoutMs,
@@ -227,7 +224,6 @@ async function syncPreviewBalancesOnce(
     const message = err instanceof Error ? err.message : "unknown error";
     throw new SyncError(`Preview (testnet) sync failed: ${message}`);
   } finally {
-    wipeBytes(masterSeed);
     wipeDerivedSeeds(roleSeeds);
     if (facade) {
       try {

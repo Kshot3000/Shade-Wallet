@@ -1,11 +1,9 @@
 import { DustSecretKey } from "@midnightntwrk/ledger-v9";
 import { ZswapSecretKeys } from "@midnightntwrk/ledger-v9";
-import { WalletSeeds } from "@midnightntwrk/wallet-sdk-hd";
 import { createKeystore } from "@midnightntwrk/wallet-sdk-unshielded-wallet";
 import { describe, expect, it } from "vitest";
 import { encodeWalletAddresses } from "../src/address-codec.js";
-import { deriveWalletSeeds, wipeDerivedSeeds } from "../src/derive.js";
-import { mnemonicToMasterSeed, wipeBytes } from "../src/mnemonic.js";
+import { deriveWalletSeeds, facadeStartMaterial, wipeDerivedSeeds } from "../src/derive.js";
 import { buildPreviewSyncConfig } from "../src/preview-config.js";
 import { openFacade } from "../src/preview-send.js";
 
@@ -33,18 +31,16 @@ describe.skipIf(!LIVE)("facade operative addresses (live Preview)", () => {
   it(
     "dust and shielded identities match the locally derived wallet",
     async () => {
-      const masterSeed = await mnemonicToMasterSeed(TEST_MNEMONIC, "");
       const roleSeeds = await deriveWalletSeeds(TEST_MNEMONIC, { passphrase: "" });
       try {
         const local = encodeWalletAddresses(roleSeeds, "preview");
-        const seeds = WalletSeeds.fromMasterSeed(masterSeed);
-        const expectedDustPublicKey = DustSecretKey.fromSeed(seeds.dust).publicKey;
-        const expectedShielded = ZswapSecretKeys.fromSeed(seeds.shielded);
+        const expectedDustPublicKey = DustSecretKey.fromSeed(roleSeeds.dust).publicKey;
+        const expectedShielded = ZswapSecretKeys.fromSeed(roleSeeds.shielded);
 
         const keystore = createKeystore({ kind: "schnorr", secret: roleSeeds.unshielded }, "preview");
         const facade = await openFacade(buildPreviewSyncConfig({}), keystore, roleSeeds);
         try {
-          await facade.start(seeds);
+          await facade.start(facadeStartMaterial(roleSeeds));
 
           const dustAddress = (await facade.dust.getAddress()) as unknown as { data: bigint };
           expect(dustAddress.data).toBe(expectedDustPublicKey);
@@ -63,7 +59,6 @@ describe.skipIf(!LIVE)("facade operative addresses (live Preview)", () => {
           await facade.stop();
         }
       } finally {
-        wipeBytes(masterSeed);
         wipeDerivedSeeds(roleSeeds);
       }
     },
