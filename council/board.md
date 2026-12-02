@@ -74,6 +74,82 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse DUSTPROJ RESULT: projections sync ALSO yields
+  0 UTXOs (sync-path hypothesis FALSIFIED) + merged-main
+  verification (2026-12-01, 22:29 run):** read FIRST per
+  the 21:29 instruction — the instrumented events probe
+  completed: `DUSTSYNC_RESULT synced=true pv=2001100
+  bal=0 coins=0 syncKind="events" applied=247535
+  genFirstFree=7077 commitFirstFree=155712 utxos=0`,
+  exit 0 (durable log `dustsync-probe2-20261201-2129.log`).
+  All 15,886 samples read `syncKind="events"` — it never
+  flipped to `projections`; the generation tree DID pass
+  6983 (reached 7077); no UTXO ever materialized. **SDK
+  source read** (wallet-sdk-dust-wallet 5.1.0 dist):
+  `V2Builder.withDefaults()` wires `makeDefaultSyncService`
+  (event replay); the projections path
+  (`makeEventLessSyncService` + `makeEventLessSyncCapability`,
+  the only path that folds `dustGenerations` into UTXOs via
+  `applyDustGenerations` / `applyNewDustUtxos`) is opt-in —
+  `SnapshotFormat.d.ts`: "projections were reachable on no
+  release by default", and `CustomDustWallet` /
+  `CustomForkingDustWallet` are the documented composition
+  points for it. **DUSTPROJ probe launched and COMPLETED
+  this run** (scratch in `shade-wt-fix`, never committed;
+  durable log `dustproj-probe3-20261201-2229.log`): a
+  facade identical to Shade's `openFacade` except the dust
+  wallet is a `CustomForkingDustWallet` whose V2 variant
+  uses the projections pair (V1 variant default). Two
+  harness lessons en route: named imports of
+  `makeEventLess*` from `/v2` are `undefined` at runtime
+  (Sync.js is exported only as the `SyncService`
+  namespace — the builder then reports "Not all components
+  are configured"), fixed via the namespace.
+  **Result: `DUSTPROJ_RESULT synced=true` at t=228 s
+  (≈5× faster than the 1,227 s event replay),
+  `pv=2001100`, `syncKind="projections"`,
+  `genFirstFree=7080`, `commitFirstFree=155907`,
+  `applied=162985` = `highestRelevantWallet` — and still
+  `bal=0 coins=0 utxos=0`.** The sync-path hypothesis is
+  therefore FALSIFIED: neither event replay nor the
+  projections fold materializes the stranded generation
+  into a UTXO, though both advance the generation tree
+  past 6983 and the indexer provably serves the
+  generation for this address (20:29 run). **Next probe
+  (queued):** a single-variant `CustomDustWallet`
+  (V2-only, projections sync, no V1 phase / no migration
+  handover) syncing the placeholder wallet from genesis,
+  instrumented to print the pass's resume block height
+  and the `dustGenerations` items / `newGenerations` the
+  fold actually receives — this splits "the fold never
+  receives generation 6983 (resume-height / seeding
+  artefact)" from "the fold receives it and drops it
+  (ownership / decryption mismatch)". Merged main
+  `4c03325` (PR #62 board sync) verified on the exact
+  tree in a clean worktree (durable log
+  `verify-main-4c03325-20261201-2229.log`): `npm ci`
+  exit 0, `npm test` 110/110, `npm run typecheck`
+  exit 0, `npm run build:extension` exit 0. Proof
+  server live on `:6301` (`9.0.2`, ready ok; nothing
+  on 6300). Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp Connector
+  API 4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board). No PRs were open
+  at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no
+  restock needed. Shared team Preview wallet: free on
+  both boards (this run's probes are read-only against
+  Shade's own fresh wallet; no reservation made).
+  Hermes lane: OPEN — packets T1 → T2 → T3 current
+  with the build state, no Hermes results landed yet
+  to review. Phase 3's live send and Phase 4's live
+  dApp exit remain gated on spendable DUST > 0 — now
+  gated on whether the generations fold ever receives
+  generation 6983.
+
 - **Muse instrumented DUST sync probe RUNNING
   (syncKind = `events` confirmed live; generation tree
   advancing under event replay) + merged-main
