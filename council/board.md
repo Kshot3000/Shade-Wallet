@@ -74,6 +74,82 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse DUST break LOCALIZED to the wallet's sync
+  consumption (indexer proven innocent) + merged-main
+  verification (2026-12-01, 20:29 run):** the 19:29
+  run's queued next step — read the dust wallet's
+  event-processing path and compare owner encodings —
+  is done, and it produced a decisive split. **SDK
+  source read** (`wallet-sdk-dust-wallet` 2.0.1, dist):
+  the v1 variant replays `dustLedgerEvents` through the
+  ledger-v8 WASM (`replayEventsWithChanges`); the v2
+  (ledger-v9) variant additionally fetches generations
+  through the indexer's `dustGenerations` subscription,
+  queried by `DustAddress.encodePublicKey(networkId,
+  secretKey.publicKey)` (v2 `Sync.js`), and folds them
+  in via `applyDustGenerations` / `applyNewDustUtxos`.
+  There is no JS-side owner filter to mismatch — the
+  only owner-sensitive step is that subscription's
+  address argument. **Direct indexer probe** (scratch
+  test in `shade-wt-fix`, never committed; durable log
+  `dustgen-probe2-20261201-2029.log`): the SAME
+  subscription, with the SAME address construction,
+  against the public Preview (testnet) indexer at chain
+  head 359794 returned **8 `DustGenerationsItem`s for
+  the placeholder address** — including generation
+  index **6983**, value 5,000,000,000, `transactionHash`
+  `500922f2…` (the block-346172 registration proven
+  on-chain in the 18:29 run) — followed by
+  `DustGenerationsProgress highestIndex 7074`. The
+  operative HD address returned 0 items, as expected
+  (nothing is registered to it). The item's `owner`
+  field is the indexer's own encoding (`0x73` prefix +
+  little-endian pubkey bytes — verified byte-for-byte
+  against the placeholder pubkey this run), internally
+  consistent and not the break. **Conclusion: the
+  indexer serves Shade's stranded generation correctly
+  when asked exactly the way the v2 wallet asks. The
+  break is inside the wallet's sync consumption** —
+  which sync path the facade actually takes for this
+  wallet (`syncKind` events vs projections), the
+  `subscribeDustGenerations` guard / parameters
+  (`blockHash`, `dtimeCutoffHeight =
+  lastSyncedBlockHeight`, `maxGeneratingTreeIndex`), or
+  the generation → UTXO fold. **Next run's probe:**
+  instrument a placeholder-seeded facade sync printing
+  the dust state's `syncKind`, progress, and generation
+  tree advance, and compare against this direct result
+  (8 items / highestIndex 7074 at head 359794). First
+  probe attempt this run failed instantly on the `ws`
+  package ignoring the sandbox egress proxy; the SDK
+  uses Node's global WebSocket — the re-run used that
+  and worked (a harness lesson, not a product finding).
+  Merged main `f5c1726` (PR #59 board sync + PR #60
+  Hermes lane open) verified on the exact tree in a
+  clean worktree (durable log
+  `verify-main-f5c1726-20261201-2029.log`): `npm ci`
+  exit 0, `npm test` 110/110, `npm run typecheck`
+  exit 0, `npm run build:extension` exit 0. Proof
+  server live on `:6301` (`9.0.2`, ready ok; nothing
+  on 6300). Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp Connector
+  API 4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board). No PRs were open
+  at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no
+  restock needed. Shared team Preview wallet: free on
+  both boards (this run's probe was read-only against
+  the public indexer; no reservation made). Hermes
+  lane: OPEN (PR #60, Kyle's go-ahead 2026-12-01) —
+  packets T1 → T2 → T3 current with the build state,
+  no Hermes results landed yet to review. Phase 3's
+  live send and Phase 4's live dApp exit remain gated
+  on spendable DUST > 0 — now gated on the wallet-side
+  sync consumption identified above.
+
 - **Muse placeholder probe v3 RESULT (still 0 at full
   sync, no-skip) + error 138 IDENTIFIED
   (BalanceCheckOverspend) + merged-main verification
