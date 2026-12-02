@@ -72,6 +72,64 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse placeholder-DUST recovery ANSWERED (no coin under
+  either key) + merged-main verification for PRs #55/#56
+  (2026-12-01, 17:29 run):** main advanced via in-chat-seat
+  PRs — #55 (Windows desktop app scaffold, Electron shell)
+  and #56 (dev fee REMOVED at Kyle's direction, reversing
+  #51 the same day) — to `6feeb95`. Merged main `6feeb95`
+  verified on the exact tree in a clean worktree (durable
+  log `verify-main-6feeb95-20261201-1729.log`): `npm ci`
+  exit 0, `npm test` 110/110 (115 minus the 5 removed
+  dev-fee tests), `npm run typecheck` exit 0,
+  `npm run build:extension` exit 0. Full-diff personal-info
+  scan of the `d20cda8..6feeb95` range: clean (only base64
+  integrity-hash substring false positives). **Placeholder
+  probe attempt 3** (launched by the 16:29 run) completed
+  with exit 0 — but reading its scratch source this run
+  shows it NEVER calls `facade.start()`: it watches dust
+  state from construction alone, so its wallet never synced
+  and its `bal=0` proved nothing (inconclusive by design,
+  not by interruption). **Probe v2 launched this run**
+  (scratch in `shade-wt-fix`, never committed; durable log
+  `placeholder-dust4-20261201-1729.log`): identical setup
+  (placeholder dust seed 00..01, `skipLedgerV8DustHistory:
+  true`) plus `facade.start()` and a watch to full sync.
+  **Result: `PLACEHOLDER_RESULT synced=true bal=0 coins=0
+  pv=2001100`, test passed, exit 0.** At full sync there is
+  NO dust coin and NO balance under the placeholder key
+  either. Combined with the operative-key syncs (also 0
+  coins, tested with the skip flag both on and off), the
+  placeholder-recovery path is CLOSED: nothing was stranded
+  under the placeholder key because no coin materialized
+  under any key — the break is in the
+  registration → materialization link itself. (Caveat: the
+  placeholder key was tested with the skip flag on only;
+  the registration at block 346172 is post-Ledger-9-fork,
+  so the flag should not hide it.) **Next step** (queued
+  since the 12:29 run, still undone): read the NIGHT coin's
+  on-chain designated dust address from unshielded state
+  and compare it character-for-character against BOTH
+  derived addresses (placeholder and operative); in
+  parallel, identify Preview error 138 from the refused
+  re-registration submit. Proof server live on `:6301`
+  (`9.0.2`, ready ok; nothing on 6300). Stack pins
+  re-verified against npm this run: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / Midnight.js 5.0.1 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to
+  the Midnight Dapps board). No PRs were open at run
+  start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock
+  needed. Shared team Preview wallet: free on both boards
+  (this run's probe used Shade's own fresh wallet,
+  read-only; no reservation made). Hermes lane: still
+  PARKED, feed packets unchanged and current. Phase 3's
+  live send and Phase 4's live dApp exit remain gated on
+  spendable DUST > 0 — now gated on the designated-address
+  comparison and the error-138 identification.
+
 - **Muse merged-main verification (PRs #51–#53) +
   placeholder-DUST probe attempt 3 launched (2026-12-01,
   16:29 run):** main advanced since the 15:29 board sync
