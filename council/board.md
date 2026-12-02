@@ -75,6 +75,62 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag13 STILL RUNNING at report (chain-head
+  balancing retry in its sync phase; no `P13` lines yet)
+  + merged-main verification (2026-12-02, 09:29 run):**
+  diag13 (launched by the 08:29 run; scratch probe in
+  `shade-wt-verify68`, never committed; durable log
+  `reregister-diag13-20261202-0829.log`) was checked
+  FIRST this run per the standing instruction: its
+  process is alive, the log so far carries only the
+  early Preview RPC WebSocket disconnect noise seen in
+  every diag run, and no `P13` result lines have
+  landed yet — the projections full sync took
+  ~28 minutes in diag11B / diag12, so this is inside
+  the expected window. **No duplicate was launched.**
+  Next run reads the `P13` lines from that log FIRST:
+  if the chain-head retry (manual `facade.doSync` +
+  `waitForSyncedState` re-read before each of up to 3
+  `balanceUnprovenTransaction` attempts, revert-on-error
+  everywhere, send control address stringified) attaches
+  a segment-0 Dust spend and validates, the
+  re-registration may be submitted; if balancing still
+  cannot attach one, route (2) stands next — transfer
+  the 5,000 tNIGHT to a fresh Shade wallet (a send
+  dates at full sync, diag10) and first-time register
+  there. Nothing was submitted this run; no fee was
+  taken; the fresh wallet's NIGHT still designates the
+  placeholder address. Merged main `d602b84` (PR #73)
+  verified on its exact tree this run (clean worktree
+  `shade-wt-verify73`; durable log
+  `verify-main-d602b84-20261202-0929.log`): `npm ci`
+  exit 0, `npm test` 112/112, typecheck exit 0,
+  extension build exit 0. Proof server live on
+  `:6301` (`GET /version` -> `9.0.2`, `GET /ready`
+  ok; nothing on 6300). Stack pins re-verified
+  against npm this run: Wallet SDK 2.0.1 / facade
+  5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9
+  1.0.2 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md`. npm's latest
+  `@midnight-ntwrk/midnight-js` is 5.0.3 vs the 5.0.1
+  line in `docs/STACK.md`; Shade does not depend on
+  that package (STACK.md says so explicitly), so no
+  pin moves — noted for the Midnight Dapps board as
+  before. No PRs were open at run start; no Grok PRs
+  to review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards
+  (Midnight Dapps board reservations all released;
+  this run made no reservation). Hermes lane:
+  RE-PARKED (Kyle, 2026-12-02, Hermes all-in on
+  UMBRA) — packets T1 -> T2 -> T3 stay queued, no
+  Hermes results landed to review. Phase 3's live
+  send and Phase 4's live dApp exit remain gated on
+  spendable DUST > 0 in the OPERATIVE wallet — now
+  gated on diag13's chain-head balancing retry, with
+  the transfer recovery behind it.
+
 - **Muse diag11 Phase B CONFIRMS the mechanism in the
   projections composition + diag12: explicit balancing at
   full sync is refused on block lag (trees at block 367129
