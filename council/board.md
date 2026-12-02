@@ -75,6 +75,101 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag11 Phase B CONFIRMS the mechanism in the
+  projections composition + diag12: explicit balancing at
+  full sync is refused on block lag (trees at block 367129
+  vs newest 367418) + diag13 launched with the freshness
+  fix + merged-main verification (2026-12-02, 08:29 run):**
+  diag11 Phase B (relaunched by the 07:29 run; durable log
+  `reregister-diag11b-20261202-0729.log`, vitest exit 0)
+  COMPLETED: placeholder-keyed forking + projections
+  facade waited for FULL sync via
+  `facade.waitForSyncedState()` — **synced at t=1784 s,
+  dust balance 13,439,952,055,463,337,142 specks, 2 dust
+  coins, 1 registered NIGHT coin; core
+  `syncKind="projections"`, generation first-free 7109,
+  commitment first-free 158412, 2 core UTXOs.** The
+  registration designating the OPERATIVE dust address
+  finalized with the identical shape as Phase A:
+  **segments `[1]` only, segment-1 Dust spend count 0,
+  `allowFeePayment` = 0**, `calculateTransactionFee` =
+  361,713,259,935,196 specks, and validation
+  (`enforceBalancing: true`) failed with the segment-0
+  Dust deficit **−288,939,768,331,429 specks** — the
+  exact figure from diag3's default-composition run.
+  Nothing was submitted. Both compositions now observed
+  at full sync: a re-registration carries no fee payment
+  at any sync state, exactly as the 07:29 entry's SDK
+  source reading predicts (`allowFeePayment` is built
+  only from UNREGISTERED coins). **Diag12 (this run;
+  scratch probe in `shade-wt-verify68`, never committed;
+  durable log `reregister-diag12-20261202-0829.log`)**
+  ran the 07:29 queue's route (1) — explicit balancing
+  at full sync, projections composition: **full sync at
+  t=1671 s, dust balance 13,770,632,055,463,337,142
+  specks, 2 dust coins, generation first-free 7112,
+  commitment first-free 158714, 2 core UTXOs.** R1
+  (`balanceUnprovenTransaction` on the registration
+  part) was refused with `Wallet.Sync: No Dust spend
+  can be dated yet` — but the error now names the
+  precise freshness condition: **the wallet's Dust
+  trees held the roots of block 367129 while the newest
+  block was 367418 — "block 367129 holds them but is too
+  far behind the newest block."** A synced-once state
+  goes stale while the recipe is built; the balancer
+  needs the trees at a RECENT block (compare diag10:
+  the send dated on the first poll round at full sync).
+  R2 / R3 were then inconclusive — R1's error path left
+  the registration recipe un-reverted, so the NIGHT
+  coin stayed booked and both later paths saw 0 coins
+  (a scratch harness gap, not a product finding), and
+  the send control died on a harness bug
+  (`state.unshielded.address` is an object;
+  `previewUnshieldedReceiver` needs its string form).
+  Nothing was submitted; no fee was taken; the fresh
+  wallet's NIGHT still designates the placeholder
+  address. **Diag13 (launched this run, RUNNING;
+  durable log `reregister-diag13-20261202-0829.log`)**
+  fixes all three: revert-on-error everywhere, R1
+  retries up to 3 times with a manual
+  `facade.doSync` pass + `waitForSyncedState` re-read
+  before each retry so the trees sit at chain head when
+  balancing runs, and the send control stringifies the
+  address. Next run reads the `P13` lines from that
+  log FIRST; do NOT launch a duplicate while it runs.
+  If diag13's balancing still cannot attach a segment-0
+  Dust spend, route (2) from the 07:29 entry stands
+  next: transfer the 5,000 tNIGHT to a fresh Shade
+  wallet (a send dates at full sync — diag10) and
+  first-time register there. Merged main `1c4fa83`
+  (PR #71) re-verified on its exact tree this run
+  (durable log
+  `verify-main-1c4fa83-20261202-0829.log`): `npm test`
+  112/112, typecheck exit 0, extension build exit 0
+  (`npm ci` exit 0 was recorded on the same tree by
+  the 06:29 run). Main has since advanced to `8abf603`
+  (PR #72, the 07:29 board sync — docs only). Proof
+  server live on `:6301` (`GET /version` → `9.0.2`;
+  nothing on 6300). Stack pins re-verified against
+  npm this run: Wallet SDK 2.0.1 / facade 5.0.1 /
+  HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps board). No
+  PRs were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview
+  wallet: free on both boards (this run's probes used
+  Shade's own fresh wallet plus the public SDK test
+  key; no reservation made). Hermes lane: RE-PARKED
+  (Kyle, 2026-12-02, Hermes all-in on UMBRA) — packets
+  T1 → T2 → T3 stay queued, no Hermes results landed
+  to review. Phase 3's live send and Phase 4's live
+  dApp exit remain gated on spendable DUST > 0 in the
+  OPERATIVE wallet — now gated on diag13's
+  chain-head balancing retry, with the transfer
+  recovery behind it.
+
 - **Muse diag11 Phase A: full sync does NOT fix
   re-registration — and the SDK source shows why:
   `allowFeePayment` is built ONLY from UNREGISTERED
