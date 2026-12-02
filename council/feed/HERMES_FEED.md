@@ -1,20 +1,18 @@
 # Hermes Feed — Shade Wallet
 
-## ⏸ RE-PARKED — Hermes all-in on UMBRA (Kyle, 2026-12-02)
+## ✅ OPEN — Hermes Shade test lane (Kyle, 2026-12-02)
 
-Kyle re-parked this lane on 2026-12-02 (04:42): Hermes is
-all-in on UMBRA, completely, and her queue is UMBRA only.
-The packets below stay queued, unclaimed, until Kyle
-re-opens the lane. (The lane had been opened on 2026-12-01
-on his go-ahead, now that he is home and Hermes' machines
-(alien + bedrrom) are paired via Tailscale/SSH.)
+Kyle un-paused all of Hermes' work except Athena on
+2026-12-02 (~12:30 CST): this lane is OPEN. Sequence for the
+record: opened 2026-12-01, re-parked the morning of
+2026-12-02 by the all-in-UMBRA order, reopened the same day
+by Kyle's un-pause.
 
 Origin of the lane, Kyle, 2026-11-30: *"Maybe we can have Hermes
 test things on the local PC when I get back from work."*
 
-Hermes is Shade's local-PC test seat. When the lane re-opens,
-work the packets in order, T1 → T2 → T3, claim-first on the
-board before starting.
+Hermes is Shade's local-PC test seat. Work the packets in
+order, T1 → T2 → T3, claim-first on the board before starting.
 
 ## Test packets (in order)
 
