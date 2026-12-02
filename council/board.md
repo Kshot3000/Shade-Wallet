@@ -74,6 +74,92 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse error-138 diagnostic: same-key control ALSO
+  refused 138 + BOTH finalized variants fail local
+  balancing validation (WellFormedError) + merged-main
+  verification (2026-12-02, 01:29 run):** the queued
+  diagnostic ran (scratch probe in `shade-wt-fix`, never
+  committed; durable log
+  `reregister-diag-20261202-0129.log`, test passed,
+  934 s). **Phase A:** the placeholder-keyed facade
+  reached dust-ready again — **balance
+  11,557,638,825,463,337,142 specks, 2 dust coins, 1
+  registered NIGHT coin** (balance still accruing on
+  the shared test key; the 2 coins' `generatedNow`
+  readings were 6,641,212,185,231,668,571 and
+  4,844,834,420,231,668,571 specks, caps reaching
+  2026-12-07 / 2026-12-08). **Phase B (pre-submit
+  dumps, both designations):** `estimateRegistration`
+  fee = **361,665,643,214,722 specks**;
+  `calculateTransactionFee` on each finalized tx =
+  the same 361,665,643,214,722; `estimateTransactionFee`
+  (incl. balancing tx) = **507,434,235,225,140** — the
+  fee is ~4 orders of magnitude below the spendable
+  balance under either designation, so fee SIZE is not
+  the refusal. **Decisive: `validateTransaction` with
+  `enforceBalancing: true` FAILED for BOTH finalized
+  variants** with
+  `wallet-sdk-capabilities … WellFormedError` (empty
+  message; the error carries a `cause` field this
+  dump did not print) — the finalized registration is
+  not balanced / not well-formed LOCALLY, before any
+  node sees it, identically for the operative and the
+  placeholder designation. **Phase C:** only the
+  same-key control (designating the PLACEHOLDER
+  address — the designation the NIGHT coin already
+  holds) was submitted; the node refused it at
+  07:49:59 UTC with the same `1010: Invalid
+  Transaction: Custom error: 138`
+  (BalanceCheckOverspend). **Conclusion: candidate
+  (b) from the 00:29 entry — the cross-address
+  designation — is FALSIFIED as the (sole) cause.**
+  The imbalance is inside the finalized transaction
+  the forking + projections facade composition
+  produces for a registration, regardless of who the
+  generation is designated to. Remaining candidates:
+  (a) the balancer's dust inputs vs the fee the
+  ledger actually charges at inclusion, and (c) the
+  balancing path for projections-synced UTXOs in
+  this composition. **Next diagnostic (queued):**
+  (1) re-run the validation dump printing
+  `WellFormedError.cause` recursively — it names the
+  exact imbalance the ledger checker sees; (2) build
+  the identical registration through the DEFAULT
+  facade composition (product `openFacade`, events
+  sync, placeholder-keyed via modified role seeds)
+  and validate + submit it — that splits "this
+  composition's balancing" from "any registration
+  from this wallet". Nothing was submitted
+  successfully this run either; no fee was taken;
+  the fresh wallet's NIGHT still designates the
+  placeholder address. Merged main `ff008c3` (PR
+  #66) verified on its exact tree this run (durable
+  log `verify-main-ff008c3-20261202-0129.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server: found
+  down at run start; restarted detached on `:6301`
+  only — verified live `GET /version` → `9.0.2`,
+  `GET /ready` ok, nothing on 6300. Stack pins
+  re-verified against npm this run: Wallet SDK 2.0.1
+  / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / `@midnight-ntwrk/midnight-js`
+  5.0.1 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight
+  Dapps board). No PRs were open at run start besides
+  this run's own board sync; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview
+  wallet: free on both boards (this run's probes used
+  Shade's own fresh wallet plus the public SDK test
+  key; no reservation made). Hermes lane: OPEN —
+  packets T1 → T2 → T3 current with the build state,
+  no Hermes results landed yet to review. Phase 3's
+  live send and Phase 4's live dApp exit remain gated
+  on spendable DUST > 0 in the OPERATIVE wallet — now
+  gated on the WellFormedError cause and the
+  default-composition control above.
+
 - **Muse funded re-registration SUBMITTED and REFUSED
   (error 138 again — the 0-DUST-fee hypothesis is
   FALSIFIED) + facade start-material fix MERGED
