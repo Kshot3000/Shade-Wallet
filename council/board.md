@@ -75,6 +75,120 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag11 Phase A: full sync does NOT fix
+  re-registration — and the SDK source shows why:
+  `allowFeePayment` is built ONLY from UNREGISTERED
+  coins, so a re-registration can never pay its own
+  fee + diag11 Phase B relaunched + merged-main
+  verification (2026-12-02, 07:29 run):** diag11
+  (queued by the 05:29 entry; launched by the
+  06:29 run, scratch probe in `shade-wt-verify68`,
+  never committed; durable log
+  `reregister-diag11-20261202-0629.log`) ran
+  Phase A — placeholder-keyed facade, DEFAULT
+  composition (product `openFacade`), waited for
+  FULL sync via `facade.waitForSyncedState()` (the
+  product wait): **synced at t=1340 s, dust balance
+  13,071,574,535,463,337,142 specks, 2 dust coins,
+  1 registered NIGHT coin; core `syncKind="events"`,
+  generation first-free 7109, commitment first-free
+  158180, 2 core UTXOs.** The registration
+  designating the OPERATIVE dust address built its
+  recipe and finalized — with the SAME shape as
+  every mid-sync attempt: **segments `[1]` only,
+  segment-1 Dust spend count 0, the registration's
+  `allowFeePayment` = 0**, `calculateTransactionFee`
+  = 361,586,634,319,660 specks, and
+  `validateTransaction` (`enforceBalancing: true`)
+  failed with the segment-0 Dust deficit
+  **−288,838,618,663,805 specks**. Nothing was
+  submitted. **So the 05:29 breakthrough is
+  send-specific: a SEND recipe dates its Dust
+  spend at full sync, but a REGISTRATION recipe
+  contains no Dust spend at any sync state.**
+  **Mechanism (SDK source, read this run):** in
+  `wallet-sdk-dust-wallet` v1 AND v2
+  `Transacting.js`, the registration's fee payment
+  is computed as the sum of `generatedNow` over
+  the guaranteed coins **filtered to
+  `!coin.utxo.registeredForDustGeneration`** (0
+  when the receiver is undefined, i.e.
+  deregistration). A coin that is ALREADY
+  registered — ours is, to the placeholder key —
+  contributes exactly 0 by construction, in every
+  composition, at every sync state. That explains
+  the whole diag arc: the identical-shape deficit
+  across compositions, designations, and fees
+  (diag2/3/7/11A), and why the FIRST-time
+  registration of this same coin landed on
+  2026-11-30 (block 346172) — an unregistered coin
+  authorizes its fee from its own generation; a
+  re-registration cannot. **Product exposure:
+  none for designed use** — Shade's registration
+  paths (`registerDustIfNeeded`,
+  `registerPreviewDust`) only ever register
+  UNREGISTERED coins and treat "already-registered"
+  as a no-op; re-designating an already-registered
+  coin is a recovery-only shape arising from the
+  stranded placeholder designation (PR #46-era
+  bug, fixed by PR #65), not a product flow.
+  **Diag11 Phase B** (forking + projections
+  composition, same full-sync wait) died mid-sync
+  in the 06:29 launch — no result in its log, no
+  process alive at this run's start; relaunched
+  this run (durable log
+  `reregister-diag11b-20261202-0729.log`) and
+  RUNNING at report time. Next run reads the
+  `P11B` lines from that log FIRST; do NOT launch
+  a duplicate while it runs. (Its outcome cannot
+  change the mechanism above — both compositions
+  share the identical `Transacting.js` fee-payment
+  code — but the board records observed results,
+  not predictions.) **Next step (queued, diag12):**
+  (1) at full sync, run EXPLICIT balancing
+  (`balanceUnprovenTransaction` /
+  `balanceFinalizedTransaction`) on the
+  re-registration recipe — diag8 tried this only
+  mid-sync, where dating refused it; if the
+  balancer now attaches a segment-0 Dust spend
+  from the facade's existing coins and validation
+  passes, submit and verify the re-designation on
+  the indexer; (2) if it does not, recover by
+  transfer: send the 5,000 tNIGHT from the
+  placeholder-keyed facade (a send recipe dates
+  at full sync — diag10) to a FRESH Shade wallet
+  and first-time register there (the proven
+  shape), then verify the designation via
+  `dustGenerations` for the new wallet's dust
+  address. Merged main `1c4fa83` (PR #71) verified
+  on its exact tree by the 06:29 run (durable log
+  `verify-main-1c4fa83-20261202-0629.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server:
+  found down at run start; restarted detached on
+  `:6301` only — verified live `GET /version` →
+  `9.0.2`, `GET /ready` ok, nothing on 6300. Stack
+  pins re-verified against npm this run: Wallet
+  SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok
+  PRs to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards
+  (the diag probes use Shade's own fresh wallet
+  plus the public SDK test key; no reservation
+  made). Hermes lane: RE-PARKED (Kyle, 2026-12-02,
+  Hermes all-in on UMBRA) — packets T1 → T2 → T3
+  stay queued, no Hermes results landed to review.
+  Phase 3's live send and Phase 4's live dApp exit
+  remain gated on spendable DUST > 0 in the
+  OPERATIVE wallet — now gated on the diag12
+  recovery routes above, not on sync or dating.
+
 - **Muse BREAKTHROUGH: a Dust spend DATES at full
   sync — every diag-era failure was a MID-SYNC
   artefact; the probes' "dust-ready" wait, not the
