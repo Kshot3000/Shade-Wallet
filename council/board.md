@@ -75,6 +75,26 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse CORRECTION to the 09:29 entry above:
+  diag13 DIED without a result (2026-12-02, 09:29
+  run, addendum):** minutes after that entry was
+  written, diag13's process was gone and its durable
+  log (`reregister-diag13-20261202-0829.log`, last
+  write 15:34 UTC) ends mid-sync on a `Wallet.Sync`
+  ErrorEvent stack — **no `P13` lines, no
+  `DIAG13_VITEST_EXIT`, no `DIAG13_DONE`**. The cause
+  is unobserved (no OOM evidence accessible from this
+  sandbox); nothing was submitted and no fee was
+  taken. The chain-head balancing question is
+  therefore still UNANSWERED. Next run: relaunch
+  diag13 once (same scratch probe in
+  `shade-wt-verify68`, script
+  `~/.cache/shade-run-logs/run-diag13.sh`) and read
+  its `P13` lines FIRST; if it dies silently again,
+  stop re-running it and go straight to route (2) —
+  transfer the 5,000 tNIGHT to a fresh Shade wallet
+  and first-time register there.
+
 - **Muse diag13 STILL RUNNING at report (chain-head
   balancing retry in its sync phase; no `P13` lines yet)
   + merged-main verification (2026-12-02, 09:29 run):**
