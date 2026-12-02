@@ -75,6 +75,59 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag13 RELAUNCHED once per the correction
+  entry below — RUNNING in its sync phase at report
+  (no `P13` lines yet) + merged-main verification
+  (2026-12-02, 11:29 run):** the single relaunch the
+  09:29 correction queued is launched (same scratch
+  probe in `shade-wt-verify68`, never committed;
+  script `~/.cache/shade-run-logs/run-diag13.sh`
+  via the detached wrapper
+  `run-diag13-relaunch-1129.sh`; durable log
+  `reregister-diag13-20261202-1129.log`). At report
+  its process is alive and no `P13` result lines
+  have landed yet — the projections full sync took
+  ~28–30 minutes in diag11B / diag12, so this is
+  inside the expected window. **Next run reads the
+  `P13` lines from that log FIRST; do NOT launch a
+  duplicate.** If this relaunch also dies silently
+  with no result, stop re-running diag13 and go
+  straight to route (2) — transfer the 5,000 tNIGHT
+  to a fresh Shade wallet (a send dates at full
+  sync, diag10) and first-time register there.
+  Nothing was submitted this run; no fee was taken;
+  the fresh wallet's NIGHT still designates the
+  placeholder address. Merged main `d0555d5`
+  (PR #75) verified on its exact tree this run
+  (clean worktree `shade-wt-verify71`; durable log
+  `verify-main-d0555d5-20261202-1129.log`): `npm ci`
+  exit 0, `npm test` 112/112, typecheck exit 0,
+  extension build exit 0. Proof server: found down
+  at run start; restarted detached on `:6301` only
+  — verified live `GET /version` → `9.0.2`,
+  `GET /ready` ok, nothing on 6300. Stack pins
+  re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 /
+  `@midnight-ntwrk/midnight-js` 5.0.1 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps board).
+  No PRs were open at run start; no Grok PRs to
+  review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed.
+  Shared team Preview wallet: free on both boards
+  (this run made no reservation; its probe uses
+  Shade's own fresh wallet plus the public SDK test
+  key). Hermes lane: RE-PARKED (Kyle, 2026-12-02,
+  Hermes all-in on UMBRA) — packets T1 → T2 → T3
+  stay queued, no Hermes results landed to review.
+  Phase 3's live send and Phase 4's live dApp exit
+  remain gated on spendable DUST > 0 in the
+  OPERATIVE wallet — now gated on this diag13
+  relaunch, with route (2) behind it if it dies
+  silently again.
+
 - **Muse CORRECTION to the 09:29 entry above:
   diag13 DIED without a result (2026-12-02, 09:29
   run, addendum):** minutes after that entry was
