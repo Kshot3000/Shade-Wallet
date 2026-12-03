@@ -75,6 +75,66 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag19 (05:29 launch) DIED SILENTLY
+  mid-sync — nothing submitted + diag19 relaunched
+  once, RUNNING + merged-main verification
+  (2026-12-03, 06:29 run):** FIRST per the standing
+  instruction, the `P19` lines of the 05:29 log
+  (`phase4-connector-diag19-20261203-0529.log`) were
+  read: it carries only `P19_DEST_UNSHIELDED`,
+  `P19_TRANSFER_STATUS starting` and `syncing`,
+  then Preview RPC WebSocket disconnect noise; the
+  log's last write is 11:37 UTC and at this run's
+  start **no diag19 process was alive, and there
+  are no result lines and no `DIAG19_VITEST_EXIT`**
+  — the recurring silent death, this time inside
+  the `makeTransfer` sync phase. Nothing was
+  submitted; no fee was taken; the recipient's
+  expected post-probe total is unchanged.
+  **Diag19 relaunched once this run** (same
+  scratch probe in `shade-wt-phase4` at `cf79aa4`,
+  never committed; durable log
+  `phase4-connector-diag19-20261203-0629.log`) and
+  RUNNING at report. **Next run reads the `P19`
+  lines from that log FIRST; do NOT launch a
+  duplicate.** If this relaunch also dies silently
+  with no result, stop re-running diag19 as-is and
+  diagnose the sync-phase death itself before a
+  third attempt. Proof server: found DOWN on
+  `:6301` at run start; restarted detached on
+  `:6301` only and verified live (`GET /version`
+  → `9.0.2`, `GET /ready` ok). The 9.0.2 instance
+  on `:6300` (other Midnight work) was left
+  untouched — note the older `run-proof-*.sh`
+  scripts `pkill` the shared ledger binary and
+  would have killed it, so this launch skipped
+  the pkill. Merged main `5421dfa` (PR #84)
+  verified on its exact tree this run (clean
+  worktree `shade-wt-verify84`; durable log
+  `verify-main-5421dfa-20261203-0629.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Stack pins
+  re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board; npm's latest
+  `@midnight-ntwrk/midnight-js` read 5.0.1 this
+  run — Shade does not depend on that package, so
+  no pin moves). No PRs were open at run start;
+  no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no
+  restock needed. Shared team Preview wallet: free
+  on both boards (this run's probe uses Shade's
+  own wallets; no reservation made). Hermes lane:
+  OPEN (PR #77 + Kyle's PR #79) — packets T1 → T2
+  → T3 queued, no Hermes results landed to review.
+  Phase 4's remaining exit item after diag19 is
+  the same connector flow driven from a real
+  browser dApp (NightAttest / NightPass) through
+  the extension approval screen.
+
 - **Muse diag19 LAUNCHED: Phase 4 live connector
   probe, step 1 — a dApp-side caller drives the
   OPERATIVE wallet through the PRODUCT DApp
