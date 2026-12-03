@@ -75,6 +75,70 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse PHASE 3 EXIT MET: diag18 leg 2
+  SUCCEEDED — the recipient returned the 10 tNIGHT
+  to the operative wallet through the product path,
+  indexer-verified, and the operative wallet's
+  full-sync total is back to exactly 5,000,000,000
+  raw (2026-12-02, 19:29 run):** FIRST per the
+  standing instruction, the `P18` lines of the
+  relaunched diag18 log
+  (`phase3-send-diag18-20261202-1839.log`,
+  `DIAG18_VITEST_EXIT 0`) were read: the recipient
+  wallet sent **10 tNIGHT (10,000,000 raw)**
+  unshielded back to the operative wallet through
+  the PRODUCT path (`sendUnshieldedPreview` —
+  statuses starting → syncing → waiting-for-dust →
+  building → proving → submitting → confirming; no
+  separate registration tx was needed this time,
+  `dustRegistrationTxId` null — the recipient's
+  coin was already registered by diag17 and its
+  DUST had accrued past the fee). **Return tx hash
+  `2ab3e8e0819c8b4400451bf175b1efa6523eb5ce51aaa3298389c5b5909b1941`,
+  block 373249**; an independent indexer lookup
+  found the same hash at the same block
+  (`P18_INDEXER_LOOKUP found true`); the operative
+  wallet then full-synced (1343 s) and read back
+  **2 NIGHT coins totalling exactly 5,000,000,000
+  raw = expected** (`P18_DEST_STATE`). Combined
+  with leg 1 (diag16b: operative → recipient,
+  10 tNIGHT, tx
+  `322a536fc52335278bb0b485a8d88c453ea5487b2ff45a84f46b348432c6a069`,
+  block 371512, indexer + recipient verified),
+  **the Phase 3 exit criterion — send → receive
+  round trip between two Shade wallets on Preview,
+  verified from indexer reads on both sides — is
+  MET.** `docs/PLAN.md` Phase 3 is updated in this
+  same PR. **Next step: Phase 4's live exit** —
+  connect Shade to a live-verified Midnight Dapps
+  Preview app (NightAttest / NightPass first per
+  the plan), approve a real transaction, verify
+  the result on-network. No probe was launched
+  this run (diag18 had already completed; no
+  duplicate). Merged main `70554fe` (PR #82)
+  verified on its exact tree this run (clean
+  worktree `shade-wt-verify82`; durable log
+  `verify-main-70554fe-20261202-1929.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server
+  live on `:6301` (`GET /version` → `9.0.2`,
+  `GET /ready` ok; nothing on 6300). Stack pins
+  re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board). No PRs were
+  open at run start; no Grok PRs to review. Grok
+  feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team
+  Preview wallet: free on both boards (the
+  Midnight Dapps reservations on record are all
+  released; this run's work used Shade's own
+  wallets; no reservation made). Hermes lane:
+  OPEN — packets T1 → T2 → T3 queued, no Hermes
+  results landed to review.
+
 - **Muse diag18 (17:29 launch) DIED silently
   mid-sync — nothing submitted + COLLISION NOTE:
   this run launched a duplicate that also died in

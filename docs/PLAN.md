@@ -94,10 +94,14 @@ WebSocket drops during facade start-up (bounded attempts inside
 the caller's overall timeout budget; timeouts, cancellations, and
 gate refusals are never retried) — the public Preview node RPC
 dropped three separate sync attempts on 2026-12-01 before this.
-Remaining in this phase: a live fee-paying send once
-spendable DUST is visible, and a live run of that registration action
-(it is unit-tested with a labelled simulated registrar; a live run
-needs the local proof server on :6301).
+Remaining in this phase: a live run of the standalone registration
+action (it is unit-tested with a labelled simulated registrar; a
+live run needs the local proof server on :6301). The live
+fee-paying send this phase was waiting on landed with the Phase 3
+round trip (2026-12-02, see below), and DUST registration through
+the send path was exercised live in diag17 (registration tx
+confirmed before the send's DUST shortfall, which a later retry
+cleared once generation had accrued).
 
 - Sync against Preview; show unshielded, shielded, and DUST balances
   as three clearly labelled numbers
@@ -116,8 +120,18 @@ through WalletFacade 5.0.1, with a popup confirmation screen, a DUST
 fee estimate before signing, DUST registration when fees need it,
 and proving only on `:6301`. Receive QR and recent activity are in
 the popup. Unit tests use a clearly labelled simulated prover.
-Remaining: a live Preview (testnet) send verified on the indexer
-once spendable DUST is available.
+**Exit met 2026-12-02:** the live round trip between two Shade
+wallets completed on Preview (testnet) through the product send
+path — leg 1 operative → recipient, 10 tNIGHT, tx
+`322a536fc52335278bb0b485a8d88c453ea5487b2ff45a84f46b348432c6a069`
+at block 371512 (diag16b); leg 2 recipient → operative, 10 tNIGHT,
+tx `2ab3e8e0819c8b4400451bf175b1efa6523eb5ce51aaa3298389c5b5909b1941`
+at block 373249 (diag18). Both legs were verified by independent
+indexer lookup and by the receiving wallet's full-sync read-back
+(the operative wallet returned to exactly 5,000,000,000 raw).
+Evidence is recorded on `council/board.md` (2026-12-02 19:29
+entry). Shielded send remains built + unit-tested with a labelled
+simulated prover; the live round trip above was unshielded.
 
 - Send unshielded tNIGHT first, then shielded transfers
 - Fee display in DUST before signing, every time — unshielded Preview send confirmation shows a facade or simulated estimate
