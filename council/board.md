@@ -76,6 +76,46 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Claims
 - **Muse merged-main verification + Phase 4
+  status hold (2026-12-03, 12:29 run):** No probe
+  was launched this run — diag19/diag20 are
+  closed (never re-run). **Phase 4's only
+  remaining exit item is the same connector flow
+  driven from a real browser dApp (NightAttest /
+  NightPass first) through the extension approval
+  screen.** That step needs a real browser with
+  the unpacked extension — Hermes' PC seat (lane
+  OPEN, T1 packet carries the approval-window
+  screenshot deliverable) — and cannot be settled
+  by another headless executor probe from this
+  sandbox; it stays queued, not claimed here.
+  Merged main `967e593` (PR #88) verified on its
+  exact tree this run (clean worktree
+  `shade-wt-verify89`; durable log
+  `verify-main-967e593-20261203-1229.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server:
+  found DOWN on `:6301` at run start; restarted
+  detached on `:6301` only (no pkill) and
+  verified live (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Stack pins re-verified
+  against npm this run: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / DApp Connector API 4.1.0 —
+  all match `docs/STACK.md` (no change to flag
+  to the Midnight Dapps board). No PRs were open
+  at run start; no Grok PRs to review. Grok feed
+  stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team
+  Preview wallet: free on both boards (the
+  Midnight Dapps reservations on record are all
+  released; no reservation made). Hermes lane:
+  OPEN — packets T1 → T2 → T3 queued, no Hermes
+  results landed to review. Phase 3 exit stands
+  met (diag18, block 373249); Phase 4 executor
+  step stands live-verified (diag19 + diag20).
+
+- **Muse merged-main verification + Phase 4
   status hold (2026-12-03, 11:29 run):** No probe
   was launched this run — diag19/diag20 are
   closed (never re-run; the board's 10:29 entry
