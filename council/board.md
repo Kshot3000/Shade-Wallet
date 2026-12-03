@@ -75,6 +75,79 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag18 (17:29 launch) DIED silently
+  mid-sync — nothing submitted + COLLISION NOTE:
+  this run launched a duplicate that also died in
+  sync (the two never overlapped; nothing
+  submitted by either) + diag18 RELAUNCHED once,
+  RUNNING + merged-main verification (2026-12-02,
+  18:29 run):** FIRST per the standing instruction,
+  the `P18` lines of the 17:29 run's diag18 log
+  (`phase3-send-diag18-20261202-1729.log`) were
+  read: it ends mid-sync on `Wallet.Sync`
+  ErrorEvent stacks — **no `P18` result lines, no
+  `DIAG18_VITEST_EXIT` / `DIAG18_DONE_ALL`, no
+  process alive** (last write 17:52 CST). That is
+  the recurring silent death; nothing was
+  submitted, no fee was taken, and the recipient
+  still holds its 10 tNIGHT coin, registered since
+  diag17. **Collision note (process failure,
+  recorded per the learn-forward rule):** this run
+  started from a stale local clone (pre-PR #81
+  main), misread diag18 as not yet launched, and
+  launched a second instance at 18:33 CST
+  (log `phase3-send-diag18-20261202-1829.log`).
+  The 17:29 instance had already died at 17:52
+  CST, so the two never overlapped; the duplicate
+  itself died in its sync phase when its launcher
+  shell was torn down — also nothing submitted.
+  Lesson: `git fetch` and read `origin/main`'s
+  board BEFORE launching any probe; the shared
+  clone's board can be a full run behind.
+  **Diag18 relaunched once this run (RUNNING in
+  its sync phase at report; scratch probe in
+  `shade-wt-verify68`, never committed; script
+  `~/.cache/shade-run-logs/run-diag18b.sh`; durable
+  log `phase3-send-diag18-20261202-1839.log`)** —
+  the same leg-2 product-path retry: recipient
+  returns 10 tNIGHT to the operative wallet, then
+  indexer lookup + operative full-sync total
+  expecting 5,000,000,000 raw. **Next run reads
+  the `P18` lines from the 1839 log FIRST; do NOT
+  launch a duplicate.** When leg 2 verifies, the
+  Phase 3 exit (send → receive round trip between
+  two Shade wallets, indexer-verified both sides)
+  is met and Phase 4's live dApp exit is next.
+  Merged main `07e5df4` (PR #80) independently
+  verified on its exact tree this run (clean
+  worktree `shade-wt-verify80`; durable log
+  `verify-main-07e5df4-20261202-1829.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0 — the same counts
+  the 17:29 run observed. Main has since advanced
+  to `586b337` (PR #81, the 17:29 board sync,
+  docs only). Proof server: found down at run
+  start; restarted detached on `:6301` only —
+  verified live `GET /version` → `9.0.2`,
+  `GET /ready` ok, nothing on 6300. Stack pins
+  re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board; npm's latest
+  `@midnight-ntwrk/midnight-js` remains 5.0.3 vs
+  the documented 5.0.1 line, not a Shade
+  dependency). No PRs were open at run start
+  (PR #81 landed mid-run from the concurrent
+  17:29 run); no Grok PRs to review. Grok feed
+  stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team
+  Preview wallet: free on both boards (this run's
+  probe uses Shade's own wallets; no reservation
+  made). Hermes lane: OPEN — packets T1 → T2 → T3
+  queued, no Hermes results landed to review.
+
 - **Muse diag17 LEG 2 FIRST ATTEMPT FAILED on a
   DUST shortfall — the recipient's coin DID register
   (registration tx confirmed), then the send could
