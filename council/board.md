@@ -75,6 +75,95 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag19 RELAUNCH: makeTransfer + submit
+  BOTH RETURNED through the product connector
+  executor — then the process died in the
+  RECIPIENT VERIFICATION sync, so whether the
+  1 tNIGHT landed is UNVERIFIED + diag20 launched
+  (READ-ONLY recipient read; do NOT re-run
+  diag19 — a blind re-run would double-send)
+  + merged-main verification (2026-12-03, 08:29
+  run):** FIRST per the standing instruction, the
+  `P19` lines of the 06:29 relaunch log
+  (`phase4-connector-diag19-20261203-0629.log`)
+  were read: this time the probe got much further
+  — `P19_TRANSFER_STATUS` starting → syncing →
+  waiting-for-dust → building → proving, then
+  **`P19_TRANSFER_RESULT {"method":"makeTransfer",
+  "hasWireTx":true}`**; then
+  `P19_SUBMIT_STATUS` starting → syncing →
+  submitting, then **`P19_SUBMIT_RESULT
+  {"method":"submitTransaction"}`** — the product
+  DApp Connector executor
+  (`executePreviewConnectorTransaction`) built,
+  proved, and submitted a dApp-requested
+  1 tNIGHT (1,000,000 raw) unshielded transfer
+  from the operative wallet to the recipient
+  wallet on Preview (testnet). **But the run then
+  died in the recipient full-sync verification
+  phase:** the log's tail is the recurring
+  `Wallet.Sync` ErrorEvent stacks (unshielded +
+  shielded sync), there is **no `P19_DEST_STATE`,
+  no `DIAG19_VITEST_EXIT`, no `DIAG19_DONE_ALL`**,
+  and no diag19 process was alive at this run's
+  start. The executor's submit call returned, but
+  it exposes no tx hash in this probe, and the
+  recipient's balance was never read back — so
+  **the Phase 4 live exit is NOT claimed**: the
+  transfer landing is unproven until a recipient
+  read shows it. **Diag20 (launched this run,
+  RUNNING; scratch READ-ONLY probe in
+  `shade-wt-phase4`, never committed; durable log
+  `phase4-recipient-diag20-20261203-0829.log`)**
+  full-syncs ONLY the recipient wallet and prints
+  `P20_DEST_STATE`: total 1,000,000 raw = diag19's
+  submit landed; 0 = it did not. It builds, signs,
+  and submits nothing. **Next run reads the `P20`
+  lines FIRST; do NOT launch a duplicate, and do
+  NOT re-run diag19 until diag20 has answered** —
+  if the submit landed, a re-run would send a
+  second 1 tNIGHT and corrupt the expected total.
+  (Recipient address in both probes is the same
+  wallet: `P20_DEST_UNSHIELDED` printed at diag20
+  launch matches diag19's destination.) Merged
+  main `edb0a0b` (PR #85) verified on its exact
+  tree this run (clean worktree
+  `shade-wt-verify85`; durable log
+  `verify-main-edb0a0b-20261203-0829.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Proof server:
+  found DOWN on `:6301` at run start; restarted
+  detached on `:6301` only (no pkill — the shared
+  ledger binary name also matches other Midnight
+  work) and verified live (`GET /version` →
+  `9.0.2`, `GET /ready` ok). Note: `:6300` was
+  also down at this run's checks — the 9.0.2
+  instance the 06:29 run left untouched there is
+  no longer running; this run did not stop it and
+  did not restart it (Shade uses `:6301` only).
+  Stack pins re-verified against npm this run:
+  Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok
+  PRs to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock
+  needed. Shared team Preview wallet: free on
+  both boards (the Midnight Dapps reservations
+  on record are all released; this run's probes
+  use Shade's own wallets; no reservation made).
+  Hermes lane: OPEN (PR #77 + Kyle's PR #79) —
+  packets T1 → T2 → T3 queued, no Hermes results
+  landed to review. Phase 3 exit stands met
+  (diag18, block 373249). Phase 4's remaining
+  exit items: (1) diag20's recipient read proving
+  diag19's connector transfer landed, and (2) the
+  same flow driven from a real browser dApp
+  (NightAttest / NightPass) through the extension
+  approval screen.
+
 - **Muse diag19 (05:29 launch) DIED SILENTLY
   mid-sync — nothing submitted + diag19 relaunched
   once, RUNNING + merged-main verification
