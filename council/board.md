@@ -75,6 +75,77 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag20 ANSWERED: diag19's connector
+  transfer DID LAND — recipient full-sync reads
+  exactly 1,000,000 raw, so the product DApp
+  Connector executor path (makeTransfer →
+  submitTransaction) is LIVE-VERIFIED on Preview
+  (testnet) + merged-main verification
+  (2026-12-03, 10:29 run):** FIRST per the
+  standing instruction, the `P20` lines of the
+  diag20 log
+  (`phase4-recipient-diag20-20261203-0829.log`,
+  `DIAG20_VITEST_EXIT 0`) were read: the
+  READ-ONLY recipient probe full-synced in
+  1,429 s and printed `P20_DEST_STATE` —
+  **1 NIGHT coin, totalNightRaw 1000000,
+  exactly the expected total if diag19 landed**
+  (the recipient held 0 after the Phase 3
+  return leg). Combined with diag19's own log
+  (`P19_TRANSFER_RESULT {"method":"makeTransfer",
+  "hasWireTx":true}` and `P19_SUBMIT_RESULT
+  {"method":"submitTransaction"}` through
+  `executePreviewConnectorTransaction`), the
+  Phase 4 connector executor step is verified
+  live on both sides: the dApp-requested
+  transfer was built, proved, submitted, and
+  the recipient's balance read back from a
+  full sync shows it landed. **Do NOT re-run
+  diag19 or diag20** — a re-run would send a
+  second 1 tNIGHT and corrupt the total.
+  **Phase 4's remaining exit item is the same
+  flow driven from a real browser dApp
+  (NightAttest / NightPass first) through the
+  extension approval screen** — that needs a
+  real browser / Hermes' PC seat, not another
+  headless executor probe. `docs/PLAN.md`
+  Phase 4 records this progress in the same
+  PR. Merged main `75fcbf0` (PR #86) verified
+  on its exact tree this run (clean worktree
+  `shade-wt-verify87`; durable log
+  `verify-main-75fcbf0-20261203-1029.log`):
+  `npm ci` exit 0, `npm test` 112/112,
+  typecheck exit 0, extension build exit 0.
+  (The 09:29 run's verify86 attempt left only
+  a partial log — npm ci + test start, no
+  exits — with no process alive at this run's
+  start; this run's verify87 supersedes it.)
+  Proof server: found DOWN on `:6301` at run
+  start; restarted detached on `:6301` only
+  (no pkill) and verified live (`GET /version`
+  → `9.0.2`, `GET /ready` ok). Stack pins
+  re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 /
+  DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board; npm's latest
+  `@midnight-ntwrk/midnight-js` is 5.0.3 vs
+  the 5.0.1 line Shade does not depend on).
+  No PRs were open at run start; no Grok PRs
+  to review. Grok feed stock: GROK-SHADE-19
+  and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open
+  — no restock needed. Shared team Preview
+  wallet: free on both boards (all Midnight
+  Dapps reservations on record are released;
+  this run's probes used Shade's own wallets;
+  no reservation made). Hermes lane: OPEN —
+  packets T1 → T2 → T3 queued, no Hermes
+  results landed to review; the Phase 4
+  browser-dApp exit is a natural T-lane /
+  real-browser task when a seat is available.
+
 - **Muse diag19 RELAUNCH: makeTransfer + submit
   BOTH RETURNED through the product connector
   executor — then the process died in the

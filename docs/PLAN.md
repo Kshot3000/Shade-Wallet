@@ -155,6 +155,16 @@ on Preview, verified from indexer reads on both sides.
   official signed-message prefix); `makeIntent` is still out of
   scope. Unit tests use a labelled simulated
   executor; live proving uses the local proof server on :6301.
+- Progress 2026-12-03: the product connector executor path is
+  live-verified on Preview (testnet) — a dApp-side caller drove
+  the operative wallet through `executePreviewConnectorTransaction`
+  (`makeTransfer` → `submitTransaction`, diag19), sending
+  1 tNIGHT (1,000,000 raw) unshielded to a second Shade wallet;
+  a read-only full-sync of the recipient (diag20) read back
+  exactly 1,000,000 raw, proving the transfer landed. This
+  verifies the executor, not the browser flow: the exit below
+  still requires the same flow driven from a real browser dApp
+  through the extension approval screen.
 - DApp Connector-compatible connect flow: site sees only what the
   user approves (which address, which network)
 - Transaction approval screen that decodes what is being signed into
