@@ -75,6 +75,68 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag19 LAUNCHED: Phase 4 live connector
+  probe, step 1 — a dApp-side caller drives the
+  OPERATIVE wallet through the PRODUCT DApp
+  Connector executor (`makeTransfer` →
+  `submitTransaction`), recipient verified by full
+  sync (2026-12-03, 05:29 run):** the probe itself
+  (scratch, worktree-only, never committed) was
+  written by the 2026-12-03 04:29 run in
+  `shade-wt-verify68`, but no durable log existed
+  and no process was alive at this run's start —
+  it had never actually launched. This run staged
+  it in a CURRENT-main worktree
+  (`shade-wt-phase4` at `cf79aa4`; the verify68
+  worktree sits at stale `08c43b3`) and launched
+  it detached (script
+  `~/.cache/shade-run-logs/run-diag19-0529.sh`;
+  durable log
+  `phase4-connector-diag19-20261203-0529.log`). At
+  report it is RUNNING in the `makeTransfer` sync
+  phase (`P19_TRANSFER_STATUS syncing`; the
+  recipient address read is printed). The probe
+  sends **1 tNIGHT (1,000,000 raw)** from the
+  operative wallet to the second Shade wallet
+  (the diag18 recipient, whose balance is 0 after
+  the return leg, so its expected post-probe total
+  is exactly 1,000,000 raw) through
+  `executePreviewConnectorTransaction` — NOT the
+  Phase 3 send path. **Next run reads the `P19`
+  lines from that log FIRST; do NOT launch a
+  duplicate.** When it verifies, the connector
+  executor path is live-verified; the remaining
+  Phase 4 exit item is the same flow driven from
+  a real browser dApp (NightAttest / NightPass)
+  through the extension approval screen. Proof
+  server: found DOWN on `:6301` at run start (a
+  9.0.2 instance was live on `:6300` — left
+  untouched, it serves other Midnight work);
+  Shade's `:6301` instance was started detached
+  and verified live (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Merged main `cf79aa4`
+  (PR #83) verified on its exact tree this run
+  (clean worktree `shade-wt-verify83`; durable log
+  `verify-main-cf79aa4-20261203-0529.log`):
+  `npm ci` exit 0, `npm test` 112/112, typecheck
+  exit 0, extension build exit 0. Stack pins
+  re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to
+  flag to the Midnight Dapps board; npm's latest
+  `@midnight-ntwrk/midnight-js` remains 5.0.3 vs
+  the 5.0.1 line Shade does not depend on). No
+  PRs were open at run start; no Grok PRs to
+  review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock
+  needed. Shared team Preview wallet: free on
+  both boards (this run's probe uses Shade's own
+  wallets; no reservation made). Hermes lane:
+  OPEN — packets T1 → T2 → T3 queued, no Hermes
+  results landed to review.
+
 - **Muse PHASE 3 EXIT MET: diag18 leg 2
   SUCCEEDED — the recipient returned the 10 tNIGHT
   to the operative wallet through the product path,
