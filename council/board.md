@@ -75,9 +75,13 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-22** (`grok/GROK-SHADE-22-readme-positioning`) — claimed by
-  Grok swarm on 2026-12-05. README top-section repositioning to a
-  quantum-hardened Spend + Vault (testnet status table; mainnet gated).
+- **GROK-SHADE-23** (`grok/GROK-SHADE-23-prover-companion`) — claimed by
+  Grok swarm on 2026-12-05. Design-doc section evaluating the Android
+  Midnight Prover as a Shade companion, plus ShieldPass reuse for
+  optional ZK ID. Read-only on those repos; no changes to them.
+
+- **GROK-SHADE-22** (`grok/GROK-SHADE-22-readme-positioning`) — done, merged
+  as PR #97 (`2ad6a08`) on 2026-12-05 after `npm test` 112/112 on `2d8a9be`.
 
 - **GROK-SHADE-21** (`grok/GROK-SHADE-21-multichain-design`) — done, merged
   as PR #95 (`c1bf1b1`) on 2026-12-05 after `npm test` 112/112 on `566398c`.

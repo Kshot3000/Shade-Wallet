@@ -72,6 +72,9 @@ only; it needs a key from the owner.
   are optional and **off by default** until the owner enables them
   on a testnet. Names and anti-spoofing limits:
   [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md#the-shade-and-shade-mode-centerpiece).
+  The Android Midnight Prover is evaluated there as a proving
+  companion (what exists vs what must be built); it does not
+  implement Shade Mode or hold Vault keys today.
 
 Moving funds Spend → Vault is immediate from the user's point of view
 once they confirm. Moving Vault → Spend (or to an external address)

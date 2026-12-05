@@ -400,6 +400,161 @@ issuer metadata). Keep the layer **optional and off by default**.
 Never require a government ID to use Spend, and never store passport
 images or MRZ data in the Shade vault file.
 
+## Companion: Midnight Prover app
+
+Kshot asked (2026-12-05) whether the just-launched Android **Midnight
+Prover** should be one of Shade's security steps. The repos below were
+read the same day. **Those repositories were not modified.** Nothing
+in this section is implemented in Shade.
+
+### What exists today (cited)
+
+**Official site** — [prover.kshot.tech](https://prover.kshot.tech),
+source [`Kshot3000/midnight-prover-site`](https://github.com/Kshot3000/midnight-prover-site)
+(commit `f86ea8c`, 2026-12-05). README: the site is GitHub Pages for
+the Android app; the app itself lives in
+`Kshot3000/Midnight-Dapps-Sites-Research` under `apps/android-prover/`.
+`index.html` and `whitepaper/index.html` describe an on-phone client
+for Midnight's official **proof server 9.0.2**: the app and the server
+run on the **same Android device**. Setup copy points the Server tab
+at `http://127.0.0.1:6300`. Packages:
+`tech.kshot.midnightprover` (testnet preview v0.8.3, Preview and
+Preprod only) and `tech.kshot.midnightprover.mainnet` (signed APK
+v0.8.2-mainnet, Android 8+). The whitepaper abstract states the app
+**does not reimplement the prover, hold keys, or sign anything**: it
+sends the same serialized proving payload Midnight.js / the wallet
+SDK send, over the official HTTP API, and hands the proof back to the
+wallet. "There is no seed phrase, no signing key, and no wallet
+inside Midnight Prover." A 2026-12-05 mainnet DUST spend is reported
+as proven on a Galaxy Z Fold7 and confirmed in block 3,754,184.
+
+**App source** —
+[`apps/android-prover/`](https://github.com/Kshot3000/Midnight-Dapps-Sites-Research/tree/1d66127d14e165f2704c33edb11c08b274cb968f/apps/android-prover)
+(Dapps repo commit `1d66127`, 2026-12-05). README v0.8.3: Route 3
+client for `GET /version`, `GET /proof-versions`, `GET /ready`, and
+`POST /prove` (raw binary body). HTTP to loopback is the default;
+plain http is allowed only to `127.0.0.1` / `localhost` / `::1`
+(`network_security_config.xml`); an off-phone server needs an
+explicit Settings opt-in and **https**. The official 9.0.2 server
+speaks only plain http, so off-phone use needs a TLS reverse proxy.
+Proofs can be copied, shared, or saved; payloads import via
+`content://` only. `android:allowBackup="false"`.
+
+Communication today is **that HTTP API**, not a wallet pairing
+session. [`ProofServerClient.kt`](https://github.com/Kshot3000/Midnight-Dapps-Sites-Research/blob/1d66127d14e165f2704c33edb11c08b274cb968f/apps/android-prover/app/src/main/java/tech/kshot/midnightprover/ProofServerClient.kt)
+and `ProofJob.kt` (`DEFAULT_BASE_URL = "http://127.0.0.1:6300"`)
+implement it.
+
+[`AndroidManifest.xml`](https://github.com/Kshot3000/Midnight-Dapps-Sites-Research/blob/1d66127d14e165f2704c33edb11c08b274cb968f/apps/android-prover/app/src/main/AndroidManifest.xml)
+requests `INTERNET`, foreground-service, notifications, and
+`WAKE_LOCK`. There is **no** `ACCESS_FINE_LOCATION`, Bluetooth, or
+Wi-Fi-scan permission. A source search did not find Geolocation,
+BLE, BSSID fingerprints, WebAuthn, key shares, or Shade Mode.
+
+**GPU tests** —
+[`Kshot3000/Midnight-Prover-Gpu-Tests-for-BIG-HOSSSS-`](https://github.com/Kshot3000/Midnight-Prover-Gpu-Tests-for-BIG-HOSSSS-)
+(commit `50fe68f`, 2026-11-22). README: records for testing the
+optional CUDA prover in `midnightntwrk/midnight-zk` PR #667 on a
+desktop **NVIDIA RTX 3090**. It is a bench/log repo, not a phone
+companion and not a pairing protocol.
+
+**`Kshot3000/kshot-android`** (commit `8e67142`, 2026-11-02) is a
+shared **Expo / React Native** codebase for other Kshot Applications
+Android apps (scoreboards, a Crypto Tools scaffold that "never
+handles keys or funds"). The Midnight Prover is a **native Kotlin**
+app in the Dapps repo, not an app in this Expo monorepo. Do not
+assume they share a proving or vault stack.
+
+**Port note:** Shade Wallet's local proof-server default is
+`http://127.0.0.1:6301` and it **rejects :6300**. Midnight Prover's
+documented default is `:6300`. Any joint use needs an explicit,
+documented port policy; this run does not change either repo.
+
+### Evaluation as a Shade companion
+
+| Role | Fit today | What would have to be built |
+|---|---|---|
+| On-device proving for Shade (shielded sends, future Compact Vault or in-Shade circuits) | **Yes — this is what the app already does.** A future Shade extension or desktop wallet can hand a proving payload to the phone's official 9.0.2 server via the existing `/prove` path (payload in, proof out). | A careful, authenticated handoff from Shade to the app (today: import file / paste / share). Align ports. Keep private witnesses on-device. Do not send payloads to an off-phone server without the existing https opt-in warning. |
+| Location / Shade Mode check with Wi-Fi / BLE anchors | **Not present.** No location or radio permissions, no Shade Mode UI. | New Android work: location permission, BSSID fingerprint, optional BLE beacon, mock-location checks, encrypted on-device Shade coordinates, a Shade Mode signal to the wallet. This is new product surface, not a config flag. |
+| Holder of a Vault key share (possession / 2FA factor) | **Not present.** The whitepaper and README are explicit that the app holds **no keys** and does not sign. Adding a share would **change the threat model**. | Opt-in "Shade companion" mode, clearly separated from proving: generate or import one Shamir share, store it in Android Keystore / StrongBox, release it only in Shade Mode after user consent. Do not put the mnemonic in the Prover app. |
+| On-device ZK proof of being inside the Shade | **Not present.** The app can *run* a Compact circuit once one exists, because that is proving. There is no in-Shade circuit in these repos. | Design and compile a range-proof circuit (see Shade Mode section), prove it on the phone's 9.0.2 server, return the proof to Shade. Still does not, by itself, stop GPS spoofing. |
+
+**Recommendation:** use Midnight Prover as Shade's **phone proving
+companion** now (payload ↔ proof), which is a real security step
+(witnesses need not leave the phone). Treat Shade Mode anchors, a
+vault key share, and an in-Shade ZK proof as a **later, explicit
+companion mode** that must be designed, permissioned, and documented
+as a change to the current "no keys" model — not as something the
+shipped APK already does.
+
+### Pairing protocol sketch (to be built, not in the app today)
+
+There is no pairing or ML-KEM session in the Prover app today.
+A Shade-compatible sketch, if the owner wants the companion mode:
+
+1. **Setup (once), in Shade Mode or during Vault creation.** The
+   extension (or a future desktop app) and the phone display or
+   scan a setup QR that carries a fresh **ML-KEM** encapsulation
+   public key (candidate: `@noble/post-quantum` ML-KEM, MIT; do not
+   add the dependency until this is implemented). The phone
+   authenticates with an **ML-DSA** (or similar) device key kept in
+   Android Keystore. Result: a paired device identifier and a
+   shared pairing secret, never uploaded.
+2. **Share provision.** Shade splits Vault material 2-of-3; one
+   share is sealed to the phone (ML-KEM wrap). The phone never
+   receives the mnemonic.
+3. **Unlock.** Outside the Shade, the phone refuses to release the
+   share. In Shade Mode (GPS + anchors, when built), the phone
+   either returns the share over the paired channel or produces an
+   in-Shade ZK proof and a signed "I am the paired device" statement.
+4. **Revocation.** Unpairing is a delayed Vault operation with
+   alerts, like moving the Shade. A lost phone uses the delayed
+   backup share, not a cloud reset.
+
+Until that protocol exists, the only honest "pairing" is the
+already-shipped **prove** path: the wallet (or user) gives the app a
+payload; the app talks to `localhost` proof server; the proof comes
+back by copy / share / save.
+
+## ShieldPass as a base for optional ZK identity
+
+[`Kshot3000/ShieldPass`](https://github.com/Kshot3000/ShieldPass)
+(commit `90a7d32`, 2026-10-11) is a **Midnight Buildathon** "ZK
+compliance gate": a holder proves KYC / sanctions-clear / not in a
+blocked country / minimum age (and optional accreditation) so a
+dApp learns only that **session `S` passed the policy**. README:
+no name, passport scan, birthday, country, or wallet history
+reaches the dApp or the chain. Status: **testnet MVP, not
+audited.**
+
+[`contracts/src/shieldpass.compact`](https://github.com/Kshot3000/ShieldPass/blob/90a7d32a87b48f19d1d6ca6ddf449c2c8399f8fd/contracts/src/shieldpass.compact)
+compiles with **compactc 0.31.1**. Circuits include a 2-of-3 issuer
+committee (`approveCredential` / `revokeCredential`), versioned app
+policies, and `verifySession(appId, sessionId, now)` — Merkle
+membership plus predicates (age, country-not-blocked, KYC level,
+sanctions, expiry). Credentials stay off-chain except a salted
+leaf. `@shieldpass/verify` reads contract state (the Preprod
+deployment notes a **Blockfrost** Midnight indexer, which needs a
+project id — owner-supplied key only; do not sign up in this work).
+
+[`deployments/preprod.json`](https://github.com/Kshot3000/ShieldPass/blob/90a7d32a87b48f19d1d6ca6ddf449c2c8399f8fd/deployments/preprod.json):
+network `midnight-preprod`, status `deployed-drill-passed`,
+compiler 0.31.1, runtime `compact-runtime 0.16.0`, midnight-js
+4.1.1, **proof server 8.1.0**, contract
+`797d3066eb9e2e36762b9cd7751ea845e4f9bafe5b62b701b58bac3711ca78c9`.
+
+**Reuse for Shade's optional ZK ID layer:** the idea (issuer
+committee, holder-held credential, predicate proof, session
+nullifier) is a good base for "prove the same verified holder as at
+Vault setup without storing the ID in Shade." It is **not** an NFC
+passport product, and it is **not** compiled against Shade's
+current pins (Compact toolchain **0.36.1**, Compact runtime
+**0.21.0**, proof server **9.0.2**, Midnight.js **5.0.1**). A
+reuse spike must re-compile and re-prove on 0.36.1 / 9.0.2, or
+honestly stay on a labelled older testnet toolchain. KYC issuers
+and any government-ID path stay optional, off by default, and must
+not be required for Spend.
+
 ## Relationship to the Phase 0 threat model
 
 [`THREAT_MODEL.md`](THREAT_MODEL.md) remains the Phase 0 draft for
