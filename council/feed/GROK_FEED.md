@@ -17,9 +17,20 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-25 — makeIntent evaluation (WalletFacade 5.0.1)
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-25-makeintent-evaluation`).
+
+**Deliverable:** Evaluate DApp Connector API 4.1.0 `makeIntent` against
+WalletFacade 5.0.1. Implement it only if the facade can honor the
+required `intentId` option; otherwise document why Shade still refuses
+the method, without claiming support.
+
 ## GROK-SHADE-24 — Midnight chain adapter (shared core)
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-24-chain-adapter`).
+**Status:** done, merged as PR #99 (`e552999`) on 2026-12-05.
 
 **Deliverable:** `ChainAdapter` interface and a Midnight adapter that
 delegates to the existing Preview (testnet) derive / address / sync /

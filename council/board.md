@@ -75,10 +75,12 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-24** (`grok/GROK-SHADE-24-chain-adapter`) — claimed by
-  Grok swarm on 2026-12-05. Shared-core / per-chain adapter refactor
-  with Midnight as the only implemented adapter. Zero behavior change.
-  Cardano and Bitcoin stay documented stubs (no new deps).
+- **GROK-SHADE-25** (`grok/GROK-SHADE-25-makeintent-evaluation`) — claimed by
+  Grok swarm on 2026-12-05. Evaluate DApp Connector `makeIntent` against
+  WalletFacade 5.0.1 and either implement it or document why not.
+
+- **GROK-SHADE-24** (`grok/GROK-SHADE-24-chain-adapter`) — done, merged
+  as PR #99 (`e552999`) on 2026-12-05 after `npm test` 120/120 on `3d1e809`.
 
 - **GROK-SHADE-23** (`grok/GROK-SHADE-23-prover-companion`) — done, merged
   as PR #98 (`37faf05`) on 2026-12-05 after `npm test` 112/112 on `cfeda6b`.
