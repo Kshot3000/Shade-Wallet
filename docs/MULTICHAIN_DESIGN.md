@@ -114,10 +114,13 @@ Keep one core, and put chain-specific work behind adapters.
 - Dust / min-UTXO / fee-asset quirks (Midnight DUST, Cardano min-ADA,
   Bitcoin dust limits)
 
-Midnight is the first adapter: today's `preview-sync`, send, and
-connector code should eventually sit behind a `MidnightAdapter`
-without changing Preview behavior. Cardano and Bitcoin adapters are
-planned, not present.
+Midnight is the first adapter: today's Preview (testnet) derive,
+address, sync, send, activity, and network-gate functions are also
+reachable through `midnightAdapter` / `getChainAdapter("midnight")`
+in `@shade-wallet/core`, with no behavior change (same functions,
+same mainnet gate, same UI and storage keys, same connector).
+Cardano and Bitcoin remain registry stubs only — no implementation
+and no new dependencies.
 
 ### Derivation paths
 

@@ -10,6 +10,7 @@ export {
   SyncError,
   ConnectorError,
   SendError,
+  AdapterNotImplementedError,
 } from "./errors.js";
 
 export {
@@ -270,3 +271,17 @@ export {
   registerPreviewDust,
   registerPreviewDustSimulated,
 } from "./preview-dust-register.js";
+
+export {
+  CHAIN_IDS,
+  midnightAdapter,
+  PLANNED_CHAIN_NOTES,
+  getChainAdapter,
+  isImplementedChain,
+  listChainIds,
+  plannedChainNote,
+  type ChainAdapter,
+  type ChainId,
+  type PlannedChainNote,
+} from "./chains/index.js";
+
