@@ -37,6 +37,8 @@ real wallet is built fresh against Preview.
 - [Verified stack pins](STACK.md) — npm + docs.midnight.network, 2026-11-30
 - [Threat model](THREAT_MODEL.md) — Phase 0 draft
 - [ADR 0001 — Phase 0 decisions](adr/0001-phase-0-decisions.md)
+- [Multi-chain Spend / Vault design](MULTICHAIN_DESIGN.md) — design only, 2026-12-05
+- [Security layers](SECURITY_LAYERS.md) — quantum-hardened wording, factor menu, YadaCoin research
 
 ## Phase 0 — Decisions & threat model
 
@@ -287,6 +289,9 @@ address — verified on-network, at the recorded rate.
 - Hardware-wallet support
 - Address book, multiple accounts, multiple wallets
 - Token / NFT views as Midnight assets mature
+- Multi-chain Spend + Vault (Cardano preprod, Bitcoin signet) and optional
+  Vault layers — design only in [`MULTICHAIN_DESIGN.md`](MULTICHAIN_DESIGN.md)
+  and [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md); not a committed build phase
 
 ## Open questions
 
