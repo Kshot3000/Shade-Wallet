@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shade is a quantum-hardened savings vault design for UTXO chains. The wallet works on Midnight Preview testnet. Shade Mode, Cardano and Bitcoin are planned.">
+  <meta name="color-scheme" content="dark">
+  <title>Shade Wallet | A savings vault for UTXO chains</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell masthead">
+    <a href="./" class="brand"><span>SHADE</span> WALLET</a>
+    <nav aria-label="Main navigation">
+      <a href="#shade-mode">Shade Mode</a>
+      <a href="#security">Security</a>
+      <a href="#chains">Chains</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="label">Midnight Preview testnet</p>
+        <h1 id="hero-title">A quantum-hardened savings vault for UTXO chains.</h1>
+        <p class="lede">Keep the crypto you rarely move in a layered Vault. Keep a small Spend wallet for everyday use. Shade starts on Midnight, with Cardano and Bitcoin planned.</p>
+        <div class="actions">
+          <a class="button primary" href="#shade-mode">Explore Shade Mode</a>
+          <a class="button" href="https://github.com/Kshot3000/Shade-Wallet">View on GitHub</a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <div class="orbit"></div>
+        <img src="astronaut.svg" width="96" height="96" alt="">
+        <figcaption><span>Vault unlock</span><span>Shade Mode concept</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="shade-mode" class="shell section" aria-labelledby="mode-title">
+      <p class="label">Shade Mode · Planned</p>
+      <h2 id="mode-title">Unlock starts in your Shade.</h2>
+      <ol class="steps">
+        <li><h3>Choose your Shade</h3><p>Pick a place you trust and set the radius around it. That area is your Shade.</p></li>
+        <li><h3>Enter Shade Mode</h3><p>When your device is inside your Shade, the Vault can offer to unlock. Outside it, the unlock prompt stays hidden.</p></li>
+        <li><h3>Verify it’s you</h3><p>Continue with your password and passkey. Add a zero-knowledge identity check if you choose.</p></li>
+      </ol>
+    </section>
+
+    <section class="band" aria-labelledby="place-title">
+      <div class="shell section split">
+        <div><p class="label">Location privacy · Planned</p><h2 id="place-title">Your Shade</h2></div>
+        <div><p class="lede">Your chosen location stays with you. The design keeps the coordinates encrypted on your device. Shade will never upload them.</p><p>Location signals can drift or be spoofed. The location check is one layer alongside authentication and planned withdrawal controls.</p></div>
+      </div>
+    </section>
+
+    <section id="security" class="shell section" aria-labelledby="security-title">
+      <p class="label">Vault design · Planned</p>
+      <h2 id="security-title">Security layers</h2>
+      <div class="grid">
+        <article><h3>Location</h3><p>Require presence inside your chosen Shade before the Vault offers unlock.</p></article>
+        <article><h3>Password</h3><p>Use a password as part of the Vault unlock.</p></article>
+        <article><h3>Passkey</h3><p>Require a registered passkey as another unlock factor.</p></article>
+        <article><h3>Optional ZK identity</h3><p>Prove a required identity attribute while limiting the underlying information you reveal.</p></article>
+        <article><h3>Withdrawal delays</h3><p>Use chain-enforced waiting periods where supported to give you time to react.</p></article>
+        <article><h3>Address allowlist</h3><p>Restrict Vault withdrawals to approved destinations.</p></article>
+        <article><h3>Alerts</h3><p>Get notified of sensitive Vault activity, such as a pending withdrawal.</p></article>
+        <article><h3>Recovery</h3><p>Use a delayed recovery path if an unlock factor is lost.</p></article>
+      </div>
+    </section>
+
+    <section id="chains" class="shell section" aria-labelledby="chains-title">
+      <h2 id="chains-title">Chain status</h2>
+      <ul class="chains">
+        <li><h3>Midnight</h3><span class="status live">Working on Preview testnet</span><p>Local key storage, balances, send, receive and a read-only DApp Connector. Use testnet keys and tokens only.</p></li>
+        <li><h3>Cardano</h3><span class="status">Planned</span><p>Preprod testnet is the first target.</p></li>
+        <li><h3>Bitcoin</h3><span class="status">Planned</span><p>Signet is the first target.</p></li>
+      </ul>
+    </section>
+
+    <section class="band" aria-labelledby="quantum-title">
+      <div class="shell section">
+        <h2 id="quantum-title">What quantum-hardened means</h2>
+        <div class="columns">
+          <div><h3>What Shade can protect</h3><p>Shade encrypts its local Midnight testnet key vault today. Post-quantum cryptography is being explored for off-chain backups, device pairing and the transfer of key shares. Those upgrades are planned.</p></div>
+          <div><h3>What the chains must upgrade</h3><p>On-chain spending still relies on classical signatures. A sufficiently capable quantum computer could threaten exposed public keys. Quantum-resistant spending requires protocol upgrades on each chain.</p></div>
+        </div>
+        <a href="https://github.com/Kshot3000/Shade-Wallet/blob/main/docs/SECURITY_LAYERS.md">Read the security design</a>
+      </div>
+    </section>
+
+    <section class="shell section split" aria-labelledby="prover-title">
+      <div><p class="label">Android companion</p><h2 id="prover-title">Midnight Prover</h2></div>
+      <div><p class="lede">Midnight Prover connects to Midnight’s official proof server on Android. The companion handles proof requests while the wallet keeps custody of its keys. Integration with Shade is under evaluation.</p><a class="button" href="https://prover.kshot.tech">Visit Midnight Prover</a></div>
+    </section>
+
+    <section id="faq" class="shell section split" aria-labelledby="faq-title">
+      <h2 id="faq-title">FAQ</h2>
+      <div class="faq">
+        <details><summary>Can I use Shade with real funds?</summary><p>Use Shade with Midnight Preview testnet keys and tokens only. Keep seed phrases for real funds out of test builds.</p></details>
+        <details><summary>What’s the difference between Vault and Spend?</summary><p>The planned Vault adds friction to protect savings. The smaller Spend wallet is for everyday transactions.</p></details>
+        <details><summary>What if I’m away from my Shade?</summary><p>The planned location gate keeps Vault unlock unavailable until you return. Delayed recovery is part of the design for situations where you lose access to an unlock factor.</p></details>
+        <details><summary>Do I have to share my identity or location?</summary><p>The planned identity check is optional and off by default. Your Shade coordinates are designed to stay encrypted on your device. This website never requests your location.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band">
+    <div class="shell section footer">
+      <div><a href="./" class="brand"><span>SHADE</span> WALLET</a><p>Independent builder — not affiliated with the Midnight Foundation or IOG.</p><p>@kshot9000 · <a href="https://github.com/Kshot3000/Shade-Wallet">GitHub</a></p></div>
+      <details class="tip">
+        <summary class="button">Tip in ADA/BTC</summary>
+        <div><h3>Cardano (ADA)</h3><p>Use the builder’s published Cardano address.</p><code>addr1q8hnl6vl5a6k3rw3n5g3jtte696zcl76kfatzv7gpswa9r0dj7fma6klq55y4ffm7tf0em09udnyhuk4ah92pl5x9jpqjae44v</code><p><a href="https://github.com/Kshot3000/Shade-Wallet#tip">Verify on GitHub</a></p><h3>Bitcoin (BTC)</h3><p>A Bitcoin tip address is pending.</p></div>
+      </details>
+    </div>
+  </footer>
+</body>
+</html>

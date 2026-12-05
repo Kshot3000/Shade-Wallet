@@ -143,3 +143,9 @@ not a donation request, and it is never required to use the software.
 
 [MIT](LICENSE). Copyright (c) 2026 Kshot Applications.
 Chosen by the owner on 2026-11-30; see [Phase 0](docs/adr/0001-phase-0-decisions.md).
+
+## Public website
+
+The [public site](apps/site/) is a static HTML and CSS page with local assets.
+Preview it from the repository root with `python -m http.server 8000 --bind 127.0.0.1 --directory apps/site`,
+then open http://127.0.0.1:8000. Serve `apps/site` as the document root when deploying.
