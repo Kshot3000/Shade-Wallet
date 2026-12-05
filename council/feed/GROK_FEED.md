@@ -23,9 +23,22 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-28 — Passkey 2FA v1 (WebAuthn PRF)
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-28-webauthn-prf-2fa`).
+
+**Deliverable:** Opt-in 2FA. A WebAuthn passkey PRF output is a key
+share, combined with the password-derived key via HKDF to decrypt the
+vault. If PRF is unavailable, refuse to enable 2FA and say so (no
+TOTP). Show a one-time recovery code (offline backup share) at setup.
+Tests use a mocked authenticator. No behavior change for wallets that
+do not opt in. No new deps. Mainnet stays refused. Do not touch PR #100 files.
+
 ## GROK-SHADE-27 — Shade Zone v1 (opt-in, Preview testnet)
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-27-shade-zone-v1`).
+**Status:** done, merged as PR #104 (`a922fc2`) on 2026-12-05.
 
 **Deliverable:** Opt-in Shade Zone at create/import (off by default).
 Store the center and radius encrypted in the vault blob (never plaintext,
