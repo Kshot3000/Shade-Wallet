@@ -20,6 +20,21 @@ function saltBuffer(prfSalt: Uint8Array): ArrayBuffer {
   return prfSalt.buffer.slice(prfSalt.byteOffset, prfSalt.byteOffset + prfSalt.byteLength) as ArrayBuffer;
 }
 
+/** The browser's NotAllowedError text is a raw W3C message; say what happened. */
+const PASSKEY_NOT_ACCEPTED_MESSAGE =
+  "The passkey was not accepted (cancelled, timed out, or this device does not hold this wallet's passkey). Try again with the right passkey, or use your recovery code.";
+
+async function asPasskeyError<T>(action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "InvalidStateError")) {
+      throw new VaultError(PASSKEY_NOT_ACCEPTED_MESSAGE);
+    }
+    throw err;
+  }
+}
+
 /**
  * Browser WebAuthn PRF adapter. Refuses to enable or evaluate 2FA
  * when the authenticator does not return a PRF share. No TOTP path.
@@ -29,7 +44,7 @@ export const browserPrfProvider: PrfProvider = {
     if (!navigator.credentials?.create) {
       throw new VaultError(PRF_UNAVAILABLE_MESSAGE);
     }
-    const credential = await navigator.credentials.create({
+    const credential = await asPasskeyError(() => navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         rp: { name: "Shade Wallet" },
@@ -46,7 +61,7 @@ export const browserPrfProvider: PrfProvider = {
         timeout: 60_000,
         extensions: { prf: { eval: { first: saltBuffer(prfSalt) } } },
       },
-    });
+    }));
     if (!credential || credential.type !== "public-key") {
       throw new VaultError(PRF_UNAVAILABLE_MESSAGE);
     }
@@ -69,7 +84,7 @@ export const browserPrfProvider: PrfProvider = {
     if (!navigator.credentials?.get) {
       throw new VaultError(PRF_UNAVAILABLE_MESSAGE);
     }
-    const assertion = await navigator.credentials.get({
+    const assertion = await asPasskeyError(() => navigator.credentials.get({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         allowCredentials: [{ type: "public-key", id: saltBuffer(credentialId) }],
@@ -77,7 +92,7 @@ export const browserPrfProvider: PrfProvider = {
         timeout: 60_000,
         extensions: { prf: { eval: { first: saltBuffer(prfSalt) } } },
       },
-    });
+    }));
     if (!assertion || assertion.type !== "public-key") {
       throw new VaultError(PRF_UNAVAILABLE_MESSAGE);
     }
