@@ -1473,7 +1473,94 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 .dust-battery-fill { height: 100%; border-radius: 2px; background: var(--fill); }
 
 .welcome-astro { width: 92px; height: 92px; align-self: center; }
-.header-astro { width: 30px; height: 30px; flex-shrink: 0; }
+/* Shade peeks out from a vault dial. The animation is decorative. */
+.shade-mascot {
+  display: grid;
+  place-items: center;
+  position: relative;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+  overflow: hidden;
+  border: var(--shade-rule) solid var(--shade-line);
+  border-radius: var(--shade-radius-8);
+  background: var(--shade-surface-gradient);
+  color: #fff;
+}
+
+.shade-mascot-dial {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #969696;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+.shade-mascot-helmet {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 19px;
+  block-size: 17px;
+  border: 1.5px solid currentColor;
+  border-radius: 10px 10px 7px 7px;
+  background: #171717;
+  transform: translateY(2px);
+  box-shadow: 0 0 0 1px #090909;
+}
+
+.shade-mascot-visor {
+  display: grid;
+  place-items: center;
+  inline-size: 13px;
+  block-size: 7px;
+  border: 1px solid #a3a3a3;
+  border-radius: 5px;
+  background: #090909;
+}
+
+.shade-mascot-eyes {
+  inline-size: 2px;
+  block-size: 2px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 4px 0 currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shade-mascot-helmet { animation: shade-peek 2.8s ease-in-out; }
+  .shade-mascot-eyes { animation: shade-glance 2.8s ease-in-out; }
+  .shade-mascot-dial { animation: shade-dial-turn 2.8s ease-in-out; }
+
+  .shade-mascot-helmet { transition: translate 180ms ease-out, rotate 180ms ease-out; }
+  .shade-mascot-eyes { transition: translate 180ms ease-out; }
+  .shade-mascot-dial { transition: rotate 220ms ease-out; }
+
+  .shade-mascot:hover .shade-mascot-helmet { translate: 0 -3px; rotate: 8deg; }
+  .shade-mascot:hover .shade-mascot-eyes { translate: 1px 0; }
+  .shade-mascot:hover .shade-mascot-dial { rotate: 45deg; }
+}
+
+@keyframes shade-peek {
+  0%, 100% { transform: translateY(2px); }
+  24%, 76% { transform: translateY(-2px); }
+  48% { transform: translate(1px, -2px) rotate(8deg); }
+}
+
+@keyframes shade-glance {
+  0%, 25%, 77%, 100% { transform: none; }
+  38% { transform: translateX(-1px); }
+  52% { transform: translateX(1px); }
+  62% { transform: scaleY(.15); }
+}
+
+@keyframes shade-dial-turn {
+  0%, 100% { transform: none; }
+  30%, 73% { transform: rotate(45deg); }
+}
 
 /* Shade Zone opt-in and gate copy */
 .check {
