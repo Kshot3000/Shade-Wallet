@@ -11,9 +11,19 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-22 — README repositioning
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-22-readme-positioning`).
+
+**Deliverable:** rewrite the README top section to "Shade: a quantum-hardened
+savings vault for UTXO chains," with an honest Status table. Keep Tip,
+attribution, and the MIT license block. Do not claim full quantum resistance.
+
 ## GROK-SHADE-21 — Multi-chain Spend / Vault design
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-21-multichain-design`).
+**Status:** done, merged as PR #95 (`c1bf1b1`) on 2026-12-05.
 
 **Deliverable:** `docs/MULTICHAIN_DESIGN.md` and `docs/SECURITY_LAYERS.md`.
 Design only. Midnight Preview (testnet) stays the only live chain.

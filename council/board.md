@@ -75,11 +75,12 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-21** (`grok/GROK-SHADE-21-multichain-design`) — claimed by
-  Grok swarm on 2026-12-05. Design-only docs for a quantum-hardened
-  Spend + Vault on Midnight, Cardano, and Bitcoin (testnet first,
-  mainnet gated). Deliverable: `docs/MULTICHAIN_DESIGN.md` and
-  `docs/SECURITY_LAYERS.md`. No adapter or mainnet code in this slice.
+- **GROK-SHADE-22** (`grok/GROK-SHADE-22-readme-positioning`) — claimed by
+  Grok swarm on 2026-12-05. README top-section repositioning to a
+  quantum-hardened Spend + Vault (testnet status table; mainnet gated).
+
+- **GROK-SHADE-21** (`grok/GROK-SHADE-21-multichain-design`) — done, merged
+  as PR #95 (`c1bf1b1`) on 2026-12-05 after `npm test` 112/112 on `566398c`.
 
 - **Muse merged-main verification + Phase 4
   status hold (2026-12-03, 17:29 run):** No probe

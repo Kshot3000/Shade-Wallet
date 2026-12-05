@@ -1,22 +1,32 @@
 # Shade Wallet
 
-**A Phantom-like ease-of-use wallet for Midnight.**
+**Shade: a quantum-hardened savings vault for UTXO chains.**
 
-Shade Wallet aims to make Midnight feel as simple as Phantom makes Solana:
-open it, see your balances at a glance, connect to a dApp in one click,
-and approve a transaction with full clarity about what you're signing —
-including the shielded parts.
+Shade is a **Vault** for funds you do not need often and want kept
+safe, plus a small everyday **Spend** wallet. The target chains are
+Midnight, Cardano, and Bitcoin. Planned Vault layers include a
+password, a passkey, a location-gated share, an optional ZK identity
+proof, and on-chain time locks. Design:
+[`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md) and
+[`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md).
 
-> **Status: Phase 1–3 Preview (testnet) sync, send, receive, and read-only DApp Connector (2026-11-30)**
-> This repo contains the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
-> [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
-> [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md), a local core
-> package, and a Manifest V3 popup that can sync unshielded, shielded,
-> and DUST balances from the public Preview indexer, plus a read-only
-> DApp Connector (`window.midnight`, API 4.1.0) with an approval
-> screen. `connect('mainnet')` is refused. Nothing here should be used
-> with real funds. Preview is a testnet; mainnet stays gated until
-> Phase 5 and an explicit owner decision. Preview send is testnet only.
+Shade is **quantum-hardened**, not fully quantum-resistant. On-chain
+spends on these chains still use classical signatures until each
+protocol upgrades. This repo must not be used with real funds.
+
+## Status
+
+| Area | Status |
+|---|---|
+| Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0). `connect('mainnet')` is refused. |
+| Cardano | Planned (preprod first). Design only — see the docs above. |
+| Bitcoin | Planned (signet first). Design only — see the docs above. |
+| Vault layers (passkey, location, optional ZK identity proof, on-chain time locks) | Planned. Design only — see the docs above. |
+| Mainnet (any chain) | Gated until Phase 5 and an explicit owner opt-in **per chain**. |
+
+This repo also holds the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
+[verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
+and [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md).
 
 ## Design
 
