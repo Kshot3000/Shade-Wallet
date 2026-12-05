@@ -13,9 +13,20 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-23 — Midnight Prover companion and ShieldPass reuse
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-23-prover-companion`).
+
+**Deliverable:** a cited design-doc section on using the Android Midnight
+Prover as a Shade companion (what the app does today vs what must be
+built) and on reusing ShieldPass for optional ZK identity. Do not modify
+the Prover, site, GPU-tests, kshot-android, or ShieldPass repos.
+
 ## GROK-SHADE-22 — README repositioning
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-22-readme-positioning`).
+**Status:** done, merged as PR #97 (`2ad6a08`) on 2026-12-05.
 
 **Deliverable:** rewrite the README top section to "Shade: a quantum-hardened
 savings vault for UTXO chains," with an honest Status table. Keep Tip,
