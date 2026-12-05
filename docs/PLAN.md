@@ -38,7 +38,8 @@ real wallet is built fresh against Preview.
 - [Threat model](THREAT_MODEL.md) — Phase 0 draft
 - [ADR 0001 — Phase 0 decisions](adr/0001-phase-0-decisions.md)
 - [Multi-chain Spend / Vault design](MULTICHAIN_DESIGN.md) — design only, 2026-12-05
-- [Security layers](SECURITY_LAYERS.md) — quantum-hardened wording, factor menu, YadaCoin research
+- [Security layers](SECURITY_LAYERS.md) — Shade Zone / Shade Mode, AI-resistant definition, parked Prover companion
+- [Positioning](POSITIONING.md) — tagline and proposed README top (README itself is not edited while PR #100 is open)
 - [Why makeIntent is refused](MAKEINTENT.md) — WalletFacade 5.0.1 has no intentId support, 2026-12-05
 
 ## Phase 0 — Decisions & threat model

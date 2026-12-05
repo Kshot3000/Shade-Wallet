@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shade Wallet — Location Vault</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#181c23;--line:#303744;--muted:#b3bac9;--accent:#c0fb8e;--blue:#9aafff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f6fa;font:16px/1.5 system-ui,sans-serif}button,select{font:inherit}button{cursor:pointer}a{color:inherit}[hidden]{display:none!important}
+header,main{max-width:1200px;margin:auto;padding:24px 32px}header{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.brand{font-size:22px;font-weight:800;letter-spacing:-.06em}.brand span,.eyebrow{color:var(--accent)}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}button,select{border:1px solid var(--line);background:#202531;color:inherit;border-radius:10px;padding:10px 16px}button[aria-current=true]{border-color:var(--accent);color:var(--accent)}button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.primary{background:var(--accent);color:#182313;border-color:var(--accent);font-weight:750}button:disabled{opacity:.55;cursor:default}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:32px;min-height:510px}.hero h1{font-size:clamp(45px,7vw,95px);line-height:.98;letter-spacing:-.075em;margin:12px 0 24px}.hero p{max-width:520px}.art{display:grid;place-items:center;min-height:390px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle,#354370 0, #1e253a 40%,#151820 72%)}.art img{width:min(92%,360px);height:auto;display:block;padding:16px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}p{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}.card,.wallet,.controls{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.card h2,.card h3,.wallet h2{margin:0}.card p{margin-bottom:0}.wallet-view>h1{font-size:clamp(32px,5vw,55px);margin:0;letter-spacing:-.055em}.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:18px;align-items:start}.wallet{width:100%;margin:auto}.wallet[data-platform=mobile]{max-width:395px}.wallet[data-platform=brave]{max-width:360px}.wallet[data-platform=windows] .accounts{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}.wallet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.wallet-top img{width:52px;height:52px;object-fit:contain}.accounts .card{margin-bottom:12px;background:#12151c}.amount{font-size:28px;font-weight:750;margin:8px 0 0;color:#fff}.status{color:var(--blue);font-weight:750}.wallet label,.controls label{display:block;margin-bottom:8px}.controls select{width:100%}.controls p{font-size:14px}.wallet button{width:100%;margin-top:14px}.help{font-size:14px;margin-bottom:0}
+@media(max-width:760px){header,main{padding:18px}.hero,.cards,.workbench,.wallet[data-platform=windows] .accounts{grid-template-columns:1fr}.hero{gap:22px}.art{min-height:260px}.art img{max-width:245px}.controls{grid-row:1}}
+</style>
+</head>
+<body>
+<header><div class="brand">Shade<span>.</span> Wallet</div><nav aria-label="Design previews">
+<button data-view="site" aria-current="true">Website</button><button data-view="mobile" aria-current="false">Mobile</button><button data-view="windows" aria-current="false">Windows</button><button data-view="brave" aria-current="false">Brave concept</button>
+</nav></header>
+<main>
+<section id="site">
+<div class="hero"><div><div class="eyebrow">Location Vault</div><h1>A crypto vault tied to a location you choose.</h1><p>Choose a trusted place as your Shade Zone. When Shade confirms you’re inside it, Shade Mode lets you continue to Vault verification. Your Spend wallet stays available separately.</p><div class="actions"><button class="primary" data-open="mobile">Try the Location Vault demo</button></div></div>
+<div class="art"><img src="../shady.png" alt="Shady in a black hood, aviators, and bandana"></div></div>
+<div class="cards"><article class="card"><h2>Choose your Shade Zone</h2><p>Set a trusted place where you’ll start a Vault unlock.</p></article><article class="card"><h2>Check your location</h2><p>Return to your Shade Zone and check in from your device.</p></article><article class="card"><h2>Verify to open</h2><p>Complete the next verification step before accessing Vault funds.</p></article></div>
+</section>
+<section id="wallet-view" class="wallet-view" hidden>
+<div class="eyebrow">Interactive design demo</div><h1 id="platform-title" tabindex="-1"></h1><p id="platform-copy"></p>
+<div class="workbench"><article class="wallet" id="wallet"><div class="wallet-top"><strong>Shade Wallet</strong><img src="../shady.png" alt="Shady"></div>
+<div class="accounts"><section class="card"><h2>Spend</h2><p class="amount">24.50 NIGHT</p><p>Demo balance · Everyday wallet</p></section>
+<section class="card"><h2>Location Vault</h2><p id="zone"></p><div role="status"><div class="status" id="vault-status"></div><p class="help" id="vault-help"></p></div><button class="primary" id="vault-action" type="button"></button></section></div></article>
+<aside class="controls"><label for="scenario"><strong>Simulate device location</strong></label><select id="scenario"><option value="inside">Inside the Shade Zone</option><option value="outside">Outside the Shade Zone</option><option value="unavailable">Location unavailable</option></select><p>This preview uses simulated location and balances. It never requests device location.</p></aside></div>
+</section>
+</main>
+<script>
+const platform = {
+  mobile: ['Mobile wallet', 'A touch-first wallet with Spend and Location Vault on the home screen.'],
+  windows: ['Windows wallet', 'A desktop overview with Spend and Vault access side by side.'],
+  brave: ['Brave extension · concept', 'A compact popup concept. Brave location support and Vault availability remain TBD.']
+};
+const site = document.querySelector('#site');
+const walletView = document.querySelector('#wallet-view');
+const wallet = document.querySelector('#wallet');
+const scenario = document.querySelector('#scenario');
+const action = document.querySelector('#vault-action');
+const title = document.querySelector('#platform-title');
+let stage = 'setup';
+
+function renderVault() {
+  document.querySelector('#zone').textContent = stage === 'setup' ? 'Shade Zone setup' : 'Shade Zone · My trusted place';
+  const states = {
+    setup: ['Set up your Shade Zone', 'Choose where Vault verification can begin.', 'Set demo Shade Zone'],
+    ready: ['Vault locked', 'Check whether your device is inside your Shade Zone.', 'Check location'],
+    outside: ['Outside your Shade Zone', 'Return to your trusted place and check again.', 'Check again'],
+    unavailable: ['Location unavailable', 'Enable location access on your device and retry.', 'Retry location check'],
+    verify: ['Shade Mode active · Vault locked', 'Location check passed. Verify your identity to open the Vault.', 'Simulate verification'],
+    open: ['Demo Vault unlocked', 'You can now view the simulated Vault balance of 850 NIGHT.', 'Lock Vault']
+  };
+  const [status, help, label] = states[stage];
+  document.querySelector('#vault-status').textContent = status;
+  document.querySelector('#vault-help').textContent = help;
+  action.textContent = label;
+}
+
+function showView(view) {
+  const isWallet = view in platform;
+  site.hidden = isWallet;
+  walletView.hidden = !isWallet;
+  document.querySelectorAll('[data-view]').forEach(button => {
+    button.setAttribute('aria-current', String(button.dataset.view === view));
+  });
+  if (isWallet) {
+    wallet.dataset.platform = view;
+    title.textContent = platform[view][0];
+    document.querySelector('#platform-copy').textContent = platform[view][1];
+    renderVault();
+    title.focus();
+  }
+}
+
+action.addEventListener('click', () => {
+  if (stage === 'setup' || stage === 'open') stage = 'ready';
+  else if (stage === 'verify' && scenario.value === 'inside') stage = 'open';
+  else stage = scenario.value === 'inside' ? 'verify' : scenario.value;
+  renderVault();
+});
+scenario.addEventListener('change', () => {
+  if (stage !== 'setup') stage = 'ready';
+  renderVault();
+});
+document.querySelectorAll('[data-view], [data-open]').forEach(button => {
+  button.addEventListener('click', () => showView(button.dataset.view ?? button.dataset.open));
+});
+</script>
+</body>
+</html>

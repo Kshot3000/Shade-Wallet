@@ -75,9 +75,24 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-25** (`grok/GROK-SHADE-25-makeintent-evaluation`) — claimed by
-  Grok swarm on 2026-12-05. Evaluate DApp Connector `makeIntent` against
-  WalletFacade 5.0.1 and either implement it or document why not.
+- **GROK-SHADE-29** (`grok/shade-e2e`) — claimed by Grok swarm on
+  2026-12-05. Real-browser e2e (headless Chromium, `--headless=new`,
+  packed extension) for the Shade Zone gate and passkey PRF 2FA, using a
+  CDP WebAuthn virtual authenticator with PRF. Fixes the packed-extension
+  bugs it finds. `npm run test:e2e`, separate from `npm test`. Preview
+  (testnet) only.
+
+- **GROK-SHADE-28** (`grok/GROK-SHADE-28-webauthn-prf-2fa`) — done, merged
+  as PR #107 (`b41cc28`) on 2026-12-05 after `npm test` 138/138 on `cbdfb4e`.
+
+- **GROK-SHADE-27** (`grok/GROK-SHADE-27-shade-zone-v1`) — done, merged
+  as PR #104 (`a922fc2`) on 2026-12-05 after `npm test` 131/131 on `d4daa0b`.
+
+- **GROK-SHADE-26** (`grok/GROK-SHADE-26-shade-zone-docs`) — done, merged
+  as PR #103 (`d228f9a`) on 2026-12-05 after `npm test` 120/120 on `1b27072`.
+
+- **GROK-SHADE-25** (`grok/GROK-SHADE-25-makeintent-evaluation`) — done, merged
+  as PR #101 (`98f17a6`) on 2026-12-05 after `npm test` 120/120 on `3e3a38b`.
 
 - **GROK-SHADE-24** (`grok/GROK-SHADE-24-chain-adapter`) — done, merged
   as PR #99 (`e552999`) on 2026-12-05 after `npm test` 120/120 on `3d1e809`.
