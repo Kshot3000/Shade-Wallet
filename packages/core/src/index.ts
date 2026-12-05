@@ -66,6 +66,31 @@ export {
 } from "./vault.js";
 
 export {
+  SHADE_ZONE_MIN_RADIUS_M,
+  SHADE_ZONE_DEFAULT_RADIUS_M,
+  SHADE_ZONE_MAX_RADIUS_M,
+  SHADE_ZONE_KIND,
+  SHADE_ZONE_SPOOF_NOTICE,
+  haversineMeters,
+  assertShadeZone,
+  evaluateShadeZone,
+  evaluateShadeZoneError,
+  shadeZoneGateMessage,
+  encryptShadeZone,
+  decryptShadeZone,
+  isEncryptedShadeZone,
+  readEncryptedShadeZone,
+  hasShadeZone,
+  attachEncryptedShadeZone,
+  attachShadeZone,
+  type ShadeZone,
+  type GeoFix,
+  type ShadeZoneGateReason,
+  type ShadeZoneGateResult,
+  type EncryptedShadeZone,
+} from "./shade-zone.js";
+
+export {
   Roles,
   WalletSeeds,
   type DerivedSeeds,

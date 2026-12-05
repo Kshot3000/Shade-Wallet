@@ -298,3 +298,65 @@ describe("extension wallet controller — DUST registration action", () => {
     expect(snap.lastDustRegistration).toBeNull();
   });
 });
+
+describe("Shade Zone v1 (opt-in)", () => {
+  const zone = { latitude: 41.8781, longitude: -87.6298, radiusMeters: 100 };
+
+  it("leaves existing wallets on password-only unlock when they do not opt in", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    expect(wallet.snapshot().hasShadeZone).toBe(false);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().screen).toBe("home");
+    expect(wallet.snapshot().shadeMode).toBe(false);
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes("latitude")).toBe(false);
+    expect(stored.includes(String(zone.latitude))).toBe(false);
+  });
+
+  it("stores an encrypted Shade Zone and hides unlock until a passing location check", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shadeZone: zone });
+    const snap = wallet.snapshot();
+    expect(snap.hasShadeZone).toBe(true);
+    expect(snap.screen).toBe("unlock");
+    expect(snap.shadeMode).toBe(false);
+
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes("latitude")).toBe(false);
+    expect(stored.includes("longitude")).toBe(false);
+    expect(stored.includes(String(zone.latitude))).toBe(false);
+    expect(stored).toMatch(/shade-zone-v1/);
+
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/Shade Zone/i);
+
+    const denied = wallet.failShadeZone("permission-denied");
+    expect(denied.ok).toBe(false);
+    expect(wallet.snapshot().shadeMode).toBe(false);
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/permission was denied/i);
+
+    const outside = await wallet.checkShadeZone({
+      latitude: zone.latitude + 0.01,
+      longitude: zone.longitude,
+      accuracyMeters: 15,
+    });
+    expect(outside.ok).toBe(false);
+    expect(outside.reason).toBe("outside-zone");
+    expect(wallet.snapshot().shadeMode).toBe(false);
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/outside your Shade Zone/i);
+
+    const inside = await wallet.checkShadeZone({
+      latitude: zone.latitude,
+      longitude: zone.longitude,
+      accuracyMeters: 20,
+    });
+    expect(inside.ok).toBe(true);
+    expect(wallet.snapshot().shadeMode).toBe(true);
+    expect(wallet.snapshot().shadeZoneGate?.message).toMatch(/Shade Mode/);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().screen).toBe("home");
+    expect(wallet.snapshot().shadeMode).toBe(true);
+  });
+});
