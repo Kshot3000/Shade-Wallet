@@ -426,3 +426,74 @@ describe("Passkey 2FA v1 (WebAuthn PRF)", () => {
     expect(decodeRecoveryCode(code).length).toBe(32);
   });
 });
+
+describe("Shade Zone change delay (controller)", () => {
+  const ZONE = { latitude: 41.8781, longitude: -87.6298, radiusMeters: 100 };
+  const NEXT = { latitude: 40.1, longitude: -88.2, radiusMeters: 150 };
+  const HOUR = 3_600_000;
+
+  async function setup(now: { t: number }) {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, { autoLockMs: 1e12, now: () => now.t });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shadeZone: ZONE });
+    await wallet.hydrate();
+    await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    await wallet.unlock(TEST_PASSWORD);
+    return { store, wallet };
+  }
+
+  it("requests a delayed change, shows it pending, and the old zone still gates after relock", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet } = await setup(now);
+    const state = await wallet.requestZoneChange(NEXT);
+    expect(state.status).toBe("pending");
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "pending", action: "replace" });
+    wallet.lock();
+    expect(wallet.snapshot().zoneChange).toBeNull();
+    // Old zone still gates: a fix at the NEXT location is refused.
+    const far = await wallet.checkShadeZone({ latitude: NEXT.latitude, longitude: NEXT.longitude, accuracyMeters: 10 });
+    expect(far.ok).toBe(false);
+    const ok = await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    expect(ok.ok).toBe(true);
+  });
+
+  it("applies the new zone at the next unlock after the delay", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet } = await setup(now);
+    await wallet.requestZoneChange(NEXT);
+    wallet.lock();
+    now.t += 48 * HOUR + 1;
+    await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "none" });
+    wallet.lock();
+    expect((await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 })).ok).toBe(false);
+    expect((await wallet.checkShadeZone({ latitude: NEXT.latitude, longitude: NEXT.longitude, accuracyMeters: 10 })).ok).toBe(true);
+  });
+
+  it("cancel clears the pending change", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet, store } = await setup(now);
+    await wallet.requestZoneChange(null);
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "pending", action: "remove" });
+    await wallet.cancelZoneChange();
+    expect(wallet.snapshot().zoneChange).toEqual({ status: "none" });
+    expect((await store.read())!.vault.pendingZoneChange).toBeUndefined();
+  });
+
+  it("surfaces a tampered (backdated) record as invalid and does not apply it", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet, store } = await setup(now);
+    await wallet.requestZoneChange(null);
+    const rec = (await store.read())!;
+    const p = rec.vault.pendingZoneChange as { requestedAt: number; effectiveAt: number };
+    p.requestedAt -= 49 * HOUR;
+    p.effectiveAt -= 49 * HOUR;
+    await store.write(rec);
+    wallet.lock();
+    await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "invalid", reason: "bad-mac" });
+    expect(wallet.snapshot().hasShadeZone).toBe(true);
+  });
+});
