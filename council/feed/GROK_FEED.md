@@ -21,9 +21,51 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+---
+
+## GROK-SHADE-29 — Real-browser e2e: Shade Zone gate + passkey 2FA
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/shade-e2e`).
+
+**Deliverable:** `npm run test:e2e` builds the extension and drives the
+packed `dist/` in headless Chromium (`--headless=new`, Playwright
+`playwright-core`, no browser download). Geolocation is emulated (inside,
+outside, near the edge, permission denied) and WebAuthn uses the CDP
+virtual authenticator with `hasPrf: true`. Covers create with a zone,
+enable passkey 2FA, lock, outside/denied gate (no password UI), inside
+password plus passkey, wrong password, wrong passkey, wrong and right
+recovery code. Bugs found in the packed extension are fixed in small
+separate commits. Preview (testnet) only; the network is blocked during
+the run.
+
+## GROK-SHADE-28 — Passkey 2FA v1 (WebAuthn PRF)
+
+**Status:** done, merged as PR #107 (`b41cc28`) on 2026-12-05.
+
+**Deliverable:** Opt-in 2FA. A WebAuthn passkey PRF output is a key
+share, combined with the password-derived key via HKDF to decrypt the
+vault. If PRF is unavailable, refuse to enable 2FA and say so (no
+TOTP). Show a one-time recovery code (offline backup share) at setup.
+Tests use a mocked authenticator. No behavior change for wallets that
+do not opt in. No new deps. Mainnet stays refused. Do not touch PR #100 files.
+
+## GROK-SHADE-27 — Shade Zone v1 (opt-in, Preview testnet)
+
+**Status:** done, merged as PR #104 (`a922fc2`) on 2026-12-05.
+
+**Deliverable:** Opt-in Shade Zone at create/import (off by default).
+Store the center and radius encrypted in the vault blob (never plaintext,
+never sent). Unlock checks location first; outside / denied / low
+accuracy refuses to show the password form. Inside enters Shade Mode,
+then password. Haversine with accuracy margin. Honest spoof copy.
+Unit tests for distance, gate, and encryption. No new deps. Mainnet
+stays refused. Do not touch PR #100 files.
+
 ## GROK-SHADE-26 — Shade Zone positioning (docs)
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-26-shade-zone-docs`).
+**Status:** done, merged as PR #103 (`d228f9a`) on 2026-12-05.
 
 **Deliverable:** Update design docs for the 2026-12-05 owner decisions:
 tagline "A crypto vault tied to a location you choose."; the location

@@ -13,13 +13,15 @@
     "test:watch": "vitest",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build:extension": "npm run build -w @shade-wallet/extension",
-    "test:preview": "SHADE_LIVE_PREVIEW=1 vitest run --config vitest.preview.config.ts"
+    "test:preview": "SHADE_LIVE_PREVIEW=1 vitest run --config vitest.preview.config.ts",
+    "test:e2e": "npm run build:extension && vitest run --config vitest.e2e.config.ts"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",
+    "playwright-core": "1.62.1",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },

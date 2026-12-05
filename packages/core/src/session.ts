@@ -38,6 +38,8 @@ export type UnlockOptions = {
   networkId?: ShadeNetworkId;
   addressIndex?: number;
   proofServerUrl?: string;
+  /** Required when the vault has opt-in WebAuthn PRF 2FA enabled. */
+  secondFactorShare?: Uint8Array;
 };
 
 /**
@@ -204,7 +206,9 @@ export async function unlockWallet(
   getNetwork(networkId);
 
   const proof = resolveProofServerUrl(options.proofServerUrl ?? SHADE_LOCAL_PROOF_SERVER_URL);
-  const payload = await decryptVault(vault, password);
+  const payload = await decryptVault(vault, password, {
+    ...(options.secondFactorShare ? { secondFactorShare: options.secondFactorShare } : {}),
+  });
   const passphrase = options.passphrase ?? "";
   const seeds = await deriveWalletSeeds(payload.mnemonic, {
     account: payload.accountIndex,
