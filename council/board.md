@@ -75,12 +75,15 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-29** (`grok/shade-e2e`) — claimed by Grok swarm on
-  2026-12-05. Real-browser e2e (headless Chromium, `--headless=new`,
-  packed extension) for the Shade Zone gate and passkey PRF 2FA, using a
-  CDP WebAuthn virtual authenticator with PRF. Fixes the packed-extension
-  bugs it finds. `npm run test:e2e`, separate from `npm test`. Preview
-  (testnet) only.
+- **GROK-SHADE-30** (`grok/readme-required-baseline`) — claimed by
+  Grok swarm on 2026-12-05. Rewrite the README top from POSITIONING.md
+  for the required baseline (password + passkey + Shade Zone for every
+  wallet) after #100 merged.
+
+- **GROK-SHADE-29** (`grok/shade-e2e`) — done, merged as PR #110
+  (`ff6e388`) on 2026-12-05 after `npm test` 138/138 and `test:e2e` 18/18
+  on `25d00cb`.
+
 
 - **GROK-SHADE-28** (`grok/GROK-SHADE-28-webauthn-prf-2fa`) — done, merged
   as PR #107 (`b41cc28`) on 2026-12-05 after `npm test` 138/138 on `cbdfb4e`.

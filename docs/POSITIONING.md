@@ -1,11 +1,11 @@
 # Shade positioning (2026-12-05)
 
-Owner decisions recorded 2026-12-05, 2:44 PM CT.
+Owner decisions recorded 2026-12-05, 2:44 PM CT, and updated later
+the same day for the required baseline.
 
-**This file holds the public wording.** The GitHub `README.md` top
-section should be rewritten to match the draft below after Sol's
-public-website PR (#100) merges. That PR also touches `README.md`
-and `apps/site/*`, so this change does **not** edit those files.
+**This file holds the public wording.** Sol's public-website PR (#100)
+has merged. The GitHub `README.md` top section is rewritten to match
+the draft below, updated for the required baseline.
 
 ## Tagline
 
@@ -19,10 +19,12 @@ and `apps/site/*`, so this change does **not** edit those files.
 | **Shade Mode** | The app state when the device is inside the Shade Zone. |
 | **SHADE ZONE** | The same name, for all-caps contexts (headings, logos). Not a different product. |
 
-The Shade Zone is required to **open the whole wallet** (not only a
-later Vault side), together with the password and 2FA. More layers
-can be added later. Wallets that have not opted in keep today's
-password-only unlock.
+The Shade Zone, the password, and a passkey (2FA) are the **required
+baseline for every wallet**. The Zone is required to **open the whole
+wallet** (Spend as well as Vault). There is no Basic or Standard
+(password-only) tier. Optional extras — including Midnight Passport
+(in development), withdrawal delays, and allowlists — sit only on
+top of that baseline.
 
 ## 'AI-resistant' (owner definition)
 
@@ -52,7 +54,13 @@ app's published no-keys promise. Details stay in
 [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md); do not implement pairing
 for a key share against that app.
 
-## Proposed README top (apply after PR #100)
+## Midnight Passport
+
+**In development.** An optional zero-knowledge identity layer that
+may sit on top of the required baseline. It is not required to open
+the wallet and must not replace the Shade Zone, password, or passkey.
+
+## Proposed README top (applied after PR #100)
 
 ```markdown
 # Shade Wallet
@@ -63,11 +71,14 @@ Shade is a **quantum-hardened** savings vault for UTXO chains
 (Midnight, Cardano, and Bitcoin), with a small everyday Spend
 wallet planned beside it. You choose a **Shade Zone** — a spot and
 a radius. When the device is inside that zone, the app enters
-**Shade Mode** and only then offers unlock: password, then 2FA,
-then later optional layers. The Shade Zone is required to open the
-**whole wallet**, not only a Vault side. Outside the Shade Zone, or
-if location is denied or too inaccurate, Shade will not show the
-unlock form.
+**Shade Mode** and only then offers unlock: password, then a
+passkey. The Shade Zone, the password, and the passkey are the
+**required baseline for every wallet**. There is no Basic or
+Standard (password-only) tier. The Zone is required to open the
+**whole wallet**, including Spend, not only a Vault side. Outside
+the Shade Zone, or if location is denied or too inaccurate, Shade
+will not show the unlock form. Optional extras (Midnight Passport,
+withdrawal delays, allowlists) sit only on top of that baseline.
 
 Shade is quantum-hardened, not unbreakable and not fully
 quantum-resistant. "AI-resistant" here means layered, conservative
@@ -78,16 +89,18 @@ signatures until each protocol upgrades. This repo must not be used
 with real funds.
 
 The Android Midnight Prover app is a proving-only companion. It is
-not a key holder.
+parked, and it is not a key holder. Midnight Passport is in
+development as an optional identity layer, not a required factor.
 
 ## Status
 
 | Area | Status |
 |---|---|
-| Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0). `connect('mainnet')` is refused. |
+| Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0), Shade Zone, and passkey 2FA. `connect('mainnet')` is refused. |
 | Cardano | Planned (preprod first). Design only — see the docs below. |
 | Bitcoin | Planned (signet first). Design only — see the docs below. |
-| Shade Zone + Shade Mode, passkey 2FA, later layers | Opt-in on Preview (testnet) as it lands; off by default for existing wallets. Design: [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md), [`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md), this file. |
+| Shade Zone + passkey 2FA | Required baseline for every wallet. Shipped on Preview (testnet); the running extension is still catching up from an opt-in prototype. Design: [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md), [`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md), this file. |
+| Midnight Passport | In development. Optional extra only. |
 | Mainnet (any chain) | Gated until Phase 5 and an explicit owner opt-in **per chain**. |
 ```
 
