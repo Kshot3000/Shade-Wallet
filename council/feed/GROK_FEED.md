@@ -15,9 +15,22 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-24 — Midnight chain adapter (shared core)
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-24-chain-adapter`).
+
+**Deliverable:** `ChainAdapter` interface and a Midnight adapter that
+delegates to the existing Preview (testnet) derive / address / sync /
+send / activity / network-guard code with zero behavior change. Cardano
+and Bitcoin are registry stubs only (no implementation, no new deps).
+Mainnet stays refused. Same UI, same storage keys, same connector
+behavior. Unit tests; `npm test` green.
+
 ## GROK-SHADE-23 — Midnight Prover companion and ShieldPass reuse
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-23-prover-companion`).
+**Status:** done, merged as PR #98 (`37faf05`) on 2026-12-05.
 
 **Deliverable:** a cited design-doc section on using the Android Midnight
 Prover as a Shade companion (what the app does today vs what must be

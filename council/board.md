@@ -75,10 +75,13 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-23** (`grok/GROK-SHADE-23-prover-companion`) — claimed by
-  Grok swarm on 2026-12-05. Design-doc section evaluating the Android
-  Midnight Prover as a Shade companion, plus ShieldPass reuse for
-  optional ZK ID. Read-only on those repos; no changes to them.
+- **GROK-SHADE-24** (`grok/GROK-SHADE-24-chain-adapter`) — claimed by
+  Grok swarm on 2026-12-05. Shared-core / per-chain adapter refactor
+  with Midnight as the only implemented adapter. Zero behavior change.
+  Cardano and Bitcoin stay documented stubs (no new deps).
+
+- **GROK-SHADE-23** (`grok/GROK-SHADE-23-prover-companion`) — done, merged
+  as PR #98 (`37faf05`) on 2026-12-05 after `npm test` 112/112 on `cfeda6b`.
 
 - **GROK-SHADE-22** (`grok/GROK-SHADE-22-readme-positioning`) — done, merged
   as PR #97 (`2ad6a08`) on 2026-12-05 after `npm test` 112/112 on `2d8a9be`.
