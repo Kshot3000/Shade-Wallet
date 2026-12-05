@@ -38,6 +38,18 @@ export type EncryptedVaultV1 = {
   cipher: "aes-256-gcm";
   nonce: string;
   ciphertext: string;
+  /**
+   * Optional encrypted Shade Zone (center + radius). Never plaintext.
+   * Present only when the owner opted in at create or import.
+   */
+  shadeZone?: {
+    version: 1;
+    kind: "shade-zone-v1";
+    cipher: "aes-256-gcm";
+    key: string;
+    nonce: string;
+    ciphertext: string;
+  };
 };
 
 export type VaultPayloadV1 = {

@@ -75,10 +75,13 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-26** (`grok/GROK-SHADE-26-shade-zone-docs`) — claimed by
-  Grok swarm on 2026-12-05. Docs: tagline, Shade Zone naming, whole-wallet
-  location gate, AI-resistant definition, Prover companion parked. Does
-  not touch Sol's open PR #100 files (`README.md`, `apps/site/*`).
+- **GROK-SHADE-27** (`grok/GROK-SHADE-27-shade-zone-v1`) — claimed by
+  Grok swarm on 2026-12-05. Shade Zone v1 in the extension: opt-in at
+  create/import, off by default for existing wallets; encrypted zone in
+  the vault blob; location checked before unlock. Preview (testnet) only.
+
+- **GROK-SHADE-26** (`grok/GROK-SHADE-26-shade-zone-docs`) — done, merged
+  as PR #103 (`d228f9a`) on 2026-12-05 after `npm test` 120/120 on `1b27072`.
 
 - **GROK-SHADE-25** (`grok/GROK-SHADE-25-makeintent-evaluation`) — done, merged
   as PR #101 (`98f17a6`) on 2026-12-05 after `npm test` 120/120 on `3e3a38b`.

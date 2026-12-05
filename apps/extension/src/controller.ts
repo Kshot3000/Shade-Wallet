@@ -12,11 +12,21 @@ import {
   isConnectorTxMethod,
   type WalletAddresses,
   type WalletBalances,
+  type ShadeZone,
+  type GeoFix,
+  type ShadeZoneGateResult,
+  type ShadeZoneGateReason,
   DEFAULT_NETWORK_ID,
   createWallet,
   formatNetworkLabel,
   importWallet,
   unlockWallet,
+  attachShadeZone,
+  hasShadeZone,
+  readEncryptedShadeZone,
+  decryptShadeZone,
+  evaluateShadeZone,
+  evaluateShadeZoneError,
 } from "@shade-wallet/core";
 import { type WalletStore } from "./storage.js";
 
@@ -106,6 +116,12 @@ export type ShellSnapshot = {
   dustRegisterStatus: PreviewSendStatus | null;
   dustRegisterError: string | null;
   lastDustRegistration: PreviewDustRegistrationResult | null;
+  /** True when the stored vault was opted into a Shade Zone. */
+  hasShadeZone: boolean;
+  /** True only after a passing location check on a zone-enabled vault. */
+  shadeMode: boolean;
+  /** Last Shade Zone gate result (locked screen). */
+  shadeZoneGate: ShadeZoneGateResult | null;
   /** Honest capability note for the UI. */
   note: string;
 };
@@ -149,6 +165,9 @@ export class ExtensionWallet {
   #dustRegisterError: string | null = null;
   #lastDustRegistration: PreviewDustRegistrationResult | null = null;
   #dustAbort: AbortController | null = null;
+  #hasShadeZone = false;
+  #shadeMode = false;
+  #shadeZoneGate: ShadeZoneGateResult | null = null;
 
   constructor(
     store: WalletStore,
@@ -182,6 +201,9 @@ export class ExtensionWallet {
     const record = await this.#store.read();
     this.#hasVault = Boolean(record);
     this.#backupConfirmed = record?.backupConfirmed ?? false;
+    this.#hasShadeZone = Boolean(record && hasShadeZone(record.vault));
+    this.#shadeMode = false;
+    this.#shadeZoneGate = null;
     if (record && record.networkId !== "preview") {
       // A record from a future build for another network is refused here.
       this.#hasVault = false;
@@ -227,14 +249,20 @@ export class ExtensionWallet {
     this.#session?.lock();
     this.#session = null;
     this.#pendingMnemonic = null;
+    this.#shadeMode = false;
+    this.#shadeZoneGate = null;
   }
 
-  async create(password: string): Promise<void> {
+  async create(password: string, options: { shadeZone?: ShadeZone } = {}): Promise<void> {
     const { vault, mnemonic } = await createWallet(password);
-    await this.#persist(vault, false);
+    const stored = options.shadeZone ? await attachShadeZone(vault, options.shadeZone) : vault;
+    await this.#persist(stored, false);
     this.#pendingMnemonic = mnemonic;
     this.#backupConfirmed = false;
     this.#hasVault = true;
+    this.#hasShadeZone = hasShadeZone(stored);
+    this.#shadeMode = false;
+    this.#shadeZoneGate = null;
     this.#balances = null;
     await this.#store.writeBalances(null);
     this.touch();
@@ -264,15 +292,52 @@ export class ExtensionWallet {
     this.touch();
   }
 
-  async importFromMnemonic(mnemonic: string, password: string): Promise<void> {
+  async importFromMnemonic(
+    mnemonic: string,
+    password: string,
+    options: { shadeZone?: ShadeZone } = {},
+  ): Promise<void> {
     const vault = await importWallet(mnemonic, password);
-    await this.#persist(vault, true);
+    const stored = options.shadeZone ? await attachShadeZone(vault, options.shadeZone) : vault;
+    await this.#persist(stored, true);
     this.#pendingMnemonic = null;
     this.#backupConfirmed = true;
     this.#hasVault = true;
+    this.#hasShadeZone = hasShadeZone(stored);
+    this.#shadeMode = false;
+    this.#shadeZoneGate = null;
     this.#balances = null;
     await this.#store.writeBalances(null);
     this.touch();
+  }
+
+  /**
+   * Check a location fix against the stored Shade Zone *before* the
+   * password form is offered. No-ops as a passing "no zone" state are
+   * not used: wallets without a zone simply skip this call.
+   */
+  async checkShadeZone(fix: GeoFix): Promise<ShadeZoneGateResult> {
+    const record = await this.#store.read();
+    if (!record || !hasShadeZone(record.vault)) {
+      throw new Error("This wallet has no Shade Zone.");
+    }
+    const encoded = readEncryptedShadeZone(record.vault);
+    if (!encoded) {
+      throw new Error("This wallet has no Shade Zone.");
+    }
+    const zone = await decryptShadeZone(encoded);
+    const result = evaluateShadeZone(zone, fix);
+    this.#shadeZoneGate = result;
+    this.#shadeMode = result.ok;
+    this.#hasShadeZone = true;
+    return result;
+  }
+
+  failShadeZone(reason: Extract<ShadeZoneGateReason, "permission-denied" | "unavailable">): ShadeZoneGateResult {
+    const result = evaluateShadeZoneError(reason);
+    this.#shadeZoneGate = result;
+    this.#shadeMode = false;
+    return result;
   }
 
   async unlock(password: string): Promise<void> {
@@ -280,7 +345,17 @@ export class ExtensionWallet {
     if (!record) {
       throw new Error("No vault is stored.");
     }
+    if (hasShadeZone(record.vault) && !this.#shadeMode) {
+      const detail = this.#shadeZoneGate && !this.#shadeZoneGate.ok ? this.#shadeZoneGate.message : "Confirm you are inside your Shade Zone before entering the password.";
+      throw new Error(detail);
+    }
+    const shadeMode = this.#shadeMode;
+    const gate = this.#shadeZoneGate;
+    const hasZone = hasShadeZone(record.vault);
     this.lock();
+    this.#hasShadeZone = hasZone;
+    this.#shadeMode = shadeMode;
+    this.#shadeZoneGate = gate;
     this.#session = await unlockWallet(record.vault, password, {
       networkId: "preview",
     });
@@ -617,6 +692,9 @@ export class ExtensionWallet {
       dustRegisterStatus: locked ? null : this.#dustRegisterStatus,
       dustRegisterError: locked ? null : this.#dustRegisterError,
       lastDustRegistration: locked ? null : this.#lastDustRegistration,
+      hasShadeZone: this.#hasShadeZone,
+      shadeMode: this.#shadeMode,
+      shadeZoneGate: this.#hasShadeZone ? this.#shadeZoneGate : null,
       note: this.#registeringDust
         ? sendNote(this.#dustRegisterStatus)
         : this.#sending

@@ -21,9 +21,23 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-27 — Shade Zone v1 (opt-in, Preview testnet)
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-27-shade-zone-v1`).
+
+**Deliverable:** Opt-in Shade Zone at create/import (off by default).
+Store the center and radius encrypted in the vault blob (never plaintext,
+never sent). Unlock checks location first; outside / denied / low
+accuracy refuses to show the password form. Inside enters Shade Mode,
+then password. Haversine with accuracy margin. Honest spoof copy.
+Unit tests for distance, gate, and encryption. No new deps. Mainnet
+stays refused. Do not touch PR #100 files.
+
 ## GROK-SHADE-26 — Shade Zone positioning (docs)
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-26-shade-zone-docs`).
+**Status:** done, merged as PR #103 (`d228f9a`) on 2026-12-05.
 
 **Deliverable:** Update design docs for the 2026-12-05 owner decisions:
 tagline "A crypto vault tied to a location you choose."; the location

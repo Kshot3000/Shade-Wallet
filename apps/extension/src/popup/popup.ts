@@ -6,8 +6,13 @@ import {
   nightAmount,
   parseNightAmount,
   registrationLabel,
+  SHADE_ZONE_DEFAULT_RADIUS_M,
+  SHADE_ZONE_MIN_RADIUS_M,
+  SHADE_ZONE_SPOOF_NOTICE,
+  type GeoFix,
   type PreviewActivityEntry,
   type PreviewChainHead,
+  type ShadeZone,
   type WalletBalances,
 } from "@shade-wallet/core";
 import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
@@ -35,6 +40,83 @@ function showError(message: string): void {
 
 function field(id: string): string {
   return (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement).value;
+}
+
+/** Last geolocation fix captured during Shade Zone setup (create/import). */
+let setupFix: GeoFix | null = null;
+let autoZoneCheckStarted = false;
+
+function zoneSetupMarkup(): string {
+  return `
+        <label class="check" for="opt-shade-zone">
+          <input id="opt-shade-zone" type="checkbox" />
+          Protect this wallet with a Shade Zone (opt-in, Preview testnet)
+        </label>
+        <div id="shade-zone-setup" hidden>
+          <p class="note">Your Shade Zone is a spot plus a radius. Shade will not open this wallet unless the device is inside it. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)} Minimum radius ${SHADE_ZONE_MIN_RADIUS_M} m, default ${SHADE_ZONE_DEFAULT_RADIUS_M} m.</p>
+          <label for="shade-zone-radius">Radius (meters)</label>
+          <input id="shade-zone-radius" type="number" min="${SHADE_ZONE_MIN_RADIUS_M}" value="${SHADE_ZONE_DEFAULT_RADIUS_M}" />
+          <button id="use-location" class="secondary" type="button">Use my current location</button>
+          <p id="zone-fix-status" class="note"></p>
+        </div>`;
+}
+
+function readOptionalShadeZone(): ShadeZone | undefined {
+  const opted = (document.getElementById("opt-shade-zone") as HTMLInputElement | null)?.checked;
+  if (!opted) return undefined;
+  if (!setupFix) {
+    throw new Error("Use your current location to set the Shade Zone, or turn the option off.");
+  }
+  const raw = Number((document.getElementById("shade-zone-radius") as HTMLInputElement).value);
+  return {
+    latitude: setupFix.latitude,
+    longitude: setupFix.longitude,
+    radiusMeters: raw,
+  };
+}
+
+function readBrowserFix(): Promise<GeoFix> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      const err = new Error("unavailable") as Error & { gate: "unavailable" };
+      err.gate = "unavailable";
+      reject(err);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          accuracyMeters: typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : null,
+        });
+      },
+      (err) => {
+        const gate = err.code === err.PERMISSION_DENIED ? "permission-denied" : "unavailable";
+        const wrapped = new Error(gate) as Error & { gate: "permission-denied" | "unavailable" };
+        wrapped.gate = gate;
+        reject(wrapped);
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15_000 },
+    );
+  });
+}
+
+async function confirmShadeZone(): Promise<void> {
+  try {
+    const fix = await readBrowserFix();
+    const result = await wallet.checkShadeZone(fix);
+    if (!result.ok) {
+      throw new Error(result.message);
+    }
+  } catch (err) {
+    const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
+    if (gate) {
+      const result = wallet.failShadeZone(gate);
+      throw new Error(result.message);
+    }
+    throw err;
+  }
 }
 
 async function run(action: () => Promise<void>): Promise<void> {
@@ -72,6 +154,7 @@ function renderScreen(screen: PopupScreen): string {
         <input id="password" type="password" autocomplete="new-password" />
         <label for="password2">Confirm password</label>
         <input id="password2" type="password" autocomplete="new-password" />
+        ${zoneSetupMarkup()}
         <button id="do-create" type="button">Create testnet wallet</button>
         <button id="back-welcome" class="secondary" type="button">Back</button>
       </div>`;
@@ -102,14 +185,31 @@ function renderScreen(screen: PopupScreen): string {
         <textarea id="import-phrase" spellcheck="false"></textarea>
         <label for="password">Password (at least 8 characters)</label>
         <input id="password" type="password" autocomplete="new-password" />
+        ${zoneSetupMarkup()}
         <button id="do-import" type="button">Import</button>
         <button id="back-welcome" class="secondary" type="button">Back</button>
       </div>`;
   }
   if (screen === "unlock") {
+    if (snap.hasShadeZone && !snap.shadeMode) {
+      const msg = snap.shadeZoneGate && !snap.shadeZoneGate.ok
+        ? snap.shadeZoneGate.message
+        : "Check your Shade Zone to open this wallet. Shade will not show the password form until you are inside it.";
+      return `
+      <div class="stack">
+        <h2>Shade Zone</h2>
+        <p class="note">${escapeHtml(msg)}</p>
+        <p class="note">${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)}</p>
+        <button id="check-shade-zone" type="button">Check Shade Zone</button>
+      </div>`;
+    }
+    const mode = snap.hasShadeZone && snap.shadeMode
+      ? `<p class="note">${escapeHtml(snap.shadeZoneGate?.message ?? "Shade Mode — you are inside your Shade Zone.")}</p>`
+      : "";
     return `
       <div class="stack">
         <h2>Unlock</h2>
+        ${mode}
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" />
         <button id="do-unlock" type="button">Unlock</button>
@@ -402,6 +502,15 @@ function render(): void {
   banner.textContent = snap.note;
   screens.innerHTML = renderScreen(screen);
   bind(screen);
+  if (screen === "unlock" && snap.hasShadeZone && !snap.shadeMode && !snap.shadeZoneGate && !autoZoneCheckStarted) {
+    autoZoneCheckStarted = true;
+    void run(async () => confirmShadeZone()).finally(() => {
+      autoZoneCheckStarted = false;
+    });
+  }
+  if (screen !== "unlock") {
+    autoZoneCheckStarted = false;
+  }
 }
 
 function bind(screen: PopupScreen): void {
@@ -430,7 +539,9 @@ function bind(screen: PopupScreen): void {
       if (password !== field("password2")) {
         throw new Error("Passwords do not match.");
       }
-      await wallet.create(password);
+      const shadeZone = readOptionalShadeZone();
+      await wallet.create(password, shadeZone ? { shadeZone } : {});
+      setupFix = null;
       overrideScreen = null;
     }),
   );
@@ -445,11 +556,31 @@ function bind(screen: PopupScreen): void {
   on("do-confirm", () => void run(async () => wallet.confirmBackup(field("confirm-phrase"))));
   on("do-import", () =>
     void run(async () => {
-      await wallet.importFromMnemonic(field("import-phrase"), field("password"));
+      const shadeZone = readOptionalShadeZone();
+      await wallet.importFromMnemonic(field("import-phrase"), field("password"), shadeZone ? { shadeZone } : {});
+      setupFix = null;
       overrideScreen = null;
     }),
   );
   on("do-unlock", () => void run(async () => wallet.unlock(field("password"))));
+  on("check-shade-zone", () => void run(async () => confirmShadeZone()));
+  const opt = document.getElementById("opt-shade-zone") as HTMLInputElement | null;
+  const setup = document.getElementById("shade-zone-setup");
+  opt?.addEventListener("change", () => {
+    if (setup) setup.hidden = !opt.checked;
+    if (!opt.checked) setupFix = null;
+  });
+  on("use-location", () =>
+    void run(async () => {
+      const status = document.getElementById("zone-fix-status");
+      const fix = await readBrowserFix();
+      setupFix = fix;
+      if (status) {
+        const accuracy = fix.accuracyMeters == null ? "unknown accuracy" : `accuracy about ${Math.round(fix.accuracyMeters)} m`;
+        status.textContent = `Current position captured (${accuracy}). Coordinates are stored encrypted on this device only, never sent anywhere. ${SHADE_ZONE_SPOOF_NOTICE}`;
+      }
+    }),
+  );
   on("do-lock", () => {
     wallet.lock();
     render();
