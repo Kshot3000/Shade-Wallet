@@ -1,31 +1,41 @@
 # Shade Wallet
 
-**Shade: a quantum-hardened savings vault for UTXO chains.**
+**A crypto vault tied to a location you choose.**
 
-Shade is a **Vault** for funds you do not need often and want kept
-safe, plus a small everyday **Spend** wallet, on Midnight, Cardano,
-and Bitcoin. The place you choose to protect the Vault is your
-**Shade**. When the device is inside it, the app enters **Shade
-Mode**, and only then can you continue with the remaining unlock
-steps (password, passkey / 2FA, and an optional ZK identity proof).
-Outside the Shade, the Vault will not offer unlock. Planned layers
-also include on-chain time locks as a backstop. Design:
-[`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md) and
-[`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md)
-(see **The Shade and Shade Mode**).
+Shade is a **quantum-hardened** savings vault for UTXO chains
+(Midnight, Cardano, and Bitcoin), with a small everyday Spend
+wallet planned beside it. You choose a **Shade Zone** — a spot and
+a radius. When the device is inside that zone, the app enters
+**Shade Mode** and only then offers unlock: password, then a
+passkey. The Shade Zone, the password, and the passkey are the
+**required baseline for every wallet**. There is no Basic or
+Standard (password-only) tier. The Zone is required to open the
+**whole wallet**, including Spend, not only a Vault side. Outside
+the Shade Zone, or if location is denied or too inaccurate, Shade
+will not show the unlock form. Optional extras (Midnight Passport,
+withdrawal delays, allowlists) sit only on top of that baseline.
 
-Shade is **quantum-hardened**, not fully quantum-resistant. On-chain
-spends on these chains still use classical signatures until each
-protocol upgrades. This repo must not be used with real funds.
+Shade is quantum-hardened, not unbreakable and not fully
+quantum-resistant. "AI-resistant" here means layered, conservative
+cryptography and post-quantum protection around keys, so no single
+broken primitive opens the wallet — not a claim that Shade cannot
+be broken. On-chain spends on these chains still use classical
+signatures until each protocol upgrades. This repo must not be used
+with real funds.
+
+The Android Midnight Prover app is a proving-only companion. It is
+parked, and it is not a key holder. Midnight Passport is in
+development as an optional identity layer, not a required factor.
 
 ## Status
 
 | Area | Status |
 |---|---|
-| Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0). `connect('mainnet')` is refused. |
-| Cardano | Planned (preprod first). Design only — see the docs above. |
-| Bitcoin | Planned (signet first). Design only — see the docs above. |
-| Shade Mode (Vault unlocks only inside your Shade) + passkey, optional ZK identity proof, on-chain time locks | Planned. Design only — see the docs above. |
+| Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0), Shade Zone, and passkey 2FA. `connect('mainnet')` is refused. |
+| Cardano | Planned (preprod first). Design only — see the docs below. |
+| Bitcoin | Planned (signet first). Design only — see the docs below. |
+| Shade Zone + passkey 2FA | Required baseline for every wallet. Shipped on Preview (testnet); the running extension is still catching up from an opt-in prototype. Design: [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md), [`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md), this file. |
+| Midnight Passport | In development. Optional extra only. |
 | Mainnet (any chain) | Gated until Phase 5 and an explicit owner opt-in **per chain**. |
 
 This repo also holds the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
@@ -62,12 +72,14 @@ clean, and what must be fixed before any public or live use.
   (no account). Default `npm test` stays offline; `npm run test:preview`
   runs the live indexer tests.
 - [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
-  backup-confirm / lock / unlock / auto-lock, Preview balance sync,
-  Send (unshielded tNIGHT, confirmation screen, mainnet refused), a DUST status panel (registration, spendable balance, generation progress), a Receive screen with a local QR and copy-address, and a read-only DApp Connector). Sites see `window.midnight` (API
+  backup-confirm / lock / unlock / auto-lock, opt-in Shade Zone and
+  passkey 2FA on Preview, Preview balance sync,
+  Send (unshielded tNIGHT, confirmation screen, mainnet refused), a DUST status panel (registration, spendable balance, generation progress), a Receive screen with a local QR and copy-address, and a DApp Connector). Sites see `window.midnight` (API
   4.1.0, rdns `dev.kshot.shade`). Connect opens an approval screen.
   Only Preview (testnet) is accepted; `connect('mainnet')` is refused
-  without a prompt. The connector still does not sign or send; unshielded Preview (testnet) send is a user action in the popup. Load unpacked
-  from `apps/extension/dist` after `npm run build:extension`.
+  without a prompt. Unshielded Preview (testnet) send is a user action in the popup. Load unpacked
+  from `apps/extension/dist` after `npm run build:extension`. The public
+  site lives in [`apps/site`](apps/site/).
 - Unshielded tNIGHT can be sent on Preview (testnet) through WalletFacade 5.0.1, proved on a local proof server at `:6301`. The popup has Send with a confirmation screen and Receive with a QR. Mainnet stays refused. Default unit tests use a clearly labelled simulated prover; they do not start a proof server.
 
 ## What it will be

@@ -25,9 +25,19 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+## GROK-SHADE-30 — README required-baseline rewrite
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/readme-required-baseline`).
+
+**Deliverable:** after #100, rewrite the README top from
+`docs/POSITIONING.md`, updated so password + passkey + Shade Zone are
+required for every wallet, the Zone gates Spend, extras are optional,
+Midnight Passport is in development, and the Prover companion stays
+parked / proving-only. Keep license, attribution, and Tip wording.
+
 ## GROK-SHADE-29 — Real-browser e2e: Shade Zone gate + passkey 2FA
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/shade-e2e`).
+**Status:** done, merged as PR #110 (`ff6e388`) on 2026-12-05.
 
 **Deliverable:** `npm run test:e2e` builds the extension and drives the
 packed `dist/` in headless Chromium (`--headless=new`, Playwright
