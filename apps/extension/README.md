@@ -20,3 +20,16 @@ npm run build:extension
 Then in Chrome or Brave: `chrome://extensions` → Developer mode → Load unpacked → select `apps/extension/dist`.
 
 The unlocked session lives only in the popup.
+
+## Real-browser end-to-end test
+
+`npm run test:e2e` (from the repo root) builds the extension and loads the
+packed `dist/` into headless Chromium (`--headless=new`) with
+`playwright-core`. It emulates geolocation (inside, outside, near the zone
+edge, permission denied) and uses the CDP WebAuthn virtual authenticator with
+the PRF extension, so the Shade Zone gate and passkey 2FA run against real
+browser APIs. It is slower than `npm test` and is not part of it.
+
+One-time setup: `npx playwright-core install chromium` (or point
+`SHADE_E2E_CHROME` at a Chrome/Chromium binary). Testnet only; outbound HTTP(S)
+is blocked during the run.

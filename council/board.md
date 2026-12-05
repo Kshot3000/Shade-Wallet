@@ -75,11 +75,15 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-28** (`grok/GROK-SHADE-28-webauthn-prf-2fa`) — claimed by
-  Grok swarm on 2026-12-05. Opt-in WebAuthn passkey 2FA using the PRF
-  extension as real key material (HKDF with the password-derived key).
-  Refuse 2FA if PRF is unavailable (no TOTP). One-time recovery code
-  at setup. Preview (testnet) only.
+- **GROK-SHADE-29** (`grok/shade-e2e`) — claimed by Grok swarm on
+  2026-12-05. Real-browser e2e (headless Chromium, `--headless=new`,
+  packed extension) for the Shade Zone gate and passkey PRF 2FA, using a
+  CDP WebAuthn virtual authenticator with PRF. Fixes the packed-extension
+  bugs it finds. `npm run test:e2e`, separate from `npm test`. Preview
+  (testnet) only.
+
+- **GROK-SHADE-28** (`grok/GROK-SHADE-28-webauthn-prf-2fa`) — done, merged
+  as PR #107 (`b41cc28`) on 2026-12-05 after `npm test` 138/138 on `cbdfb4e`.
 
 - **GROK-SHADE-27** (`grok/GROK-SHADE-27-shade-zone-v1`) — done, merged
   as PR #104 (`a922fc2`) on 2026-12-05 after `npm test` 131/131 on `d4daa0b`.
