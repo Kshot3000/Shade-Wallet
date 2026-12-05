@@ -1473,153 +1473,133 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 .dust-battery-fill { height: 100%; border-radius: 2px; background: var(--fill); }
 
 .welcome-astro { width: 92px; height: 92px; align-self: center; }
-/* Flat cutout shapes and held poses for Shade. */
-.shade-mascot {
+/* The sprite uses separate cutout pieces for the head and each foot. */
+.shade-walker {
   position: relative;
-  inline-size: 36px;
-  block-size: 36px;
+  width: 40px;
+  height: 40px;
   flex: none;
   overflow: hidden;
-  border: var(--shade-rule) solid var(--shade-line);
-  border-radius: var(--shade-radius-8);
-  background: #333;
-}
-
-.shade-mascot-dial {
-  position: absolute;
-  inset: 2px;
-  border: 1px solid #565656;
   border-radius: 50%;
-  background:
-    linear-gradient(#797979, #797979) 50% 0 / 1px 3px no-repeat,
-    linear-gradient(#797979, #797979) 0 50% / 3px 1px no-repeat,
-    linear-gradient(#797979, #797979) 100% 50% / 3px 1px no-repeat;
+  background: #c5c5c5;
 }
 
-.shade-mascot-figure {
-  position: absolute;
-  inset: 3px 1px 1px;
-}
-
-.shade-mascot-jacket {
-  position: absolute;
-  inset: 57% 23% 10%;
-  border-radius: 45% 45% 17% 17%;
-  border: 1px solid #6b6b6b;
-  background: #212121;
-  box-shadow: -4px 2px 0 -2px #131313, 4px 2px 0 -2px #131313;
-}
-
-.shade-mascot-jacket::before {
+.shade-walker::before {
   content: "";
   position: absolute;
-  inset: auto 17% -3px;
+  inset: auto 6px 3px;
   height: 4px;
-  background: linear-gradient(90deg, #111 43%, transparent 43% 57%, #111 57%);
+  border-radius: 50%;
+  background: #999;
 }
 
-.shade-mascot-hood {
+.shade-walker-body { position: absolute; inset: 0; }
+
+.shade-walker-coat {
   position: absolute;
-  inset: 0 9% 30%;
-  border: 1px solid #737373;
-  border-radius: 48% 48% 44% 44%;
-  background: #1d1d1d;
-  transform-origin: 50% 80%;
+  top: 22px;
+  left: 11px;
+  width: 17px;
+  height: 13px;
+  background: #252525;
+  clip-path: polygon(23% 0, 75% 0, 100% 72%, 88% 87%, 75% 62%, 76% 100%, 14% 100%, 20% 63%, 0 84%, 0 64%);
 }
 
-.shade-mascot-hood::before {
+.shade-walker-foot {
+  position: absolute;
+  top: 33px;
+  width: 6px;
+  height: 5px;
+  border-radius: 0 0 50% 20%;
+  background: #121212;
+  transform-origin: 30% 0;
+}
+
+.shade-walker-foot:first-child { left: 13px; }
+.shade-walker-foot:nth-child(2) { left: 20px; }
+
+.shade-walker-head {
+  position: absolute;
+  inset: 2px 4px 13px 5px;
+  background: #141414;
+  clip-path: polygon(38% 0, 65% 4%, 86% 22%, 99% 53%, 94% 80%, 75% 99%, 30% 100%, 8% 85%, 0 63%, 8% 35%, 19% 13%);
+  transform-origin: 50% 90%;
+}
+
+.shade-walker-head::before {
   content: "";
   position: absolute;
-  inset: 18% 9% 6%;
-  border-radius: 48% 48% 43% 43%;
-  background: #4a4a4a;
+  inset: 5px 2px 1px 8px;
+  border-radius: 60% 44% 49% 48%;
+  background: #606060;
 }
 
-.shade-mascot-aviators {
+.shade-walker-wrap {
   position: absolute;
-  z-index: 1;
-  inset: 35% 4% auto;
-  block-size: 7px;
-  background:
-    linear-gradient(#bcbcbc, #bcbcbc) center 1px / 5px 1px no-repeat,
-    linear-gradient(#9c9c9c, #9c9c9c) center 3px / 4px 1px no-repeat;
+  inset: 52% 0 0 23%;
+  background: #090909;
+  clip-path: polygon(0 17%, 46% 0, 98% 25%, 88% 49%, 100% 68%, 76% 60%, 56% 100%, 13% 63%);
 }
 
-.shade-mascot-aviators::before,
-.shade-mascot-aviators::after {
+.shade-walker-glasses {
+  position: absolute;
+  inset: 35% 5% auto 24%;
+  height: 8px;
+  background: linear-gradient(#b3b3b3, #b3b3b3) center 2px / 5px 2px no-repeat;
+}
+
+.shade-walker-glasses::before,
+.shade-walker-glasses::after {
   content: "";
   position: absolute;
   inset-block: 0;
-  inline-size: 43%;
-  border: 1px solid #bcbcbc;
-  background: #080808;
+  width: 46%;
+  border: 1px solid #b3b3b3;
+  background: #030303;
 }
 
-.shade-mascot-aviators::before {
-  inset-inline-start: 0;
-  border-radius: 24% 36% 51% 65% / 28% 31% 69% 76%;
-  transform: rotate(6deg);
+.shade-walker-glasses::before {
+  left: 0;
+  border-radius: 23% 28% 50% 69%;
 }
 
-.shade-mascot-aviators::after {
-  inset-inline-end: 0;
-  border-radius: 36% 24% 65% 51% / 31% 28% 76% 69%;
-  transform: rotate(-6deg);
-}
-
-.shade-mascot-bandana {
-  position: absolute;
-  inset: 53% 12% -9%;
-  background: #777;
-  clip-path: polygon(0 17%, 32% 12%, 50% 0, 68% 12%, 100% 17%, 93% 56%, 79% 74%, 50% 100%, 20% 76%, 7% 55%);
-}
-
-.shade-mascot-bandana::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  background: #111;
-  clip-path: inherit;
+.shade-walker-glasses::after {
+  right: 0;
+  border-radius: 28% 23% 69% 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shade-mascot-figure {
-    animation: shade-peek 2.8s step-end;
-    transition: translate 140ms steps(2, end);
-  }
-
-  .shade-mascot-hood {
-    animation: shade-look 2.8s step-end;
-    transition: rotate 140ms steps(2, end);
-  }
-
-  .shade-mascot-dial {
-    animation: shade-dial-turn 2.8s step-end;
-    transition: rotate 200ms steps(2, end);
-  }
-
-  .shade-mascot:hover .shade-mascot-figure { translate: 0 -1px; }
-  .shade-mascot:hover .shade-mascot-hood { rotate: 8deg; }
-  .shade-mascot:hover .shade-mascot-dial { rotate: 36deg; }
+  .shade-walker-body { animation: shade-sneak 2.4s step-end; }
+  .shade-walker-foot { animation: shade-step 2.4s step-end; }
+  .shade-walker-foot:nth-child(2) { animation-name: shade-other-step; }
+  .shade-walker-head { animation: shade-check-behind 2.4s step-end; }
+  .shade-walker:hover .shade-walker-head { rotate: -10deg; }
 }
 
-@keyframes shade-peek {
-  0%, 100% { transform: none; }
-  17%, 69% { transform: translateY(-1px); }
-  24%, 58% { transform: translateY(-2px); }
-  81% { transform: none; }
+@keyframes shade-sneak {
+  0% { transform: translateX(-7px); }
+  12% { transform: translate(-5px, -1px); }
+  24% { transform: translateX(-3px); }
+  36% { transform: translate(-1px, -1px); }
+  48%, 100% { transform: none; }
 }
 
-@keyframes shade-look {
-  0%, 16%, 78%, 100% { transform: none; }
-  24% { transform: rotate(-10deg); }
-  43% { transform: none; }
-  53% { transform: rotate(10deg); }
+@keyframes shade-step {
+  0%, 24% { transform: rotate(-26deg); }
+  12%, 36% { transform: rotate(26deg); }
+  48%, 100% { transform: none; }
 }
 
-@keyframes shade-dial-turn {
-  0%, 100% { transform: none; }
-  30%, 73% { transform: rotate(36deg); }
+@keyframes shade-other-step {
+  0%, 24% { transform: rotate(26deg); }
+  12%, 36% { transform: rotate(-26deg); }
+  48%, 100% { transform: none; }
+}
+
+@keyframes shade-check-behind {
+  0%, 61%, 88%, 100% { transform: none; }
+  65% { transform: translateX(-2px) rotate(-14deg); }
+  79% { transform: rotate(-6deg); }
 }
 
 /* Shade Zone opt-in and gate copy */
