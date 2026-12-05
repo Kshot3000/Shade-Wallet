@@ -311,7 +311,7 @@ legal status of Active, adjusted expiry 2041-06-20, CPC H04L9/0872 ("key
 derivation using geo-location information"). Sources:
 <https://patents.google.com/patent/US11509469B2/en> and the USPTO PDF
 <https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11509469>.
-The linked LinkedIn profile lists it as issued. The yadacoin.io page calls the
+The inventor's LinkedIn profile lists it as issued. The yadacoin.io page calls the
 wider wallet security "patent-pending/granted"; I did not tie those other
 claims to specific patent numbers **[uncertain]**.
 
@@ -362,7 +362,7 @@ said on the read date.
 | Project | Mechanism | What it does NOT prove | Licence / status | Source |
 |---|---|---|---|---|
 | **zkLocus** (Mina / o1js) | Prove a point is inside a polygon; AND/OR composition; optional "authenticated" geolocation via an integration oracle | That the input point is where the device really is (relies on an oracle for authenticity) | Contracts folder LICENSE is Apache-2.0 **[read]**; repo last pushed 2024-06-06, 45 stars; early-stage | <https://github.com/iluxonchik/zkLocus>, <https://zklocus.dev/> |
-| **ZKLP** (TUM/UCL, arXiv 2404.14983) | Prove membership in a region with IEEE-754-compliant floating-point SNARK circuits; peer-to-peer proximity test in 0.26 s to prove | Authenticity of the GPS fix: the paper lists spoofing as a separate unsolved problem | Academic | <https://arxiv.org/abs/2404.14983> |
+| **ZKLP** (TUM/UCL, arXiv 2404.14983) | Prove membership in a region with IEEE-754-compliant floating-point SNARK circuits; peer-to-peer proximity test in 0.26 s to prove | Authenticity of the GPS fix: the paper's introduction treats spoofing as a separate problem | Academic | <https://arxiv.org/abs/2404.14983> |
 | **zk-PoL** (Tongji, arXiv 2406.18389) | User gets a **signed location certificate** from a nearby access point, then proves in ZK that it holds a valid one without revealing coordinates | Anything beyond what the AP certified | Academic | <https://arxiv.org/abs/2406.18389> |
 | **zkmap** (ETHGlobal Istanbul winner) | Noir circuits: verify a trusted-hardware signature over a GPS fix, then a polygon-membership proof; recursive | Anything if the "trusted hardware" is fooled. States the assumption outright | Hackathon project | <https://ethglobal.com/showcase/zkmap-n2z06> |
 | **Astral Location Protocol** | Signed location records on EAS; compute service attests "A contains B" | "User was actually at location B". Its own security page says GPS is spoofable, replay is the resolver's job, and it is a research preview | Preview; audit pending | <https://docs.astral.global/trust-model/security> |
@@ -381,7 +381,7 @@ being *faked* (the `SECURITY_LAYERS.md` text already says this).
 | **Monero One (iPhone)** "Trusted Locations" | Warn-only or **Block Sync** outside chosen places; list stored on the phone | Privacy-flavoured sync control, not a spend lock. Vendor docs. | <https://monero.one/blog/how-to-store-monero-safely> |
 | **SeedNFC HSM** (Freemindtronic) | Adds a **geozone** and/or password as "trust criteria" that are "encapsulated in the encryption as two distinct segmented keys" | **[vendor claim]**: says it is internationally patented and licenses the technology. Offline NFC device; I did not find an independent review or technical spec of how the geozone becomes key bytes. | <https://freemindtronic.com/seednfc-hsm-cold-wallet/> |
 | **BitGo** | **IP** allowlist and unfamiliar-IP safeguards; time-of-day policies; liveness check as an action | IP address, not GPS; policy is enforced server-side by the custodian co-signing. | <https://bitgo.com/resources/blog/new-bitgo-security-controls-preparing-your-organization-for-holidays-and-beyond/> |
-| Fireblocks, Anchorage | Destination allowlists, quorum, time windows | The pages I read did **not** show geographic geofencing. Not claimed here. | <https://www.fireblocks.com/platforms/governance-and-policies>, <https://docs.anchorage.com/knowledge-base/platform/users/policies> |
+| Fireblocks, Anchorage | Destination allowlists, quorum, time windows | Search results for these policy pages showed allowlists, quorums and time windows but no geographic geofencing; I did not read the pages in full **[uncertain]**. | <https://www.fireblocks.com/platforms/governance-and-policies>, <https://docs.anchorage.com/knowledge-base/platform/users/policies> |
 
 I did not find documentation of location policies for Casa or Unchained
 **[uncertain: absence of evidence, not proof]**, and I found no consumer
@@ -393,7 +393,7 @@ location fix and independently reviewed.
 | Work | Idea | Why it matters for Shade | Source |
 |---|---|---|---|
 | Denning & MacDoran, *Location-Based Authentication: Grounding Cyberspace for Better Security*, Computer Fraud & Security, Feb 1996 | A GPS-derived "location signature" as a fourth authentication factor next to know/have/are | Original statement of Shade's idea. It claimed signatures were "virtually impossible to forge" using a purpose-built receiver; that assumption was later broken for civilian GPS. | <https://faculty.nps.edu/dedennin/publications/Grounding.pdf> |
-| Scott & Denning, *Geo-Encryption: Using GPS to Enhance Data Security*, GPS World, Apr 2003 | Ciphertext decryptable only at authorised position/time/velocity; a "GeoLock" derived from PVT is combined with the session key; needs a spoof-resistant receiver | The ancestor of "location as key material". Depends on an anti-spoofing receiver Shade does not have. | <https://hdl.handle.net/10945/37168> |
+| Scott & Denning, *Geo-Encryption: Using GPS to Enhance Data Security*, GPS World, Apr 2003 | Ciphertext decryptable only at authorised position/time/velocity; a "GeoLock" derived from position/velocity/time is XORed with the session key (per the paper's abstract as summarised by search); needs a spoof-resistant receiver | The ancestor of "location as key material". Depends on an anti-spoofing receiver Shade does not have. | <https://hdl.handle.net/10945/37168> |
 | Dodis, Ostrovsky, Reyzin, Smith, *Fuzzy Extractors*, Eurocrypt 2004 / SIAM J. Comput. | Turn noisy, non-uniform input into a stable uniform key plus public helper data | The principled answer to GPS jitter, but it tolerates small *Hamming/edit* distance on a high-entropy source; a coarse place has low entropy, so it would not make a strong key | <https://eprint.iacr.org/2003/235> |
 | Brands & Chaum, *Distance-Bounding Protocols*, Eurocrypt 1993 | Rapid challenge/response bounds how far away a prover can be | The standard answer to relay attacks on a BLE/NFC tag factor | <https://dl.acm.org/doi/10.5555/188307.188361> |
 
@@ -402,11 +402,11 @@ location fix and independently reviewed.
 | Signal | What it does | Limits | Source |
 |---|---|---|---|
 | Android `Location.isMock()` | Flags locations from the mock-location provider API | Apps "should generally reject mock locations only when it is essential"; other tampering (root, hooks, lower-level injection) can still lie. Android only | <https://developer.android.com/reference/android/location/Location#isMock()> |
-| iOS 15+ `CLLocationSourceInformation` | `isSimulatedBySoftware`, `isProducedByAccessory` | Report simulation/accessory source; jailbroken devices untrusted | <https://developer.apple.com/documentation/corelocation/cllocationsourceinformation> |
+| iOS 15+ `CLLocationSourceInformation` | `isSimulatedBySoftware`, `isProducedByAccessory` | Report whether a fix was software-simulated or from an accessory. My reading: a jailbroken device cannot be trusted to report honestly **[analysis]** | <https://developer.apple.com/documentation/corelocation/cllocationsourceinformation> |
 | Play Integrity API | Server-verified device/app integrity verdict; `requestHash` and timestamp bind a token to a request | A device/app attestation, **not** a GPS-spoofing detector; it needs a verifying **server** (Shade is local-only) | <https://developer.android.com/google/play/integrity/verdicts> |
 | Chrome DevTools Sensors panel | Lets anyone override `navigator.geolocation` with any coordinates | This is the Shade extension's actual exposure: a built-in, supported browser feature fakes the browser fix | <https://developer.chrome.com/docs/devtools/sensors> |
 | Android Wi-Fi scan APIs | BSSID list for fingerprinting | Needs fine-location permission and location services on; foreground apps can scan about 4 times per 2 minutes, background about once per 30 minutes (Android 9+). Not available to a browser extension | <https://developer.android.com/develop/connectivity/wifi/wifi-scan> |
-| Galileo OSNMA on Android | Authenticated satellite navigation messages exposed via `GnssNavigationMessage`; research shows ~30-40% of pages authenticated with 4-5 s latency and spoof detection | Galileo only; needs an app-level implementation; research stage | <https://developer.android.com/reference/android/location/GnssNavigationMessage>, <https://doi.org/10.33012/2026.20753> |
+| Galileo OSNMA on Android | Authenticated satellite navigation messages exposed via `GnssNavigationMessage`; research shows ~30-40% of pages authenticated with 4-5 s latency and spoof detection | Galileo only; needs an app-level implementation; research stage. The 30-40% / 4-5 s figures are from the paper's abstract as summarised by search, not the full text **[uncertain]** | <https://developer.android.com/reference/android/location/GnssNavigationMessage>, <https://doi.org/10.33012/2026.20753> |
 
 ### 2.6 Spoofing literature
 
@@ -415,7 +415,7 @@ location fix and independently reviewed.
   a portable civilian-GPS spoofer, and defences.
 - Tippenhauer, Pöpper, Rasmussen, Čapkun, *On the Requirements for Successful
   GPS Spoofing Attacks*, ACM CCS 2011 (<https://dl.acm.org/doi/10.1145/2046707.2046719>):
-  covert lock takeover needs about +2 dB over the real signal, timing offset
+  (per the paper's abstract page) covert lock takeover needs about +2 dB over the real signal, timing offset
   under about 75-80 ns, and an initial location offset up to about 500 m.
   Meaning: a spoofer near the target is cheap and quiet; you cannot "see" it
   from a single fix.
