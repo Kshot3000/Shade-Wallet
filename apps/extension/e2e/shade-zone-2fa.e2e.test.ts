@@ -249,6 +249,37 @@ describe("packed extension in a real browser", () => {
     await waitHome(page);
   });
 
+  test("zone removal is delayed: the unlocked UI shows the pending banner; cancel clears it", async () => {
+    await page.locator("#start-zone-remove").click();
+    const banner = page.locator("#zone-change-banner");
+    await banner.waitFor(WAIT);
+    const text = await banner.innerText();
+    expect(text).toMatch(/Zone removal pending, takes effect at .*; cancel if this wasn't you/);
+    await gone(page.locator("#start-zone-remove")); // one pending change at a time
+    await page.locator("#cancel-zone-change").click();
+    await page.locator("#start-zone-remove").waitFor(WAIT);
+    await gone(page.locator("#zone-change-banner"));
+  });
+
+  test("a pending removal keeps the old zone gating after lock", async () => {
+    await page.locator("#start-zone-remove").click();
+    await page.locator("#zone-change-banner").waitFor(WAIT);
+    await h.setLocation(OUTSIDE);
+    await lock(page);
+    await has(page.locator("#screens"), "outside your Shade Zone");
+    await gone(page.locator("#password"));
+    await h.setLocation(JUST_INSIDE);
+    await page.locator("#check-shade-zone").click();
+    await page.locator("#password").waitFor(WAIT);
+    await page.locator("#password").fill(PASSWORD);
+    await page.locator("#recovery-code").fill(recoveryCode);
+    await page.locator("#do-unlock-recovery").click();
+    await waitHome(page);
+    await has(page.locator("#zone-change-banner"), "Zone removal pending");
+    await page.locator("#cancel-zone-change").click();
+    await gone(page.locator("#zone-change-banner"));
+  });
+
   test("no page errors were thrown anywhere in the run", () => {
     expect(pageErrors).toEqual([]);
   });

@@ -117,6 +117,9 @@ export async function enableWebAuthnPrf(
     if (vault.shadeZone) {
       encrypted.shadeZone = vault.shadeZone;
     }
+    if (vault.pendingZoneChange) {
+      encrypted.pendingZoneChange = vault.pendingZoneChange;
+    }
     return { vault: encrypted, recoveryCode: encodeRecoveryCode(created.share) };
   } finally {
     wipeBytes(created.share);

@@ -22,6 +22,11 @@ import {
   importWallet,
   unlockWallet,
   attachShadeZone,
+  applyDueZoneChange,
+  cancelZoneChange,
+  deriveZoneChangeKey,
+  requestZoneChange,
+  type ZoneChangeState,
   hasShadeZone,
   hasSecondFactor,
   readEncryptedShadeZone,
@@ -127,6 +132,8 @@ export type ShellSnapshot = {
   shadeMode: boolean;
   /** Last Shade Zone gate result (locked screen). */
   shadeZoneGate: ShadeZoneGateResult | null;
+  /** Pending Shade Zone change state (unlocked only; null while locked or no zone). */
+  zoneChange: ZoneChangeState | null;
   /** True when opt-in WebAuthn PRF 2FA is enabled on the stored vault. */
   hasSecondFactor: boolean;
   /**
@@ -180,6 +187,7 @@ export class ExtensionWallet {
   #hasShadeZone = false;
   #shadeMode = false;
   #shadeZoneGate: ShadeZoneGateResult | null = null;
+  #zoneChange: ZoneChangeState = { status: "none" };
   #hasSecondFactor = false;
   #pendingRecoveryCode: string | null = null;
 
@@ -264,6 +272,7 @@ export class ExtensionWallet {
     this.#feeError = null;
     this.#session?.lock();
     this.#session = null;
+    this.#zoneChange = { status: "none" };
     this.#pendingMnemonic = null;
     this.#shadeMode = false;
     this.#shadeZoneGate = null;
@@ -394,6 +403,63 @@ export class ExtensionWallet {
     this.#backupConfirmed = record.backupConfirmed;
     this.#hasVault = true;
     this.#syncError = null;
+    this.touch();
+    await this.refreshZoneChange();
+  }
+
+  /**
+   * Verify the pending Shade Zone change (if any) and apply it when its delay
+   * has passed. Needs an unlocked session: the integrity key comes from the
+   * wallet secret. A record that fails verification, or a device clock earlier
+   * than the request time, is never applied.
+   */
+  async refreshZoneChange(): Promise<ZoneChangeState> {
+    if (!this.#session) return { status: "none" };
+    const record = await this.#store.read();
+    if (!record) return { status: "none" };
+    const key = deriveZoneChangeKey(this.#session.revealMnemonic());
+    try {
+      const result = applyDueZoneChange(record.vault, key, this.#now());
+      if (result.applied) {
+        await this.#store.write({ ...record, vault: result.vault });
+        this.#hasShadeZone = hasShadeZone(result.vault);
+        if (!this.#hasShadeZone) this.#shadeMode = false;
+      }
+      this.#zoneChange = result.state;
+      return result.state;
+    } finally {
+      key.fill(0);
+    }
+  }
+
+  /**
+   * Start a delayed Shade Zone change. Pass a new zone to replace, or null to
+   * remove. The current zone keeps gating until the delay passes.
+   */
+  async requestZoneChange(zone: ShadeZone | null, delayMs?: number): Promise<ZoneChangeState> {
+    this.checkAutoLock();
+    if (!this.#session) throw new Error("Unlock the wallet first.");
+    const record = await this.#store.read();
+    if (!record) throw new Error("No vault is stored.");
+    const key = deriveZoneChangeKey(this.#session.revealMnemonic());
+    try {
+      const vault = await requestZoneChange(record.vault, key, zone, this.#now(), delayMs);
+      await this.#store.write({ ...record, vault });
+    } finally {
+      key.fill(0);
+    }
+    this.touch();
+    return this.refreshZoneChange();
+  }
+
+  /** Cancel a pending Shade Zone change. The current zone is unchanged. */
+  async cancelZoneChange(): Promise<void> {
+    this.checkAutoLock();
+    if (!this.#session) throw new Error("Unlock the wallet first.");
+    const record = await this.#store.read();
+    if (!record) throw new Error("No vault is stored.");
+    await this.#store.write({ ...record, vault: cancelZoneChange(record.vault) });
+    this.#zoneChange = { status: "none" };
     this.touch();
   }
 
@@ -767,6 +833,7 @@ export class ExtensionWallet {
       hasShadeZone: this.#hasShadeZone,
       shadeMode: this.#shadeMode,
       shadeZoneGate: this.#hasShadeZone ? this.#shadeZoneGate : null,
+      zoneChange: locked || !this.#hasShadeZone ? null : this.#zoneChange,
       hasSecondFactor: this.#hasSecondFactor,
       pendingRecoveryCode: this.#pendingRecoveryCode,
       note: this.#registeringDust

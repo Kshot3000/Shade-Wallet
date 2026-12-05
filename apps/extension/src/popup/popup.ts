@@ -9,6 +9,7 @@ import {
   shadeZoneGateMessage,
   SHADE_ZONE_DEFAULT_RADIUS_M,
   SHADE_ZONE_MIN_RADIUS_M,
+  SHADE_ZONE_CHANGE_DELAY_MS,
   SHADE_ZONE_SPOOF_NOTICE,
   type GeoFix,
   type PreviewActivityEntry,
@@ -314,6 +315,7 @@ function renderScreen(screen: PopupScreen): string {
   const a = snap.addresses;
   return `
     <div class="stack" data-shade-enter>
+      ${renderZoneChangeBanner(snap)}
       <div class="shade-section-head">
         <h2>Balances</h2>
         <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
@@ -334,6 +336,7 @@ function renderScreen(screen: PopupScreen): string {
       <h2>Connected sites</h2>
       <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. Balancing, proving, and submitting a transaction still needs a separate approval with a clear summary. connect('mainnet') is refused.</p>
       <div id="connected-sites"><p class="note">Loading…</p></div>
+      ${renderZoneSection(snap)}
       <h2>Passkey 2FA</h2>
       ${snap.hasSecondFactor
         ? `<p class="note">Passkey 2FA is on. Opening this wallet needs the password and the passkey (or your recovery code). Shade does not offer TOTP.</p>`
@@ -345,6 +348,44 @@ function renderScreen(screen: PopupScreen): string {
     </div>`;
 }
 
+
+function formatZoneTime(ms: number): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(new Date(ms));
+}
+
+function renderZoneChangeBanner(snap: ShellSnapshot): string {
+  const zc = snap.zoneChange;
+  if (!snap.hasShadeZone || !zc || zc.status === "none") return "";
+  if (zc.status === "invalid") {
+    return `<div id="zone-change-banner" class="note" role="alert" data-zone-change="invalid"><strong>Zone change problem.</strong> ${escapeHtml(zc.message)} <button id="cancel-zone-change" type="button">Clear it</button></div>`;
+  }
+  const what = zc.action === "remove" ? "Zone removal" : "Zone change";
+  const when = formatZoneTime(zc.effectiveAt);
+  const due = zc.status === "due" ? " It is due and will apply on the next unlock." : "";
+  return `<div id="zone-change-banner" class="note" role="alert" data-zone-change="${zc.status}"><strong>${what} pending</strong>, takes effect at ${escapeHtml(when)}; cancel if this wasn't you. Your current zone keeps protecting the wallet until then.${due} <button id="cancel-zone-change" type="button">Cancel zone change</button></div>`;
+}
+
+function renderZoneSection(snap: ShellSnapshot): string {
+  if (!snap.hasShadeZone) return "";
+  const hours = Math.round(SHADE_ZONE_CHANGE_DELAY_MS / 3_600_000);
+  const pending = snap.zoneChange && snap.zoneChange.status !== "none" && snap.zoneChange.status !== "invalid";
+  const actions = pending
+    ? `<p class="note">A change is already pending. Cancel it above to start a different one.</p>`
+    : `<label for="zone-change-radius">New radius (meters)</label>
+      <input id="zone-change-radius" type="number" min="${SHADE_ZONE_MIN_RADIUS_M}" value="${SHADE_ZONE_DEFAULT_RADIUS_M}" />
+      <button id="start-zone-change" class="secondary" type="button">Move zone to my current location</button>
+      <button id="start-zone-remove" class="secondary" type="button">Remove zone</button>`;
+  return `<h2>Shade Zone</h2>
+      <p class="note">Changing or removing your zone takes ${hours} hours to take effect, and you can cancel during that time. This slows down someone who gets into an unlocked wallet; it does not stop an attacker who has your password, passkey and location and simply waits. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)}</p>
+      ${actions}`;
+}
 
 function renderBalances(
   balances: WalletBalances | null,
@@ -605,6 +646,15 @@ function bind(screen: PopupScreen): void {
     wallet.confirmRecoveryCodeSaved();
     render();
   });
+  on("cancel-zone-change", () => void run(async () => wallet.cancelZoneChange()));
+  on("start-zone-change", () =>
+    void run(async () => {
+      const fix = await readBrowserFix();
+      const radiusMeters = Number((document.getElementById("zone-change-radius") as HTMLInputElement).value);
+      await wallet.requestZoneChange({ latitude: fix.latitude, longitude: fix.longitude, radiusMeters });
+    }),
+  );
+  on("start-zone-remove", () => void run(async () => void (await wallet.requestZoneChange(null))));
   on("check-shade-zone", () => void run(async () => confirmShadeZone()));
   const opt = document.getElementById("opt-shade-zone") as HTMLInputElement | null;
   const setup = document.getElementById("shade-zone-setup");
@@ -777,6 +827,12 @@ render();
 setInterval(() => {
   if (wallet.checkAutoLock()) render();
 }, AUTO_LOCK_CHECK_MS);
+
+// Apply a due Shade Zone change while the popup stays open (verified in the controller).
+setInterval(() => {
+  if (wallet.snapshot().locked) return;
+  void wallet.refreshZoneChange().then(() => render()).catch(() => undefined);
+}, 60_000);
 
 async function fillConnectedSites(): Promise<void> {
   const root = document.getElementById("connected-sites");

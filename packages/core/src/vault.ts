@@ -53,6 +53,11 @@ export type EncryptedVaultV1 = {
     ciphertext: string;
   };
   /**
+   * Optional pending Shade Zone change (delayed, MAC-protected). See
+   * zone-change.ts and docs/ZONE-HARDENING.md. Opaque to the vault layer.
+   */
+  pendingZoneChange?: unknown;
+  /**
    * Present when opt-in passkey 2FA is enabled. Public metadata only
    * (credential id, salts). The PRF share is never stored.
    */
