@@ -38,7 +38,9 @@ real wallet is built fresh against Preview.
 - [Threat model](THREAT_MODEL.md) — Phase 0 draft
 - [ADR 0001 — Phase 0 decisions](adr/0001-phase-0-decisions.md)
 - [Multi-chain Spend / Vault design](MULTICHAIN_DESIGN.md) — design only, 2026-12-05
-- [Security layers](SECURITY_LAYERS.md) — quantum-hardened wording, factor menu, YadaCoin research
+- [Security layers](SECURITY_LAYERS.md) — Shade Zone / Shade Mode, AI-resistant definition, parked Prover companion
+- [Positioning](POSITIONING.md) — tagline and proposed README top (README itself is not edited while PR #100 is open)
+- [Why makeIntent is refused](MAKEINTENT.md) — WalletFacade 5.0.1 has no intentId support, 2026-12-05
 
 ## Phase 0 — Decisions & threat model
 
@@ -154,8 +156,7 @@ on Preview, verified from indexer reads on both sides.
   plain-language summary. Mainnet destinations are refused.
   `makeTransfer` and `signData` shipped in PR #20 (2026-11-30,
   behind the same per-origin approval screen; `signData` uses the
-  official signed-message prefix); `makeIntent` is still out of
-  scope. Unit tests use a labelled simulated
+  official signed-message prefix); `makeIntent` is still refused — WalletFacade 5.0.1 has no `makeIntent` and `initSwap` cannot honor the required `intentId` option (`docs/MAKEINTENT.md`). Unit tests use a labelled simulated
   executor; live proving uses the local proof server on :6301.
 - Progress 2026-12-03: the product connector executor path is
   live-verified on Preview (testnet) — a dApp-side caller drove
