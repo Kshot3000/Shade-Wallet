@@ -3,12 +3,16 @@
 **Shade: a quantum-hardened savings vault for UTXO chains.**
 
 Shade is a **Vault** for funds you do not need often and want kept
-safe, plus a small everyday **Spend** wallet. The target chains are
-Midnight, Cardano, and Bitcoin. Planned Vault layers include a
-password, a passkey, a location-gated share, an optional ZK identity
-proof, and on-chain time locks. Design:
+safe, plus a small everyday **Spend** wallet, on Midnight, Cardano,
+and Bitcoin. The place you choose to protect the Vault is your
+**Shade**. When the device is inside it, the app enters **Shade
+Mode**, and only then can you continue with the remaining unlock
+steps (password, passkey / 2FA, and an optional ZK identity proof).
+Outside the Shade, the Vault will not offer unlock. Planned layers
+also include on-chain time locks as a backstop. Design:
 [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md) and
-[`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md).
+[`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md)
+(see **The Shade and Shade Mode**).
 
 Shade is **quantum-hardened**, not fully quantum-resistant. On-chain
 spends on these chains still use classical signatures until each
@@ -21,7 +25,7 @@ protocol upgrades. This repo must not be used with real funds.
 | Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0). `connect('mainnet')` is refused. |
 | Cardano | Planned (preprod first). Design only — see the docs above. |
 | Bitcoin | Planned (signet first). Design only — see the docs above. |
-| Vault layers (passkey, location, optional ZK identity proof, on-chain time locks) | Planned. Design only — see the docs above. |
+| Shade Mode (Vault unlocks only inside your Shade) + passkey, optional ZK identity proof, on-chain time locks | Planned. Design only — see the docs above. |
 | Mainnet (any chain) | Gated until Phase 5 and an explicit owner opt-in **per chain**. |
 
 This repo also holds the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),

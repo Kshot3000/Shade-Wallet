@@ -9,6 +9,115 @@ Shade does **not** claim full quantum resistance.
 Sources below were read on 2026-12-05. File citations for YadaCoin
 point at public GitHub trees (commit SHAs listed in that section).
 
+## The Shade and Shade Mode (centerpiece)
+
+The user-chosen protected location is called their **Shade**. When the
+device is **inside** that Shade, the app enters **Shade Mode**. Only
+then does the Vault offer the remaining unlock steps (password,
+passkey / 2FA, and the optional ZK identity proof). **Outside the
+Shade, the Vault will not offer unlock.** Spend can still be used
+within its small-balance policy; the savings Vault stays closed.
+
+This is a product name, not a claim that GPS is trustworthy. Shade
+Mode is the **gate** that is allowed to *start* a threshold unlock.
+It is not, by itself, enough to move Vault funds. The chain-enforced
+timelock and allowlist remain the backstop if location is spoofed or
+the client is replaced. Optional and **off by default** until the
+owner creates a Shade on a testnet.
+
+### Picking a Shade
+
+- The owner picks a **spot and a radius** (a disk on the map, not a
+  single pin).
+- GPS is typically accurate to about **5–50 m** outdoors, and can
+  drift further indoors or in urban canyons. The radius must be wide
+  enough to absorb that error, or the honest owner will be locked out
+  at their own Shade. A too-tight radius (for example 5 m indoors) is
+  a foot-gun; the UI should say so.
+- At setup, the device should sample several readings and show the
+  estimated accuracy, not a false precise pin.
+
+### What is stored, and what must never be
+
+Shade coordinates and radius are stored **encrypted on-device only**
+(inside the existing scrypt / AES-256-GCM vault envelope, or a
+companion record unlocked by the same password). They are **never
+sent to Shade servers, never published on-chain in plaintext, and
+never written into logs, telemetry, or transaction metadata.**
+
+A chain-visible policy may use a **commitment** or a script that does
+not reveal the point. Hint labels the owner writes for themselves
+stay local unless they explicitly export a backup.
+
+### Optional ZK proof of being inside the Shade
+
+Goal: prove "this unlock is happening inside my committed Shade"
+**without revealing the coordinates** to a contract, a dApp, or a
+peer.
+
+- A feasible sketch is: at setup, commit to `(lat, lng, radius)`
+  (and a salt) in the encrypted vault and, if a contract can hold it,
+  store only the commitment on-chain; at unlock, a circuit proves
+  `distance(current, center) <= radius` and knowledge of the salt
+  that opens the commitment.
+- **Midnight fit:** Compact can, in general, prove statements about
+  private inputs against a public commitment. Official
+  `@midnightntwrk/credential-compact` 1.0.0 (runtime 0.21.0, matching
+  `STACK.md`) is a **credential / presentation** library, not a
+  geolocation circuit. This run **did not write or compile** an
+  in-Shade range-proof circuit against Compact 0.36.1. Treat on-chain
+  "proof of being in the Shade" as **research**, not a promised
+  Preview feature.
+- A ZK proof of a **client-supplied** point does not stop GPS
+  spoofing. It only stops the contract from learning the Shade. Anti-
+  spoofing needs the anchors below, plus the chain timelock.
+
+### Anti-spoofing anchors (beyond GPS)
+
+Use more than the Geolocation API. Each anchor has honest limits.
+
+| Anchor | What it adds | Limits |
+|---|---|---|
+| Home Wi-Fi BSSID / SSID fingerprint | An attacker spoofing GPS usually will not see the owner's access points | BSSIDs can be sniffed or cloned; networks change; not available in a browser extension (see below) |
+| BLE tag or beacon kept at the Shade | Proximity to a physical object at the place | Token can be stolen or replayed; range and batteries; not available in a browser extension |
+| Platform mock-location detection | Rejects obvious developer "allow mock locations" / mocked provider flags | Not all spoofs set the flag; rooted / jailbroken devices and external GNSS repeaters can still lie |
+| Multi-sample / sanity checks | Speed limits (can't jump continents), accuracy radius, consistency across samples | Heuristic only; a good spoof is consistent |
+
+**Honest limit:** a determined attacker with a GNSS spoofer, cloned
+Wi-Fi, or physical access to the beacon can still look "in the
+Shade." That is why Shade Mode **unlocks the right to try the other
+factors**, and why **Vault withdrawal stays under a chain-enforced
+timelock, allowlist, alerts, and cancel-during-delay.**
+
+### Moving the Shade
+
+Changing the spot or radius is a high-risk operation: it would let a
+coercer or thief relocate the gate. A move requires a **multi-day
+delay**, alerts to every paired device, and the usual cancel path.
+Until the delay elapses, the **old** Shade remains the only one that
+can enter Shade Mode. The chain-enforced recovery path (timelocked
+multisig / delayed allowlist) is the backstop if the owner lost
+access to the place itself (moved house, travel) and cannot wait
+inside the old Shade.
+
+### Browser extension vs mobile
+
+| Capability | Browser extension (current Shade) | Mobile app (planned, not v1) |
+|---|---|---|
+| User-defined Shade (spot + radius) | Yes, at setup, stored encrypted on-device | Yes |
+| Geolocation API (GPS / OS location) | Possible from an extension page **with permission**, often coarse, tab/background limits | Stronger, can run at unlock time |
+| Wi-Fi BSSID fingerprint | **No.** Extensions cannot scan Wi-Fi | Yes, with OS permission (platform-specific) |
+| BLE tag / beacon | **No.** Extensions cannot scan Bluetooth | Yes, with OS permission |
+| Mock-location flags | Weak or absent | Better on Android; still bypassable |
+| Shade Mode as a Vault gate | Client-side only; label it honestly | Same, plus stronger anchors |
+
+**A mobile app is required for strong anti-spoofing anchors.** The
+Manifest V3 extension can still implement Shade Mode with the
+Geolocation API and encrypted on-device coordinates, and must say
+that GPS-only Shade Mode is a weaker gate. Vault funds must not
+depend on that gate alone.
+
+
 ## Layered model (honest)
 
 ### (a) What a wallet cannot fix
@@ -195,10 +304,15 @@ the code; any Shade implementation is original and MIT.
 | 4 (stronger) | (3) plus **chain-enforced** timelocked multisig, delayed allowlist, cancel during delay | Survives a replaced client and GPS spoofing: the chain will not pay immediately. | **Recommended Vault backstop.** |
 | — | YadaCoin on-chain Schnorr location recovery | On-chain proof of a location-derived witness, bound to a KEL tip. Real, but classical ECC, and it is **recovery**, not live presence. | Cite and learn; do not clone. |
 
-**Recommendation:** optional Vault location layer, off by default;
-remembered or measured location **only gates a key share**; Bitcoin /
-Cardano timelock multisig is the spoofing backstop; Midnight follows
-if a Compact delay vault is later verified.
+**Recommendation:** the owner's **Shade** (spot + radius) is the
+optional location layer, off by default. Entering **Shade Mode**
+(device inside the Shade, plus anti-spoofing anchors when the
+platform allows them) is what *permits* the password / passkey /
+optional ZK ID steps and may also release the location key share.
+Bitcoin / Cardano timelock multisig is the spoofing backstop;
+Midnight follows if a Compact delay vault is later verified. The
+extension can ship a GPS-only Shade Mode that is honestly labelled
+weaker; a mobile app is required for Wi-Fi / BLE anchors.
 
 ## Security layer menu
 

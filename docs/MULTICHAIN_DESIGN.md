@@ -61,12 +61,17 @@ only; it needs a key from the owner.
   withdrawal delay. dApp connectors live here (Midnight
   `window.midnight`; later Cardano CIP-30).
 - **Vault.** Savings / cold storage. Unlock is *slow on purpose*.
-  Preferred protections are **chain-enforced** (timelocked multisig,
-  delayed allowlist changes, recovery after a long delay), not
-  JavaScript `if` checks. Client layers (password, passkey, location
-  share, optional identity proof) contribute **key material**, not
-  skippable UI flags. Optional and **off by default** until the owner
-  enables a Vault on a testnet.
+  The owner's protected place is their **Shade**. When the device is
+  inside it, the app enters **Shade Mode**, which is the only time
+  the Vault offers unlock (password, passkey / 2FA, optional ZK
+  identity proof). Outside the Shade, the Vault stays closed.
+  Preferred protections after that gate are **chain-enforced**
+  (timelocked multisig, delayed allowlist changes, recovery after a
+  long delay), not JavaScript `if` checks. Client layers contribute
+  **key material**, not skippable UI flags. Shade Mode and the Vault
+  are optional and **off by default** until the owner enables them
+  on a testnet. Names and anti-spoofing limits:
+  [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md#the-shade-and-shade-mode-centerpiece).
 
 Moving funds Spend → Vault is immediate from the user's point of view
 once they confirm. Moving Vault → Spend (or to an external address)
@@ -230,8 +235,10 @@ Regardless of chain, the product design must include:
 - **Inheritance.** A dead-man / heir path is a security-layer option,
   off by default, and must be chain-enforced where the chain allows
   it — never a silent client cron job.
-- **Honest labelling.** Spend, Vault, testnet, simulated, and
-  "client-only policy" are named as what they are.
+- **Honest labelling.** Spend, Vault, Shade, Shade Mode, testnet,
+  simulated, and "client-only policy" are named as what they are.
+  GPS-only Shade Mode on the extension is labelled weaker than
+  mobile anchors.
 
 ## Testnet-first working rules
 
