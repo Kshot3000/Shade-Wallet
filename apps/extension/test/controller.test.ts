@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEncryptedVault } from "@shade-wallet/core";
+import { isEncryptedVault, type PrfProvider, PRF_UNAVAILABLE_MESSAGE, decodeRecoveryCode } from "@shade-wallet/core";
 import { ExtensionWallet } from "../src/controller.js";
 import { MemoryWalletStore } from "../src/storage.js";
 
@@ -358,5 +358,142 @@ describe("Shade Zone v1 (opt-in)", () => {
     await wallet.unlock(TEST_PASSWORD);
     expect(wallet.snapshot().screen).toBe("home");
     expect(wallet.snapshot().shadeMode).toBe(true);
+  });
+});
+
+function mockPrf(share = new Uint8Array(32).fill(5)): PrfProvider {
+  return {
+    async create() {
+      return { credentialId: new Uint8Array([9, 9, 9]), share: new Uint8Array(share) };
+    },
+    async evaluate() {
+      return new Uint8Array(share);
+    },
+  };
+}
+
+describe("Passkey 2FA v1 (WebAuthn PRF)", () => {
+  it("does not change unlock for wallets that never enable 2FA", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    expect(wallet.snapshot().hasSecondFactor).toBe(false);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().screen).toBe("home");
+    expect(wallet.snapshot().pendingRecoveryCode).toBeNull();
+  });
+
+  it("requires the PRF share or recovery code after enable, and refuses a no-PRF authenticator", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+
+    const unavailable: PrfProvider = {
+      async create() {
+        throw new Error(PRF_UNAVAILABLE_MESSAGE);
+      },
+      async evaluate() {
+        throw new Error(PRF_UNAVAILABLE_MESSAGE);
+      },
+    };
+    await expect(wallet.enablePasskey(TEST_PASSWORD, unavailable)).rejects.toThrow(/PRF extension/);
+    expect(wallet.snapshot().hasSecondFactor).toBe(false);
+
+    const code = await wallet.enablePasskey(TEST_PASSWORD, mockPrf());
+    expect(code.startsWith("shade-rc1:")).toBe(true);
+    expect(wallet.snapshot().hasSecondFactor).toBe(true);
+    expect(wallet.snapshot().pendingRecoveryCode).toBe(code);
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes(code)).toBe(false);
+    expect(stored.includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
+
+    wallet.confirmRecoveryCodeSaved();
+    expect(wallet.snapshot().pendingRecoveryCode).toBeNull();
+
+    wallet.lock();
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/passkey or recovery code/i);
+
+    await wallet.unlock(TEST_PASSWORD, { recoveryCode: code });
+    expect(wallet.snapshot().screen).toBe("home");
+
+    wallet.lock();
+    await wallet.unlockWithPasskey(TEST_PASSWORD, mockPrf());
+    expect(wallet.snapshot().screen).toBe("home");
+
+    wallet.lock();
+    await expect(wallet.unlock(TEST_PASSWORD, { recoveryCode: "shade-rc1:AAAA" })).rejects.toThrow();
+    expect(decodeRecoveryCode(code).length).toBe(32);
+  });
+});
+
+describe("Shade Zone change delay (controller)", () => {
+  const ZONE = { latitude: 41.8781, longitude: -87.6298, radiusMeters: 100 };
+  const NEXT = { latitude: 40.1, longitude: -88.2, radiusMeters: 150 };
+  const HOUR = 3_600_000;
+
+  async function setup(now: { t: number }) {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store, { autoLockMs: 1e12, now: () => now.t });
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shadeZone: ZONE });
+    await wallet.hydrate();
+    await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    await wallet.unlock(TEST_PASSWORD);
+    return { store, wallet };
+  }
+
+  it("requests a delayed change, shows it pending, and the old zone still gates after relock", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet } = await setup(now);
+    const state = await wallet.requestZoneChange(NEXT);
+    expect(state.status).toBe("pending");
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "pending", action: "replace" });
+    wallet.lock();
+    expect(wallet.snapshot().zoneChange).toBeNull();
+    // Old zone still gates: a fix at the NEXT location is refused.
+    const far = await wallet.checkShadeZone({ latitude: NEXT.latitude, longitude: NEXT.longitude, accuracyMeters: 10 });
+    expect(far.ok).toBe(false);
+    const ok = await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    expect(ok.ok).toBe(true);
+  });
+
+  it("applies the new zone at the next unlock after the delay", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet } = await setup(now);
+    await wallet.requestZoneChange(NEXT);
+    wallet.lock();
+    now.t += 48 * HOUR + 1;
+    await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "none" });
+    wallet.lock();
+    expect((await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 })).ok).toBe(false);
+    expect((await wallet.checkShadeZone({ latitude: NEXT.latitude, longitude: NEXT.longitude, accuracyMeters: 10 })).ok).toBe(true);
+  });
+
+  it("cancel clears the pending change", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet, store } = await setup(now);
+    await wallet.requestZoneChange(null);
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "pending", action: "remove" });
+    await wallet.cancelZoneChange();
+    expect(wallet.snapshot().zoneChange).toEqual({ status: "none" });
+    expect((await store.read())!.vault.pendingZoneChange).toBeUndefined();
+  });
+
+  it("surfaces a tampered (backdated) record as invalid and does not apply it", async () => {
+    const now = { t: 1_800_000_000_000 };
+    const { wallet, store } = await setup(now);
+    await wallet.requestZoneChange(null);
+    const rec = (await store.read())!;
+    const p = rec.vault.pendingZoneChange as { requestedAt: number; effectiveAt: number };
+    p.requestedAt -= 49 * HOUR;
+    p.effectiveAt -= 49 * HOUR;
+    await store.write(rec);
+    wallet.lock();
+    await wallet.checkShadeZone({ latitude: ZONE.latitude, longitude: ZONE.longitude, accuracyMeters: 10 });
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().zoneChange).toMatchObject({ status: "invalid", reason: "bad-mac" });
+    expect(wallet.snapshot().hasShadeZone).toBe(true);
   });
 });

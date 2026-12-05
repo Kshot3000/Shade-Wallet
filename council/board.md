@@ -75,10 +75,21 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
-- **GROK-SHADE-27** (`grok/GROK-SHADE-27-shade-zone-v1`) — claimed by
-  Grok swarm on 2026-12-05. Shade Zone v1 in the extension: opt-in at
-  create/import, off by default for existing wallets; encrypted zone in
-  the vault blob; location checked before unlock. Preview (testnet) only.
+- **GROK-SHADE-30** (`grok/readme-required-baseline`) — claimed by
+  Grok swarm on 2026-12-05. Rewrite the README top from POSITIONING.md
+  for the required baseline (password + passkey + Shade Zone for every
+  wallet) after #100 merged.
+
+- **GROK-SHADE-29** (`grok/shade-e2e`) — done, merged as PR #110
+  (`ff6e388`) on 2026-12-05 after `npm test` 138/138 and `test:e2e` 18/18
+  on `25d00cb`.
+
+
+- **GROK-SHADE-28** (`grok/GROK-SHADE-28-webauthn-prf-2fa`) — done, merged
+  as PR #107 (`b41cc28`) on 2026-12-05 after `npm test` 138/138 on `cbdfb4e`.
+
+- **GROK-SHADE-27** (`grok/GROK-SHADE-27-shade-zone-v1`) — done, merged
+  as PR #104 (`a922fc2`) on 2026-12-05 after `npm test` 131/131 on `d4daa0b`.
 
 - **GROK-SHADE-26** (`grok/GROK-SHADE-26-shade-zone-docs`) — done, merged
   as PR #103 (`d228f9a`) on 2026-12-05 after `npm test` 120/120 on `1b27072`.
