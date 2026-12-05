@@ -19,9 +19,23 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+---
+
+## GROK-SHADE-26 — Shade Zone positioning (docs)
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-26-shade-zone-docs`).
+
+**Deliverable:** Update design docs for the 2026-12-05 owner decisions:
+tagline "A crypto vault tied to a location you choose."; the location
+is the **Shade Zone** (Shade Mode = inside it); the zone gates opening
+the whole wallet; 'AI-resistant' means layered conservative / PQ crypto,
+never unbreakable; Midnight Prover companion is parked (proving only).
+Do not edit `README.md` or `apps/site/*` while Sol's PR #100 is open;
+put the proposed README top in `docs/POSITIONING.md`.
+
 ## GROK-SHADE-25 — makeIntent evaluation (WalletFacade 5.0.1)
 
-**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-25-makeintent-evaluation`).
+**Status:** done, merged as PR #101 (`98f17a6`) on 2026-12-05.
 
 **Deliverable:** Evaluate DApp Connector API 4.1.0 `makeIntent` against
 WalletFacade 5.0.1. Implement it only if the facade can honor the
