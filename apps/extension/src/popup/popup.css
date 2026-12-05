@@ -1498,27 +1498,45 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
     linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
 }
 
-.shade-mascot-helmet {
+.shade-mascot-hood {
   position: relative;
   display: grid;
   place-items: center;
   inline-size: 19px;
-  block-size: 17px;
-  border: 1.5px solid currentColor;
-  border-radius: 10px 10px 7px 7px;
-  background: #171717;
+  block-size: 21px;
+  padding: 4px 2px 1px;
+  border: 1px solid #b0b0b0;
+  border-radius: 56% 49% 31% 31% / 75% 71% 26% 25%;
+  background: linear-gradient(115deg, #757575, #292929 71%);
   transform: translateY(2px);
-  box-shadow: 0 0 0 1px #090909;
 }
 
-.shade-mascot-visor {
+.shade-mascot-hood::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 13px -4px -3px;
+  border: 1px solid #777;
+  border-radius: 50% 50% 3px 3px;
+  background: linear-gradient(130deg, #555, #1b1b1b 72%);
+}
+
+.shade-mascot-face {
   display: grid;
-  place-items: center;
-  inline-size: 13px;
-  block-size: 7px;
-  border: 1px solid #a3a3a3;
-  border-radius: 5px;
-  background: #090909;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  inline-size: 12px;
+  block-size: 13px;
+  border-radius: 60% 45% 50% 45% / 70% 65% 40% 35%;
+  background: #080808;
+}
+
+.shade-mascot-smile {
+  inline-size: 6px;
+  block-size: 3px;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
 }
 
 .shade-mascot-eyes {
@@ -1531,15 +1549,15 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shade-mascot-helmet { animation: shade-peek 2.8s ease-in-out; }
+  .shade-mascot-hood { animation: shade-peek 2.8s ease-in-out; }
   .shade-mascot-eyes { animation: shade-glance 2.8s ease-in-out; }
   .shade-mascot-dial { animation: shade-dial-turn 2.8s ease-in-out; }
 
-  .shade-mascot-helmet { transition: translate 180ms ease-out, rotate 180ms ease-out; }
+  .shade-mascot-hood { transition: translate 180ms ease-out, rotate 180ms ease-out; }
   .shade-mascot-eyes { transition: translate 180ms ease-out; }
   .shade-mascot-dial { transition: rotate 220ms ease-out; }
 
-  .shade-mascot:hover .shade-mascot-helmet { translate: 0 -3px; rotate: 8deg; }
+  .shade-mascot:hover .shade-mascot-hood { translate: 0 -3px; rotate: 8deg; }
   .shade-mascot:hover .shade-mascot-eyes { translate: 1px 0; }
   .shade-mascot:hover .shade-mascot-dial { rotate: 45deg; }
 }
