@@ -1473,7 +1473,7 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 .dust-battery-fill { height: 100%; border-radius: 2px; background: var(--fill); }
 
 .welcome-astro { width: 92px; height: 92px; align-self: center; }
-/* Shade's mask and glasses stay legible in the small popup header. */
+/* Flat cutout shapes and held poses for Shade. */
 .shade-mascot {
   position: relative;
   inline-size: 36px;
@@ -1482,7 +1482,7 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
   overflow: hidden;
   border: var(--shade-rule) solid var(--shade-line);
   border-radius: var(--shade-radius-8);
-  background: radial-gradient(circle at 50% 46%, #414141, #181818 72%);
+  background: #333;
 }
 
 .shade-mascot-dial {
@@ -1498,35 +1498,41 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 
 .shade-mascot-figure {
   position: absolute;
-  inset: 3px 1px -1px;
+  inset: 3px 1px 1px;
 }
 
 .shade-mascot-jacket {
   position: absolute;
-  inset: 56% 0 0;
-  border: 1px solid #727272;
-  border-bottom: 0;
-  border-radius: 45% 43% 0 0 / 80% 77% 0 0;
-  background:
-    linear-gradient(112deg, #171717 27%, #3d3d3d 30%, #141414 36%, #090909 74%, #2c2c2c 77%, #141414 83%);
+  inset: 57% 23% 10%;
+  border-radius: 45% 45% 17% 17%;
+  border: 1px solid #6b6b6b;
+  background: #212121;
+  box-shadow: -4px 2px 0 -2px #131313, 4px 2px 0 -2px #131313;
+}
+
+.shade-mascot-jacket::before {
+  content: "";
+  position: absolute;
+  inset: auto 17% -3px;
+  height: 4px;
+  background: linear-gradient(90deg, #111 43%, transparent 43% 57%, #111 57%);
 }
 
 .shade-mascot-hood {
   position: absolute;
-  inset: 0 13% 19%;
-  border: 1px solid #898989;
-  border-right-color: #626262;
-  border-radius: 55% 48% 29% 28% / 62% 60% 39% 38%;
-  background: linear-gradient(124deg, #555 5%, #202020 43%, #080808 77%);
+  inset: 0 9% 30%;
+  border: 1px solid #737373;
+  border-radius: 48% 48% 44% 44%;
+  background: #1d1d1d;
   transform-origin: 50% 80%;
 }
 
 .shade-mascot-hood::before {
   content: "";
   position: absolute;
-  inset: 20% 10% 1%;
-  border-radius: 53% 47% 47% 48% / 45% 42% 57% 55%;
-  background: linear-gradient(#3c3c3c 5%, #151515 43%, #050505 75%);
+  inset: 18% 9% 6%;
+  border-radius: 48% 48% 43% 43%;
+  background: #4a4a4a;
 }
 
 .shade-mascot-aviators {
@@ -1546,7 +1552,7 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
   inset-block: 0;
   inline-size: 43%;
   border: 1px solid #bcbcbc;
-  background: linear-gradient(143deg, #303030, #121212 44%, #020202 65%);
+  background: #080808;
 }
 
 .shade-mascot-aviators::before {
@@ -1572,24 +1578,24 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
   content: "";
   position: absolute;
   inset: 1px;
-  background: linear-gradient(158deg, #282828 6%, #080808 38%, #222 46%, #080808 66%);
+  background: #111;
   clip-path: inherit;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .shade-mascot-figure {
-    animation: shade-peek 2.8s ease-in-out;
-    transition: translate 180ms ease-out;
+    animation: shade-peek 2.8s step-end;
+    transition: translate 140ms steps(2, end);
   }
 
   .shade-mascot-hood {
-    animation: shade-look 2.8s ease-in-out;
-    transition: rotate 180ms ease-out;
+    animation: shade-look 2.8s step-end;
+    transition: rotate 140ms steps(2, end);
   }
 
   .shade-mascot-dial {
-    animation: shade-dial-turn 2.8s ease-in-out;
-    transition: rotate 220ms ease-out;
+    animation: shade-dial-turn 2.8s step-end;
+    transition: rotate 200ms steps(2, end);
   }
 
   .shade-mascot:hover .shade-mascot-figure { translate: 0 -1px; }
@@ -1599,13 +1605,16 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 
 @keyframes shade-peek {
   0%, 100% { transform: none; }
-  25%, 76% { transform: translateY(-2px); }
+  17%, 69% { transform: translateY(-1px); }
+  24%, 58% { transform: translateY(-2px); }
+  81% { transform: none; }
 }
 
 @keyframes shade-look {
-  0%, 18%, 88%, 100% { transform: none; }
-  32% { transform: rotate(-9deg); }
-  58% { transform: rotate(9deg); }
+  0%, 16%, 78%, 100% { transform: none; }
+  24% { transform: rotate(-10deg); }
+  43% { transform: none; }
+  53% { transform: rotate(10deg); }
 }
 
 @keyframes shade-dial-turn {
