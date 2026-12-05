@@ -7,6 +7,8 @@ build phases, incorporating the findings of the independent review in
 (PR #102) and the owner positioning decisions in
 [`POSITIONING.md`](POSITIONING.md) (PR #103).
 
+**Superseded in part by Dec 5 decisions (recorded after this spec was drafted).** Password + passkey + Shade Zone are now the **required baseline for every wallet**, not an opt-in / off-by-default option. Optional extras sit only on top of that baseline. The Midnight Prover companion remains proving-only and parked. Midnight Passport is in development as an optional identity layer, not a required unlock factor. Shade Zone v1, WebAuthn PRF 2FA, and delayed zone change have since shipped on Preview (testnet). The rest of this spec (every factor contributes key material, policy mutations are delayed, honest client-vs-chain labels, no PRF downgrade to TOTP) still stands.
+
 Terminology (per POSITIONING.md): the user-chosen spot + radius is the
 **Shade Zone**; the app state inside it is **Shade Mode**. For wallets that
 opt in, the Shade Zone is required to open the **whole wallet**, together
