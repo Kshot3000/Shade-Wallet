@@ -9,7 +9,9 @@
     "./sync": "./src/preview-sync.ts",
     "./connector": "./src/connector.ts",
     "./send": "./src/preview-send.ts",
-    "./register": "./src/preview-dust-register.ts"
+    "./register": "./src/preview-dust-register.ts",
+    "./connector-tx": "./src/connector-tx.ts",
+    "./networks": "./src/networks.ts"
   },
   "scripts": {
     "test": "vitest run --config ../../vitest.config.ts",

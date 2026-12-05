@@ -63,7 +63,22 @@ export {
   encryptVault,
   decryptVault,
   isEncryptedVault,
+  hasSecondFactor,
+  wrapVaultKey,
+  type VaultSecondFactor,
+  type DecryptVaultOptions,
 } from "./vault.js";
+
+export {
+  PRF_UNAVAILABLE_MESSAGE,
+  RECOVERY_CODE_PREFIX,
+  encodeRecoveryCode,
+  decodeRecoveryCode,
+  readSecondFactor,
+  enableWebAuthnPrf,
+  evaluatePrfShare,
+  type PrfProvider,
+} from "./vault-2fa.js";
 
 export {
   SHADE_ZONE_MIN_RADIUS_M,
@@ -310,3 +325,19 @@ export {
   type PlannedChainNote,
 } from "./chains/index.js";
 
+
+export {
+  SHADE_ZONE_CHANGE_DELAY_MS,
+  SHADE_ZONE_CHANGE_KIND,
+  deriveZoneChangeKey,
+  readPendingZoneChange,
+  hasPendingZoneChangeField,
+  evaluateZoneChange,
+  requestZoneChange,
+  cancelZoneChange,
+  applyDueZoneChange,
+  type PendingZoneChange,
+  type ZoneChangeAction,
+  type ZoneChangeInvalidReason,
+  type ZoneChangeState,
+} from "./zone-change.js";

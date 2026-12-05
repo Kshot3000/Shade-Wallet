@@ -6,8 +6,10 @@ import {
   nightAmount,
   parseNightAmount,
   registrationLabel,
+  shadeZoneGateMessage,
   SHADE_ZONE_DEFAULT_RADIUS_M,
   SHADE_ZONE_MIN_RADIUS_M,
+  SHADE_ZONE_CHANGE_DELAY_MS,
   SHADE_ZONE_SPOOF_NOTICE,
   type GeoFix,
   type PreviewActivityEntry,
@@ -18,6 +20,7 @@ import {
 import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
 import { copyAddress, qrDataUrl } from "./qr.js";
 import { ChromeWalletStore } from "../storage.js";
+import { browserPrfProvider } from "../webauthn-prf.js";
 
 const AUTO_LOCK_CHECK_MS = 1_000;
 
@@ -113,8 +116,11 @@ async function confirmShadeZone(): Promise<void> {
     const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
     if (gate) {
       const result = wallet.failShadeZone(gate);
+      render(); // show the gate's reason on the Shade Zone screen, not only in the error line
       throw new Error(result.message);
     }
+    // A refusal (outside the zone, low accuracy) already recorded its gate result.
+    if (wallet.snapshot().shadeZoneGate) render();
     throw err;
   }
 }
@@ -212,7 +218,13 @@ function renderScreen(screen: PopupScreen): string {
         ${mode}
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" />
-        <button id="do-unlock" type="button">Unlock</button>
+        ${snap.hasSecondFactor ? `
+        <p class="note">This wallet needs your passkey (or a recovery code) as well as the password. The passkey is key material, not just a check. Shade does not offer TOTP.</p>
+        <button id="do-unlock-passkey" type="button">Unlock with passkey</button>
+        <label for="recovery-code">Recovery code (optional)</label>
+        <input id="recovery-code" type="text" autocomplete="off" spellcheck="false" />
+        <button id="do-unlock-recovery" class="secondary" type="button">Unlock with recovery code</button>
+        ` : `<button id="do-unlock" type="button">Unlock</button>`}
       </div>`;
   }
   if (screen === "receive") {
@@ -291,9 +303,19 @@ function renderScreen(screen: PopupScreen): string {
         <button id="back-home" type="button">Done</button>
       </div>`;
   }
+  if (snap.pendingRecoveryCode) {
+    return `
+      <div class="stack">
+        <h2>Save your recovery code</h2>
+        <p class="note">Shown once. This is an offline backup share for passkey 2FA. Store it offline. Shade does not keep a copy. If you close this popup now, you will need the passkey to unlock.</p>
+        <pre class="mnemonic">${escapeHtml(snap.pendingRecoveryCode)}</pre>
+        <button id="confirm-recovery" type="button">I have saved the recovery code</button>
+      </div>`;
+  }
   const a = snap.addresses;
   return `
     <div class="stack" data-shade-enter>
+      ${renderZoneChangeBanner(snap)}
       <div class="shade-section-head">
         <h2>Balances</h2>
         <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
@@ -314,10 +336,56 @@ function renderScreen(screen: PopupScreen): string {
       <h2>Connected sites</h2>
       <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. Balancing, proving, and submitting a transaction still needs a separate approval with a clear summary. connect('mainnet') is refused.</p>
       <div id="connected-sites"><p class="note">Loading…</p></div>
+      ${renderZoneSection(snap)}
+      <h2>Passkey 2FA</h2>
+      ${snap.hasSecondFactor
+        ? `<p class="note">Passkey 2FA is on. Opening this wallet needs the password and the passkey (or your recovery code). Shade does not offer TOTP.</p>`
+        : `<p class="note">Optional. A WebAuthn passkey with the PRF extension becomes real key material, combined with your password. If your authenticator does not support PRF, Shade will refuse to enable 2FA and will not offer TOTP.</p>
+      <label for="enable-passkey-password">Password (required to re-encrypt)</label>
+      <input id="enable-passkey-password" type="password" autocomplete="current-password" />
+      <button id="enable-passkey" class="secondary" type="button">Enable passkey 2FA</button>`}
       <button id="do-lock" class="secondary" type="button">Lock</button>
     </div>`;
 }
 
+
+function formatZoneTime(ms: number): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(new Date(ms));
+}
+
+function renderZoneChangeBanner(snap: ShellSnapshot): string {
+  const zc = snap.zoneChange;
+  if (!snap.hasShadeZone || !zc || zc.status === "none") return "";
+  if (zc.status === "invalid") {
+    return `<div id="zone-change-banner" class="note" role="alert" data-zone-change="invalid"><strong>Zone change problem.</strong> ${escapeHtml(zc.message)} <button id="cancel-zone-change" type="button">Clear it</button></div>`;
+  }
+  const what = zc.action === "remove" ? "Zone removal" : "Zone change";
+  const when = formatZoneTime(zc.effectiveAt);
+  const due = zc.status === "due" ? " It is due and will apply on the next unlock." : "";
+  return `<div id="zone-change-banner" class="note" role="alert" data-zone-change="${zc.status}"><strong>${what} pending</strong>, takes effect at ${escapeHtml(when)}; cancel if this wasn't you. Your current zone keeps protecting the wallet until then.${due} <button id="cancel-zone-change" type="button">Cancel zone change</button></div>`;
+}
+
+function renderZoneSection(snap: ShellSnapshot): string {
+  if (!snap.hasShadeZone) return "";
+  const hours = Math.round(SHADE_ZONE_CHANGE_DELAY_MS / 3_600_000);
+  const pending = snap.zoneChange && snap.zoneChange.status !== "none" && snap.zoneChange.status !== "invalid";
+  const actions = pending
+    ? `<p class="note">A change is already pending. Cancel it above to start a different one.</p>`
+    : `<label for="zone-change-radius">New radius (meters)</label>
+      <input id="zone-change-radius" type="number" min="${SHADE_ZONE_MIN_RADIUS_M}" value="${SHADE_ZONE_DEFAULT_RADIUS_M}" />
+      <button id="start-zone-change" class="secondary" type="button">Move zone to my current location</button>
+      <button id="start-zone-remove" class="secondary" type="button">Remove zone</button>`;
+  return `<h2>Shade Zone</h2>
+      <p class="note">Changing or removing your zone takes ${hours} hours to take effect, and you can cancel during that time. This slows down someone who gets into an unlocked wallet; it does not stop an attacker who has your password, passkey and location and simply waits. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)}</p>
+      ${actions}`;
+}
 
 function renderBalances(
   balances: WalletBalances | null,
@@ -563,6 +631,30 @@ function bind(screen: PopupScreen): void {
     }),
   );
   on("do-unlock", () => void run(async () => wallet.unlock(field("password"))));
+  on("do-unlock-passkey", () =>
+    void run(async () => wallet.unlockWithPasskey(field("password"), browserPrfProvider)),
+  );
+  on("do-unlock-recovery", () =>
+    void run(async () => wallet.unlock(field("password"), { recoveryCode: field("recovery-code") })),
+  );
+  on("enable-passkey", () =>
+    void run(async () => {
+      await wallet.enablePasskey(field("enable-passkey-password"), browserPrfProvider);
+    }),
+  );
+  on("confirm-recovery", () => {
+    wallet.confirmRecoveryCodeSaved();
+    render();
+  });
+  on("cancel-zone-change", () => void run(async () => wallet.cancelZoneChange()));
+  on("start-zone-change", () =>
+    void run(async () => {
+      const fix = await readBrowserFix();
+      const radiusMeters = Number((document.getElementById("zone-change-radius") as HTMLInputElement).value);
+      await wallet.requestZoneChange({ latitude: fix.latitude, longitude: fix.longitude, radiusMeters });
+    }),
+  );
+  on("start-zone-remove", () => void run(async () => void (await wallet.requestZoneChange(null))));
   on("check-shade-zone", () => void run(async () => confirmShadeZone()));
   const opt = document.getElementById("opt-shade-zone") as HTMLInputElement | null;
   const setup = document.getElementById("shade-zone-setup");
@@ -570,16 +662,25 @@ function bind(screen: PopupScreen): void {
     if (setup) setup.hidden = !opt.checked;
     if (!opt.checked) setupFix = null;
   });
+  // Not via run(): run() re-renders the form, which would wipe the typed
+  // password, the opt-in checkbox and the captured-position status, and the
+  // zone would silently not be enabled (found by the real-browser e2e).
   on("use-location", () =>
-    void run(async () => {
+    void (async () => {
+      showError("");
       const status = document.getElementById("zone-fix-status");
-      const fix = await readBrowserFix();
-      setupFix = fix;
-      if (status) {
-        const accuracy = fix.accuracyMeters == null ? "unknown accuracy" : `accuracy about ${Math.round(fix.accuracyMeters)} m`;
-        status.textContent = `Current position captured (${accuracy}). Coordinates are stored encrypted on this device only, never sent anywhere. ${SHADE_ZONE_SPOOF_NOTICE}`;
+      try {
+        const fix = await readBrowserFix();
+        setupFix = fix;
+        if (status) {
+          const accuracy = fix.accuracyMeters == null ? "unknown accuracy" : `accuracy about ${Math.round(fix.accuracyMeters)} m`;
+          status.textContent = `Current position captured (${accuracy}). Coordinates are stored encrypted on this device only, never sent anywhere. ${SHADE_ZONE_SPOOF_NOTICE}`;
+        }
+      } catch (err) {
+        const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
+        showError(gate ? shadeZoneGateMessage(gate) : err instanceof Error ? err.message : "Could not read your location.");
       }
-    }),
+    })(),
   );
   on("do-lock", () => {
     wallet.lock();
@@ -726,6 +827,12 @@ render();
 setInterval(() => {
   if (wallet.checkAutoLock()) render();
 }, AUTO_LOCK_CHECK_MS);
+
+// Apply a due Shade Zone change while the popup stays open (verified in the controller).
+setInterval(() => {
+  if (wallet.snapshot().locked) return;
+  void wallet.refreshZoneChange().then(() => render()).catch(() => undefined);
+}, 60_000);
 
 async function fillConnectedSites(): Promise<void> {
   const root = document.getElementById("connected-sites");
