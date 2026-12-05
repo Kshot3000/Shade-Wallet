@@ -6,6 +6,7 @@ import {
   nightAmount,
   parseNightAmount,
   registrationLabel,
+  shadeZoneGateMessage,
   SHADE_ZONE_DEFAULT_RADIUS_M,
   SHADE_ZONE_MIN_RADIUS_M,
   SHADE_ZONE_SPOOF_NOTICE,
@@ -114,8 +115,11 @@ async function confirmShadeZone(): Promise<void> {
     const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
     if (gate) {
       const result = wallet.failShadeZone(gate);
+      render(); // show the gate's reason on the Shade Zone screen, not only in the error line
       throw new Error(result.message);
     }
+    // A refusal (outside the zone, low accuracy) already recorded its gate result.
+    if (wallet.snapshot().shadeZoneGate) render();
     throw err;
   }
 }
@@ -608,16 +612,25 @@ function bind(screen: PopupScreen): void {
     if (setup) setup.hidden = !opt.checked;
     if (!opt.checked) setupFix = null;
   });
+  // Not via run(): run() re-renders the form, which would wipe the typed
+  // password, the opt-in checkbox and the captured-position status, and the
+  // zone would silently not be enabled (found by the real-browser e2e).
   on("use-location", () =>
-    void run(async () => {
+    void (async () => {
+      showError("");
       const status = document.getElementById("zone-fix-status");
-      const fix = await readBrowserFix();
-      setupFix = fix;
-      if (status) {
-        const accuracy = fix.accuracyMeters == null ? "unknown accuracy" : `accuracy about ${Math.round(fix.accuracyMeters)} m`;
-        status.textContent = `Current position captured (${accuracy}). Coordinates are stored encrypted on this device only, never sent anywhere. ${SHADE_ZONE_SPOOF_NOTICE}`;
+      try {
+        const fix = await readBrowserFix();
+        setupFix = fix;
+        if (status) {
+          const accuracy = fix.accuracyMeters == null ? "unknown accuracy" : `accuracy about ${Math.round(fix.accuracyMeters)} m`;
+          status.textContent = `Current position captured (${accuracy}). Coordinates are stored encrypted on this device only, never sent anywhere. ${SHADE_ZONE_SPOOF_NOTICE}`;
+        }
+      } catch (err) {
+        const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
+        showError(gate ? shadeZoneGateMessage(gate) : err instanceof Error ? err.message : "Could not read your location.");
       }
-    }),
+    })(),
   );
   on("do-lock", () => {
     wallet.lock();
