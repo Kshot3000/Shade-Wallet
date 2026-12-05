@@ -1,25 +1,28 @@
+// Service-worker code must stay free of the ledger WASM: import only the
+// ledger-free core subpaths here (the root index pulls in ledger-v9).
 import {
-  type ConnectorAddresses,
-  type ConnectorTxMethod,
-  type ConnectorTxSummary,
   type SerializedAPIError,
-  type SimulatedConnectorProver,
-  type WalletBalances,
   ErrorCodes,
   assertConnectorNetwork,
-  assertConnectorTxAllowed,
   connectorErrorFromUnknown,
-  connectorTxErrorFromUnknown,
   createAPIError,
-  formatNetworkLabel,
+  previewConnectorConfiguration,
+  serializeAPIError,
+} from "@shade-wallet/core/connector";
+import {
+  type ConnectorTxMethod,
+  type ConnectorTxSummary,
+  type SimulatedConnectorProver,
+  assertConnectorTxAllowed,
+  connectorTxErrorFromUnknown,
   isConnectorProveMethod,
   isConnectorTxMethod,
   isUnsupportedConnectorSignMethod,
-  previewConnectorConfiguration,
-  serializeAPIError,
   summarizeConnectorTransaction,
   unsupportedConnectorSignRefusal,
-} from "@shade-wallet/core";
+} from "@shade-wallet/core/connector-tx";
+import { formatNetworkLabel } from "@shade-wallet/core/networks";
+import type { ConnectorAddresses, WalletBalances } from "@shade-wallet/core";
 
 export type ConnectRequest = {
   kind: "connect";

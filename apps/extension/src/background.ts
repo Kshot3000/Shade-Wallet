@@ -3,7 +3,11 @@
  * approval window, never here. This worker brokers DApp Connector
  * connect / RPC messages and stores approved origins + public addresses.
  */
-import { isConnectorProveMethod, isConnectorTxMethod, isUnsupportedConnectorSignMethod } from "@shade-wallet/core";
+import {
+  isConnectorProveMethod,
+  isConnectorTxMethod,
+  isUnsupportedConnectorSignMethod,
+} from "@shade-wallet/core/connector-tx";
 import { ConnectorHost } from "./connector/host.js";
 import { ChromeWalletStore } from "./storage.js";
 
