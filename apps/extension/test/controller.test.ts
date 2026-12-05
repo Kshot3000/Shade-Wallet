@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEncryptedVault } from "@shade-wallet/core";
+import { isEncryptedVault, type PrfProvider, PRF_UNAVAILABLE_MESSAGE, decodeRecoveryCode } from "@shade-wallet/core";
 import { ExtensionWallet } from "../src/controller.js";
 import { MemoryWalletStore } from "../src/storage.js";
 
@@ -358,5 +358,71 @@ describe("Shade Zone v1 (opt-in)", () => {
     await wallet.unlock(TEST_PASSWORD);
     expect(wallet.snapshot().screen).toBe("home");
     expect(wallet.snapshot().shadeMode).toBe(true);
+  });
+});
+
+function mockPrf(share = new Uint8Array(32).fill(5)): PrfProvider {
+  return {
+    async create() {
+      return { credentialId: new Uint8Array([9, 9, 9]), share: new Uint8Array(share) };
+    },
+    async evaluate() {
+      return new Uint8Array(share);
+    },
+  };
+}
+
+describe("Passkey 2FA v1 (WebAuthn PRF)", () => {
+  it("does not change unlock for wallets that never enable 2FA", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    expect(wallet.snapshot().hasSecondFactor).toBe(false);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().screen).toBe("home");
+    expect(wallet.snapshot().pendingRecoveryCode).toBeNull();
+  });
+
+  it("requires the PRF share or recovery code after enable, and refuses a no-PRF authenticator", async () => {
+    const store = new MemoryWalletStore();
+    const wallet = new ExtensionWallet(store);
+    await wallet.importFromMnemonic(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD);
+    await wallet.unlock(TEST_PASSWORD);
+
+    const unavailable: PrfProvider = {
+      async create() {
+        throw new Error(PRF_UNAVAILABLE_MESSAGE);
+      },
+      async evaluate() {
+        throw new Error(PRF_UNAVAILABLE_MESSAGE);
+      },
+    };
+    await expect(wallet.enablePasskey(TEST_PASSWORD, unavailable)).rejects.toThrow(/PRF extension/);
+    expect(wallet.snapshot().hasSecondFactor).toBe(false);
+
+    const code = await wallet.enablePasskey(TEST_PASSWORD, mockPrf());
+    expect(code.startsWith("shade-rc1:")).toBe(true);
+    expect(wallet.snapshot().hasSecondFactor).toBe(true);
+    expect(wallet.snapshot().pendingRecoveryCode).toBe(code);
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes(code)).toBe(false);
+    expect(stored.includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
+
+    wallet.confirmRecoveryCodeSaved();
+    expect(wallet.snapshot().pendingRecoveryCode).toBeNull();
+
+    wallet.lock();
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/passkey or recovery code/i);
+
+    await wallet.unlock(TEST_PASSWORD, { recoveryCode: code });
+    expect(wallet.snapshot().screen).toBe("home");
+
+    wallet.lock();
+    await wallet.unlockWithPasskey(TEST_PASSWORD, mockPrf());
+    expect(wallet.snapshot().screen).toBe("home");
+
+    wallet.lock();
+    await expect(wallet.unlock(TEST_PASSWORD, { recoveryCode: "shade-rc1:AAAA" })).rejects.toThrow();
+    expect(decodeRecoveryCode(code).length).toBe(32);
   });
 });

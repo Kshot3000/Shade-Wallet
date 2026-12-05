@@ -18,6 +18,7 @@ import {
 import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
 import { copyAddress, qrDataUrl } from "./qr.js";
 import { ChromeWalletStore } from "../storage.js";
+import { browserPrfProvider } from "../webauthn-prf.js";
 
 const AUTO_LOCK_CHECK_MS = 1_000;
 
@@ -212,7 +213,13 @@ function renderScreen(screen: PopupScreen): string {
         ${mode}
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" />
-        <button id="do-unlock" type="button">Unlock</button>
+        ${snap.hasSecondFactor ? `
+        <p class="note">This wallet needs your passkey (or a recovery code) as well as the password. The passkey is key material, not just a check. Shade does not offer TOTP.</p>
+        <button id="do-unlock-passkey" type="button">Unlock with passkey</button>
+        <label for="recovery-code">Recovery code (optional)</label>
+        <input id="recovery-code" type="text" autocomplete="off" spellcheck="false" />
+        <button id="do-unlock-recovery" class="secondary" type="button">Unlock with recovery code</button>
+        ` : `<button id="do-unlock" type="button">Unlock</button>`}
       </div>`;
   }
   if (screen === "receive") {
@@ -291,6 +298,15 @@ function renderScreen(screen: PopupScreen): string {
         <button id="back-home" type="button">Done</button>
       </div>`;
   }
+  if (snap.pendingRecoveryCode) {
+    return `
+      <div class="stack">
+        <h2>Save your recovery code</h2>
+        <p class="note">Shown once. This is an offline backup share for passkey 2FA. Store it offline. Shade does not keep a copy. If you close this popup now, you will need the passkey to unlock.</p>
+        <pre class="mnemonic">${escapeHtml(snap.pendingRecoveryCode)}</pre>
+        <button id="confirm-recovery" type="button">I have saved the recovery code</button>
+      </div>`;
+  }
   const a = snap.addresses;
   return `
     <div class="stack" data-shade-enter>
@@ -314,6 +330,13 @@ function renderScreen(screen: PopupScreen): string {
       <h2>Connected sites</h2>
       <p class="note">Approved sites can read your Preview (testnet) addresses and cached balances. Balancing, proving, and submitting a transaction still needs a separate approval with a clear summary. connect('mainnet') is refused.</p>
       <div id="connected-sites"><p class="note">Loading…</p></div>
+      <h2>Passkey 2FA</h2>
+      ${snap.hasSecondFactor
+        ? `<p class="note">Passkey 2FA is on. Opening this wallet needs the password and the passkey (or your recovery code). Shade does not offer TOTP.</p>`
+        : `<p class="note">Optional. A WebAuthn passkey with the PRF extension becomes real key material, combined with your password. If your authenticator does not support PRF, Shade will refuse to enable 2FA and will not offer TOTP.</p>
+      <label for="enable-passkey-password">Password (required to re-encrypt)</label>
+      <input id="enable-passkey-password" type="password" autocomplete="current-password" />
+      <button id="enable-passkey" class="secondary" type="button">Enable passkey 2FA</button>`}
       <button id="do-lock" class="secondary" type="button">Lock</button>
     </div>`;
 }
@@ -563,6 +586,21 @@ function bind(screen: PopupScreen): void {
     }),
   );
   on("do-unlock", () => void run(async () => wallet.unlock(field("password"))));
+  on("do-unlock-passkey", () =>
+    void run(async () => wallet.unlockWithPasskey(field("password"), browserPrfProvider)),
+  );
+  on("do-unlock-recovery", () =>
+    void run(async () => wallet.unlock(field("password"), { recoveryCode: field("recovery-code") })),
+  );
+  on("enable-passkey", () =>
+    void run(async () => {
+      await wallet.enablePasskey(field("enable-passkey-password"), browserPrfProvider);
+    }),
+  );
+  on("confirm-recovery", () => {
+    wallet.confirmRecoveryCodeSaved();
+    render();
+  });
   on("check-shade-zone", () => void run(async () => confirmShadeZone()));
   const opt = document.getElementById("opt-shade-zone") as HTMLInputElement | null;
   const setup = document.getElementById("shade-zone-setup");

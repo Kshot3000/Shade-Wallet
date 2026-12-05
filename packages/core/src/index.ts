@@ -63,7 +63,22 @@ export {
   encryptVault,
   decryptVault,
   isEncryptedVault,
+  hasSecondFactor,
+  wrapVaultKey,
+  type VaultSecondFactor,
+  type DecryptVaultOptions,
 } from "./vault.js";
+
+export {
+  PRF_UNAVAILABLE_MESSAGE,
+  RECOVERY_CODE_PREFIX,
+  encodeRecoveryCode,
+  decodeRecoveryCode,
+  readSecondFactor,
+  enableWebAuthnPrf,
+  evaluatePrfShare,
+  type PrfProvider,
+} from "./vault-2fa.js";
 
 export {
   SHADE_ZONE_MIN_RADIUS_M,
