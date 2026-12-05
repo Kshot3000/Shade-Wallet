@@ -1,49 +1,70 @@
 # Shade Wallet — Security layers
 
-**Status:** design only (2026-12-05). Companion to
-[`MULTICHAIN_DESIGN.md`](MULTICHAIN_DESIGN.md). Nothing in the Vault
-layer menu is implemented unless a later PR says so and tests prove it
-on a named testnet. Preferred public wording is **quantum-hardened**.
-Shade does **not** claim full quantum resistance.
+**Status:** design, updated 2026-12-05 for owner naming and
+positioning. Companion to [`MULTICHAIN_DESIGN.md`](MULTICHAIN_DESIGN.md)
+and [`POSITIONING.md`](POSITIONING.md). Preferred public wording is
+**quantum-hardened**. Shade does **not** claim to be unbreakable or
+fully quantum-resistant. Shade Zone / 2FA v1 may land as opt-in
+Preview (testnet) features in follow-up PRs; existing wallets stay
+on password-only unlock until the owner opts in.
 
 Sources below were read on 2026-12-05. File citations for YadaCoin
 point at public GitHub trees (commit SHAs listed in that section).
 
-## The Shade and Shade Mode (centerpiece)
+## The Shade Zone and Shade Mode (centerpiece)
 
-The user-chosen protected location is called their **Shade**. When the
-device is **inside** that Shade, the app enters **Shade Mode**. Only
-then does the Vault offer the remaining unlock steps (password,
-passkey / 2FA, and the optional ZK identity proof). **Outside the
-Shade, the Vault will not offer unlock.** Spend can still be used
-within its small-balance policy; the savings Vault stays closed.
+Tagline: **A crypto vault tied to a location you choose.**
 
-This is a product name, not a claim that GPS is trustworthy. Shade
-Mode is the **gate** that is allowed to *start* a threshold unlock.
-It is not, by itself, enough to move Vault funds. The chain-enforced
-timelock and allowlist remain the backstop if location is spoofed or
-the client is replaced. Optional and **off by default** until the
-owner creates a Shade on a testnet.
+The user-chosen protected location is called their **Shade Zone**
+(written **SHADE ZONE** in all-caps contexts). When the device is
+**inside** that Shade Zone, the app enters **Shade Mode**. Only then
+does Shade offer the remaining unlock steps (password, then 2FA /
+passkey, then later optional layers such as a ZK identity proof).
 
-### Picking a Shade
+**The Shade Zone is required to open the whole wallet**, not only a
+later Vault side. Outside the Shade Zone, or if location permission
+is denied or the fix is too inaccurate, Shade **will not show the
+unlock form**, and it will say why. This is a product name, not a
+claim that GPS is trustworthy. Browser and OS location can be
+spoofed; the UI must say so clearly. A chain-enforced timelock and
+allowlist remain the planned backstop if location is spoofed or the
+client is replaced.
+
+Optional and **off by default** for existing wallets. New wallets may
+opt in at create or import on Preview (testnet).
+
+### Picking a Shade Zone
 
 - The owner picks a **spot and a radius** (a disk on the map, not a
-  single pin).
-- GPS is typically accurate to about **5–50 m** outdoors, and can
-  drift further indoors or in urban canyons. The radius must be wide
-  enough to absorb that error, or the honest owner will be locked out
-  at their own Shade. A too-tight radius (for example 5 m indoors) is
-  a foot-gun; the UI should say so.
-- At setup, the device should sample several readings and show the
-  estimated accuracy, not a false precise pin.
+  single pin). v1 uses the device's current position
+  (`navigator.geolocation`) at setup.
+- **Minimum radius is about 50 m; default is 100 m.** GPS is typically
+  accurate to about 5–50 m outdoors, and can drift further indoors or
+  in urban canyons. A tighter radius is a foot-gun; the UI should say
+  so. v1 applies an accuracy margin on a haversine check (the
+  reported uncertainty plus the distance must still fit inside the
+  radius).
+- At setup, the device should show the estimated accuracy, not a
+  false precise pin.
 
 ### What is stored, and what must never be
 
-Shade coordinates and radius are stored **encrypted on-device only**
-(inside the existing scrypt / AES-256-GCM vault envelope, or a
-companion record unlocked by the same password). They are **never
-sent to Shade servers, never published on-chain in plaintext, and
-never written into logs, telemetry, or transaction metadata.**
+Shade Zone coordinates and radius are stored **encrypted on-device**,
+as a field of the vault blob (AES-256-GCM). They are **never stored
+as plaintext JSON**, **never sent** to a server, never published
+on-chain in plaintext, and never written into logs, telemetry, or
+transaction metadata.
+
+Because the zone must be checked **before** the password is entered,
+the zone envelope is not sealed with the password key (that would
+make the pre-unlock gate impossible). v1 therefore encrypts the
+coordinates with a wrapping key that lives in the same vault
+document. That hides the point from casual inspection and from logs.
+It is **not** secrecy against someone who already has the full vault
+file: they can recover the coordinates. The mnemonic stays sealed
+with the password (and, when enabled, the 2FA share). The honest
+backstop against a stolen file plus spoofed GPS is later
+chain-enforced policy, not this envelope.
 
 A chain-visible policy may use a **commitment** or a script that does
 not reveal the point. Hint labels the owner writes for themselves
@@ -151,20 +172,24 @@ on-chain spends.
 | PQ backups and pairing | NIST PQC (ML-KEM / ML-DSA) for **backup wrapping, device pairing, key-share transport, and share authentication** only. Candidate library: [`@noble/post-quantum`](https://www.npmjs.com/package/@noble/post-quantum) 0.7.1, **MIT**, FIPS 203/204/205 + Falcon. **Do not add the dependency until a backup design lands.** | This is the honest PQ surface. |
 | Unlock factors | Password, passkey / hardware share, location-gated share, optional identity proof — each must contribute **key material**. Combined with Shamir (or similar) 2-of-3, plus a long-delay chain recovery path. | Factors protect theft and coercion today; they do not replace on-chain PQC. |
 | Chain-enforced Vault | Bitcoin Miniscript timelocks, Cardano native-script timelocks; Midnight Compact delay **only if verified**. | Delay and multisig still use classical keys until the chains upgrade. |
-| "AI resistance" | Interpreted here as resistance to **automated phishing, credential-stuffing, and malware-assisted theft**: rate limits, lockout, origin binding, human-verifiable transaction review, allowlists, delays with cancel, alerts to other devices. | **Flag for the owner:** this is a product-security interpretation, not a claim that Shade resists artificial general intelligence or model-level attacks. |
+| "AI-resistant" | Owner definition (2026-12-05): protecting against AI (or a quantum computer) **breaking cryptography**. Shade does this with conservative, well-studied primitives; post-quantum algorithms around keys (backups, pairing, key-share transport — not today's on-chain signatures); and **layered factors**, so no single broken primitive opens the wallet. | **Never claim unbreakable.** This is not a claim that Shade resists every future attack, nor that on-chain spends are PQ. Phishing / malware defenses (rate limits, human-verifiable review, origin binding) still matter, but they are **not** what this term means in Shade's public wording. |
 
 ### Marketing wording
 
-Say **quantum-hardened savings vault**. Never say "quantum-proof,"
-"quantum-safe wallet," or "quantum-resistant transactions" on
-Bitcoin, Cardano, or current Midnight. Per-layer claims must match
-the table above.
+Public tagline: **A crypto vault tied to a location you choose.**
+Preferred hardening wording: **quantum-hardened**. Never say
+"quantum-proof," "quantum-safe wallet," "unbreakable," or
+"quantum-resistant transactions" on Bitcoin, Cardano, or current
+Midnight. Per-layer claims must match the table above. See
+[`POSITIONING.md`](POSITIONING.md).
 
-## Vault unlock: every factor is key material
+## Wallet unlock: every factor is key material
 
-Owner request (2026-12-05): Vault unlock = **be at the location +
-know the password + 2FA**, designed so that **none of these is a
-skippable check**.
+Owner request (2026-12-05, updated the same day): opening the
+**whole wallet** = **be in the Shade Zone + know the password +
+2FA**, designed so that **none of these is a skippable check**.
+More layers may be added later. Opt-in, off by default for existing
+wallets.
 
 Recommended construction (optional, **off by default**):
 
@@ -402,6 +427,16 @@ images or MRZ data in the Shade vault file.
 
 ## Companion: Midnight Prover app
 
+**Parked (2026-12-05 owner decision).** The Android Midnight Prover
+app is a viable **proving-only** companion. It must **not** be used
+as a holder of a vault key share or as the 2FA factor: that would
+break the app's published promise that it holds no keys and does no
+signing. Do not implement a pairing protocol that installs a share
+on the Prover app. The research below is kept for context and for a
+future companion that *does* opt into holding keys, which would be a
+different product surface.
+
+
 Kshot asked (2026-12-05) whether the just-launched Android **Midnight
 Prover** should be one of Shade's security steps. The repos below were
 read the same day. **Those repositories were not modified.** Nothing
@@ -471,6 +506,12 @@ documented default is `:6300`. Any joint use needs an explicit,
 documented port policy; this run does not change either repo.
 
 ### Evaluation as a Shade companion
+
+**Decision: parked as a proving-only companion.** A key-share role is
+rejected because it would break the no-keys promise documented in
+the app and site copy. The rows below describe what was evaluated,
+not a plan to ship those roles on this app.
+
 
 | Role | Fit today | What would have to be built |
 |---|---|---|
