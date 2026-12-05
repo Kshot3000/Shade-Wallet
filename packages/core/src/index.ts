@@ -325,3 +325,19 @@ export {
   type PlannedChainNote,
 } from "./chains/index.js";
 
+
+export {
+  SHADE_ZONE_CHANGE_DELAY_MS,
+  SHADE_ZONE_CHANGE_KIND,
+  deriveZoneChangeKey,
+  readPendingZoneChange,
+  hasPendingZoneChangeField,
+  evaluateZoneChange,
+  requestZoneChange,
+  cancelZoneChange,
+  applyDueZoneChange,
+  type PendingZoneChange,
+  type ZoneChangeAction,
+  type ZoneChangeInvalidReason,
+  type ZoneChangeState,
+} from "./zone-change.js";
