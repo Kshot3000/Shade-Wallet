@@ -1473,7 +1473,134 @@ textarea { min-height: 84px; resize: vertical; font-family: var(--font-mono); fo
 .dust-battery-fill { height: 100%; border-radius: 2px; background: var(--fill); }
 
 .welcome-astro { width: 92px; height: 92px; align-self: center; }
-.header-astro { width: 30px; height: 30px; flex-shrink: 0; }
+/* The sprite uses separate cutout pieces for the head and each foot. */
+.shade-walker {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #c5c5c5;
+}
+
+.shade-walker::before {
+  content: "";
+  position: absolute;
+  inset: auto 6px 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: #999;
+}
+
+.shade-walker-body { position: absolute; inset: 0; }
+
+.shade-walker-coat {
+  position: absolute;
+  top: 22px;
+  left: 11px;
+  width: 17px;
+  height: 13px;
+  background: #252525;
+  clip-path: polygon(23% 0, 75% 0, 100% 72%, 88% 87%, 75% 62%, 76% 100%, 14% 100%, 20% 63%, 0 84%, 0 64%);
+}
+
+.shade-walker-foot {
+  position: absolute;
+  top: 33px;
+  width: 6px;
+  height: 5px;
+  border-radius: 0 0 50% 20%;
+  background: #121212;
+  transform-origin: 30% 0;
+}
+
+.shade-walker-foot:first-child { left: 13px; }
+.shade-walker-foot:nth-child(2) { left: 20px; }
+
+.shade-walker-head {
+  position: absolute;
+  inset: 2px 4px 13px 5px;
+  background: #141414;
+  clip-path: polygon(38% 0, 65% 4%, 86% 22%, 99% 53%, 94% 80%, 75% 99%, 30% 100%, 8% 85%, 0 63%, 8% 35%, 19% 13%);
+  transform-origin: 50% 90%;
+}
+
+.shade-walker-head::before {
+  content: "";
+  position: absolute;
+  inset: 5px 2px 1px 8px;
+  border-radius: 60% 44% 49% 48%;
+  background: #606060;
+}
+
+.shade-walker-wrap {
+  position: absolute;
+  inset: 52% 0 0 23%;
+  background: #090909;
+  clip-path: polygon(0 17%, 46% 0, 98% 25%, 88% 49%, 100% 68%, 76% 60%, 56% 100%, 13% 63%);
+}
+
+.shade-walker-glasses {
+  position: absolute;
+  inset: 35% 5% auto 24%;
+  height: 8px;
+  background: linear-gradient(#b3b3b3, #b3b3b3) center 2px / 5px 2px no-repeat;
+}
+
+.shade-walker-glasses::before,
+.shade-walker-glasses::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 46%;
+  border: 1px solid #b3b3b3;
+  background: #030303;
+}
+
+.shade-walker-glasses::before {
+  left: 0;
+  border-radius: 23% 28% 50% 69%;
+}
+
+.shade-walker-glasses::after {
+  right: 0;
+  border-radius: 28% 23% 69% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shade-walker-body { animation: shade-sneak 2.4s step-end; }
+  .shade-walker-foot { animation: shade-step 2.4s step-end; }
+  .shade-walker-foot:nth-child(2) { animation-name: shade-other-step; }
+  .shade-walker-head { animation: shade-check-behind 2.4s step-end; }
+  .shade-walker:hover .shade-walker-head { rotate: -10deg; }
+}
+
+@keyframes shade-sneak {
+  0% { transform: translateX(-7px); }
+  12% { transform: translate(-5px, -1px); }
+  24% { transform: translateX(-3px); }
+  36% { transform: translate(-1px, -1px); }
+  48%, 100% { transform: none; }
+}
+
+@keyframes shade-step {
+  0%, 24% { transform: rotate(-26deg); }
+  12%, 36% { transform: rotate(26deg); }
+  48%, 100% { transform: none; }
+}
+
+@keyframes shade-other-step {
+  0%, 24% { transform: rotate(26deg); }
+  12%, 36% { transform: rotate(-26deg); }
+  48%, 100% { transform: none; }
+}
+
+@keyframes shade-check-behind {
+  0%, 61%, 88%, 100% { transform: none; }
+  65% { transform: translateX(-2px) rotate(-14deg); }
+  79% { transform: rotate(-6deg); }
+}
 
 /* Shade Zone opt-in and gate copy */
 .check {
