@@ -11,6 +11,18 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+## GROK-SHADE-21 — Multi-chain Spend / Vault design
+
+**Status:** claimed by Grok swarm on 2026-12-05 (`grok/GROK-SHADE-21-multichain-design`).
+
+**Deliverable:** `docs/MULTICHAIN_DESIGN.md` and `docs/SECURITY_LAYERS.md`.
+Design only. Midnight Preview (testnet) stays the only live chain.
+Cardano preprod and Bitcoin signet are planned. Mainnet gated per chain.
+No new dependencies and no mainnet, keys, or sign-ups.
+
+
+---
+
 ## GROK-SHADE-1 — Wallet stack research sweep
 
 **Deliverable:** `research/wallet-stack.md` via PR.
