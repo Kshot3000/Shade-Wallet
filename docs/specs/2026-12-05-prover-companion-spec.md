@@ -5,6 +5,8 @@ in Shade or in the Midnight Prover app. It follows the owner decisions in
 [`POSITIONING.md`](POSITIONING.md) (PR #103), as directed on 2026-12-05:
 the Prover companion is **proving-only**.
 
+**Status note (2026-12-05, later owner decision):** the Midnight Prover companion remains **parked**. This document is the proving-only design if work resumes; it is not a build-now plan. It must not be extended to hold a vault key share, and it must not be read as changing the required wallet baseline (password + passkey + Shade Zone for every wallet; optional extras only on top). Midnight Passport is a separate, in-development identity layer.
+
 Companion specs: [`specs/2026-12-05-vault-phased-spec.md`](specs/2026-12-05-vault-phased-spec.md)
 §V2.3, [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md) (Prover evaluation),
 [`reviews/2026-12-05-vault-design-review.md`](reviews/2026-12-05-vault-design-review.md)
