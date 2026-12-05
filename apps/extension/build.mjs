@@ -89,6 +89,7 @@ const common = {
 // Extension pages: may load the ledger WASM (top-level await allowed).
 await esbuild.build({
   ...common,
+  inject: [resolve(src, "buffer-shim.js")],
   entryPoints: {
     popup: resolve(src, "popup/boot.ts"),
     approve: resolve(src, "approve/boot.ts"),
