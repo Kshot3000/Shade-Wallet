@@ -6,7 +6,8 @@
   "description": "Shade Wallet \u2014 a Phantom-like wallet for Midnight (scaffold; not mainnet-ready)",
   "workspaces": [
     "packages/core",
-    "apps/extension"
+    "apps/extension",
+    "apps/android"
   ],
   "scripts": {
     "test": "vitest run",

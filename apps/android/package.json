@@ -1,0 +1,19 @@
+{
+  "name": "@shade-wallet/android",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11",
+    "@shade-wallet/core": "*"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

@@ -1,0 +1,47 @@
+# Shade Wallet for Android
+
+A crypto vault tied to a location you choose. This first Android slice includes
+a Capacitor shell and a tested Shade Zone policy. The shell stays closed and
+does not interact with funds, collect location, or ask for credentials.
+
+## Debug build
+
+Use Node 22 or newer, JDK 21, and Android Studio with the Android 35 SDK.
+Run these commands from the repository root:
+
+1. Run `npm ci`.
+2. Run `npm run android:add -w @shade-wallet/android` once per checkout.
+3. Run `npm run android:sync -w @shade-wallet/android` after web asset changes.
+4. Open `apps/android/android` in Android Studio and build the debug APK, or
+   run `gradlew.bat assembleDebug` from that directory on Windows. The APK is
+   under `app/build/outputs/apk/debug/`.
+
+## Shade Zone policy
+
+The Android policy reuses the core radius and accuracy rules. It requires a
+fresh GNSS fix and blocks Android-reported mock fixes. GPS alone is weak.
+Fresh matches to enrolled Wi-Fi or BLE identifiers corroborate GNSS. BSSIDs
+and static advertisements can be cloned. Only a verified challenge can count
+as an authenticated tag. Developer options downgrade confidence because
+their presence alone does not establish that a fix was mocked. GPS can still
+be spoofed. Location is one required layer in the unlock sequence.
+
+## Android integration still needed
+
+The native bridge must calculate fix age from elapsed realtime and produce the
+mock flag from the OS. It must compare fresh scans against identifiers held in
+an Android Keystore-encrypted, backup-excluded local record. Add tag
+verification only after selecting hardware that can authenticate a fresh
+challenge. No location evidence belongs in network requests or logs.
+
+Wallet setup must require all three layers. Outside the Zone, keep all wallet
+screens closed. In Shade Mode, accept the password and require actual PRF
+output before decrypting with shared core. Verify the WebView passkey path on
+real hardware or use Credential Manager with a verified relying party. The
+balance view must use Midnight Preview only. A future integration must also
+implement locking and the 48-hour pending change with cancellation.
+
+Cardano addr1q8hnl6vl5a6k3rw3n5g3jtte696zcl76kfatzv7gpswa9r0dj7fma6klq55y4ffm7tf0em09udnyhuk4ah92pl5x9jpqjae44v
+Midnight shielded mn_shield-addr1k5vrk8kh4cj9l6cetlumrjy3w0l9p5tt9mux4mnn2pxn6ck70hlrxasc88v202l8w0c4ne5r03du7s4pxawd6r54a2sw0rgnq253lgsdksa2q
+@kshot9000
+Independent builder — not affiliated with the Midnight Foundation or IOG.
