@@ -6,6 +6,8 @@ docs/MULTICHAIN_DESIGN.md, docs/THREAT_MODEL.md, docs/PLAN.md, docs/STACK.md
 Stack pins as given: Compact 0.36.1, Midnight.js 5.0.1, proof server 9.0.2 :6301
 Wording rule applied throughout: "quantum-hardened", never full quantum resistance.
 
+**Later note (2026-12-05, after this review was written).** This review is a snapshot of the design docs at main `37faf05` and is not amended in place. Since then, Shade Zone v1 and WebAuthn PRF 2FA have shipped on Preview (testnet) in the extension (PRs #104, #107, #110, #111), so Vault / Shade Mode are no longer design-only. Owner decisions later the same day set the required baseline for every wallet as password + passkey + Shade Zone, with optional extras only on top; the Midnight Prover companion stays proving-only and parked; Midnight Passport is in development (optional, not a required unlock factor). L1's earlier reading of "AI-resistant" as anti-phishing UX was also superseded: the term now means layered, conservative cryptography against AI or quantum breaks of primitives, not a claim that Shade is unbreakable.
+
 ## Overall verdict
 The design docs are unusually honest — they correctly limit the quantum claim,
 name GPS spoofing, and admit the Midnight delay vault is unverified. That honesty
