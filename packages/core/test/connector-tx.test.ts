@@ -38,6 +38,8 @@ describe("DApp Connector transaction summary and simulated execute", () => {
     const refusal = unsupportedConnectorSignRefusal("makeIntent");
     expect(refusal.code).toBe(ErrorCodes.InvalidRequest);
     expect(refusal.reason).toMatch(/does not support makeIntent/i);
+    expect(refusal.reason).toMatch(/intentId/);
+    expect(refusal.reason).toMatch(/WalletFacade 5\.0\.1/);
   });
 
   it("summarises a dapp-provided unsealed transaction in plain language", () => {

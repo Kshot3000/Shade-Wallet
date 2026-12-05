@@ -1,20 +1,24 @@
 # Shade Wallet — Multi-chain Spend / Vault design
 
-**Status:** design only (2026-12-05). No Cardano, Bitcoin, location, or
-vault-layer code in this document is implemented. Midnight remains the
-only live chain, and only on **Preview (testnet)**. Mainnet stays gated
-per chain until Phase 5 is complete and the owner explicitly opts in
-for that chain.
+**Status:** design, updated 2026-12-05. Public tagline: **A crypto
+vault tied to a location you choose.** Midnight remains the only live
+chain, and only on **Preview (testnet)**. A Midnight `ChainAdapter`
+exists as a wrap of that Preview path; Cardano and Bitcoin stay
+registry stubs. Mainnet stays gated per chain until Phase 5 is
+complete and the owner explicitly opts in for that chain.
 
-This document is the plan of record for repositioning Shade as a
-**quantum-hardened savings vault for UTXO chains**, with a small
-everyday **Spend** wallet and a slow, hard-to-open **Vault**. Security
-layers, honesty about quantum and "AI resistance," and the YadaCoin
-research are in [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md).
+This document is the plan of record for a **quantum-hardened**
+savings vault for UTXO chains, with a small everyday **Spend** wallet
+and a slow, hard-to-open **Vault**. The owner's location is their
+**Shade Zone**; **Shade Mode** is the state when the device is inside
+it. The Shade Zone gates **opening the whole wallet**, not only the
+Vault side. Security layers, the owner definition of
+"AI-resistant," and the parked Midnight Prover companion are in
+[`SECURITY_LAYERS.md`](SECURITY_LAYERS.md) and
+[`POSITIONING.md`](POSITIONING.md).
 
-Shade does **not** claim full quantum resistance. Preferred public
-wording is **quantum-hardened**. See the protection table in the
-companion doc.
+Shade does **not** claim to be unbreakable or fully quantum-resistant.
+Preferred public wording is **quantum-hardened**.
 
 ## Goal
 
@@ -55,26 +59,26 @@ only; it needs a key from the owner.
      └─────────────────┘                    └─────────────────────┘
 ```
 
-- **Spend.** Everyday keys for a limited balance. Unlock is the
-  existing password (and, later, an optional passkey). Human-readable
-  transaction review stays mandatory. No location lock, no long
-  withdrawal delay. dApp connectors live here (Midnight
+- **Whole-wallet gate (Shade Zone).** If the owner opted in, the
+  wallet will not even show unlock unless the device is in the
+  **Shade Zone** (then the app is in **Shade Mode**). That gate
+  applies to the **whole wallet**, including Spend. Outside the
+  zone, or if location is denied or too inaccurate, there is no
+  password prompt. Optional and **off by default** for existing
+  wallets. Browser location can be spoofed; the UI must say so.
+- **Spend.** Everyday keys for a limited balance, after the wallet
+  is open. Human-readable transaction review stays mandatory. No
+  long withdrawal delay. dApp connectors live here (Midnight
   `window.midnight`; later Cardano CIP-30).
-- **Vault.** Savings / cold storage. Unlock is *slow on purpose*.
-  The owner's protected place is their **Shade**. When the device is
-  inside it, the app enters **Shade Mode**, which is the only time
-  the Vault offers unlock (password, passkey / 2FA, optional ZK
-  identity proof). Outside the Shade, the Vault stays closed.
-  Preferred protections after that gate are **chain-enforced**
-  (timelocked multisig, delayed allowlist changes, recovery after a
-  long delay), not JavaScript `if` checks. Client layers contribute
-  **key material**, not skippable UI flags. Shade Mode and the Vault
-  are optional and **off by default** until the owner enables them
-  on a testnet. Names and anti-spoofing limits:
-  [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md#the-shade-and-shade-mode-centerpiece).
-  The Android Midnight Prover is evaluated there as a proving
-  companion (what exists vs what must be built); it does not
-  implement Shade Mode or hold Vault keys today.
+- **Vault.** Savings / cold storage. After the Shade Zone + password
+  + 2FA open the wallet, Vault *moves* stay *slow on purpose*.
+  Preferred protections are **chain-enforced** (timelocked multisig,
+  delayed allowlist changes, recovery after a long delay), not
+  JavaScript `if` checks. Client layers contribute **key material**,
+  not skippable UI flags. Names and limits:
+  [`SECURITY_LAYERS.md`](SECURITY_LAYERS.md#the-shade-zone-and-shade-mode-centerpiece).
+  The Android Midnight Prover companion is **parked** as proving-only;
+  it must not hold a vault key share.
 
 Moving funds Spend → Vault is immediate from the user's point of view
 once they confirm. Moving Vault → Spend (or to an external address)
@@ -114,10 +118,13 @@ Keep one core, and put chain-specific work behind adapters.
 - Dust / min-UTXO / fee-asset quirks (Midnight DUST, Cardano min-ADA,
   Bitcoin dust limits)
 
-Midnight is the first adapter: today's `preview-sync`, send, and
-connector code should eventually sit behind a `MidnightAdapter`
-without changing Preview behavior. Cardano and Bitcoin adapters are
-planned, not present.
+Midnight is the first adapter: today's Preview (testnet) derive,
+address, sync, send, activity, and network-gate functions are also
+reachable through `midnightAdapter` / `getChainAdapter("midnight")`
+in `@shade-wallet/core`, with no behavior change (same functions,
+same mainnet gate, same UI and storage keys, same connector).
+Cardano and Bitcoin remain registry stubs only — no implementation
+and no new dependencies.
 
 ### Derivation paths
 
@@ -238,9 +245,9 @@ Regardless of chain, the product design must include:
 - **Inheritance.** A dead-man / heir path is a security-layer option,
   off by default, and must be chain-enforced where the chain allows
   it — never a silent client cron job.
-- **Honest labelling.** Spend, Vault, Shade, Shade Mode, testnet,
+- **Honest labelling.** Spend, Vault, Shade Zone, Shade Mode, testnet,
   simulated, and "client-only policy" are named as what they are.
-  GPS-only Shade Mode on the extension is labelled weaker than
+  GPS-only Shade Zone checks on the extension are labelled weaker than
   mobile anchors.
 
 ## Testnet-first working rules

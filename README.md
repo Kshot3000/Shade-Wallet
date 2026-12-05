@@ -34,6 +34,15 @@ and [Phase 0 decisions](docs/adr/0001-phase-0-decisions.md).
 
 ## Design
 
+### Location Vault prototype
+
+Open [the interactive design](design/location-vault/index.html) in a browser from
+a local checkout. Use the preview tabs to switch between the website, mobile
+wallet, Windows wallet, and Brave popup concept. The demo walks through Shade
+Zone setup, blocked location checks, Shade Mode, and Vault verification. It uses
+simulated location and balances. For implementation constraints, see
+[The Shade Zone and Shade Mode](docs/SECURITY_LAYERS.md#the-shade-zone-and-shade-mode-centerpiece).
+
 Gemini's multi-platform design suite (website / desktop / extension /
 Android frames, shared design tokens, and the DUST Fee Battery UI) is
 kept in [`design/gemini-suite/`](design/gemini-suite/) as the visual

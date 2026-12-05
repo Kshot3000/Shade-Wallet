@@ -104,9 +104,13 @@ export function isUnsupportedConnectorSignMethod(method: string): boolean {
 }
 
 export function unsupportedConnectorSignRefusal(method: string): APIError {
+  const intentNote =
+    method === "makeIntent"
+      ? " WalletFacade 5.0.1 has no makeIntent method, and initSwap does not accept the required intentId option from DApp Connector API 4.1.0 (see docs/MAKEINTENT.md)."
+      : "";
   return createAPIError(
     ErrorCodes.InvalidRequest,
-    `Shade Wallet does not support ${method} in this build. Connected Preview (testnet) dApps can request balanceUnsealedTransaction, balanceSealedTransaction, submitTransaction, getProvingProvider, makeTransfer, or signData, each behind a per-origin approval screen.`,
+    `Shade Wallet does not support ${method} in this build.${intentNote} Connected Preview (testnet) dApps can request balanceUnsealedTransaction, balanceSealedTransaction, submitTransaction, getProvingProvider, makeTransfer, or signData, each behind a per-origin approval screen.`,
   );
 }
 

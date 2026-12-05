@@ -82,3 +82,18 @@ export class SendError extends NetworkError {
     this.name = "SendError";
   }
 }
+
+export class AdapterNotImplementedError extends NetworkError {
+  readonly chainId: string;
+
+  constructor(chainId: string) {
+    const name = chainId === "cardano" ? "Cardano" : chainId === "bitcoin" ? "Bitcoin" : chainId;
+    super(
+      `${name} is planned (design only). Shade has no ${name} adapter in this build. Mainnet stays gated.`,
+      "adapter-not-implemented",
+    );
+    this.name = "AdapterNotImplementedError";
+    this.chainId = chainId;
+  }
+}
+
