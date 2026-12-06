@@ -1,4 +1,6 @@
 import {
+  cancelLiveZoneMove, completeLiveZoneMove, evaluateLiveZoneMove, requestLiveZoneMove,
+  hasPendingZoneMoveField, isEncryptedVaultV2, type GeoFix, type VaultShares,
   applyDueZoneChange, cancelZoneChange, deriveZoneChangeKey, evaluateZoneChange, hasLiveZone, hasPendingZoneChangeField,
   requestZoneChange, wipeBytes, type EncryptedVaultAny,
 } from "@shade-wallet/core";
@@ -11,6 +13,7 @@ export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVault
   now = Date.now,
 ) {
   let key: Uint8Array | undefined;
+  let mnemonic: string | undefined;
   let requesting = false;
 
   function unlocked(): Uint8Array {
@@ -21,9 +24,20 @@ export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVault
   function close(): void {
     wipeBytes(key);
     key = undefined;
+    mnemonic = undefined;
+  }
+
+  function liveVault() {
+    const v = read();
+    return isEncryptedVaultV2(v) && hasLiveZone(v) ? v : undefined;
   }
 
   function status() {
+    const live = liveVault();
+    if (live) {
+      unlocked();
+      return evaluateLiveZoneMove(live, mnemonic!, now());
+    }
     const state = evaluateZoneChange(read(), unlocked(), now());
     return (state.status === "pending" || state.status === "due") && state.action === "remove"
       ? { status: "invalid" as const }
@@ -31,17 +45,31 @@ export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVault
   }
 
   return {
-    open(mnemonic: string): void {
+    open(m: string): void {
       close();
-      key = deriveZoneChangeKey(mnemonic);
+      key = deriveZoneChangeKey(m);
+      mnemonic = m;
     },
     close,
     status,
     async move(radiusMeters: number): Promise<void> {
       const originalKey = unlocked();
-      if (hasLiveZone(read())) {
-        // The zone of a live-zone vault is part of its key. Moving it needs a re-seal that is not built yet.
-        throw new Error("Moving the Shade Zone is not available for this wallet version yet.");
+      const live = liveVault();
+      if (live) {
+        // Live zone: the zone is part of the key, so a move is a 48-hour pending record and a later re-seal.
+        if (requesting || hasPendingZoneMoveField(live)) throw new Error("Cancel the pending move before starting a new one.");
+        requesting = true;
+        try {
+          const zone = await capture(radiusMeters);
+          if (originalKey !== key) throw new Error("Unlock again to move your Shade Zone.");
+          const previous = read();
+          const next = requestLiveZoneMove(live, mnemonic!, zone, now());
+          if (originalKey !== key || read() !== previous) throw new Error("The wallet changed. Start the move again.");
+          save(next as unknown as V);
+        } finally {
+          requesting = false;
+        }
+        return;
       }
       if (requesting || hasPendingZoneChangeField(read())) throw new Error("Cancel the pending move before starting a new one.");
       requesting = true;
@@ -58,9 +86,24 @@ export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVault
     },
     cancel(): void {
       unlocked();
-      save(cancelZoneChange(read()));
+      const live = liveVault();
+      save(live ? (cancelLiveZoneMove(live) as unknown as V) : cancelZoneChange(read()));
+    },
+    /**
+     * Live-zone only: after the 48-hour delay, re-seal under the new zone. Needs the
+     * password, recovery/passkey share, device share and a fix in the OLD zone
+     * (as `shares.zoneCandidates`), plus a gated fix inside the NEW zone.
+     */
+    async completeMove(input: { password: string; shares: VaultShares; newFix: GeoFix; testOnlyKdf?: { N: number } }): Promise<boolean> {
+      unlocked();
+      const live = liveVault();
+      if (!live || status().status !== "due") return false;
+      const result = await completeLiveZoneMove(live, { ...input, nowMs: now() });
+      save(result.vault as unknown as V);
+      return true;
     },
     applyDue(): boolean {
+      if (liveVault()) return false; // live-zone moves finish through completeMove
       if (status().status !== "due") return false;
       const result = applyDueZoneChange(read(), unlocked(), now());
       if (result.applied) save(result.vault);

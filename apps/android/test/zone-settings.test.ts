@@ -75,14 +75,34 @@ describe("Android zone settings", () => {
 });
 
 describe("zone move on a live-zone vault", () => {
-  it("is refused until a re-seal exists, leaving the vault untouched", async () => {
-    const vault = await encryptVaultV2(generateWalletMnemonic(), "wallet-test-password", {
-      testOnlyKdf: { N: 1024 }, zone: oldZone, shares: {},
-    });
-    let saved = false;
-    const settings = androidZoneSettings(() => vault, () => { saved = true; }, async () => newZone);
-    settings.open(generateWalletMnemonic());
-    await expect(settings.move(100)).rejects.toThrow(/not available/);
-    expect(saved).toBe(false);
+  async function live() {
+    const mnemonic = generateWalletMnemonic();
+    let vault = await encryptVaultV2(mnemonic, "wallet-test-password", { testOnlyKdf: { N: 1024 }, zone: oldZone, shares: {} });
+    let time = 5_000;
+    const settings = androidZoneSettings(() => vault, v => { vault = v as typeof vault; }, async () => newZone, () => time);
+    settings.open(mnemonic);
+    return { settings, get vault() { return vault; }, advance: (d: number) => { time += d; } };
+  }
+
+  it("records a pending 48-hour move with no plaintext location, and can cancel it", async () => {
+    const f = await live();
+    await f.settings.move(100);
+    expect(f.settings.status().status).toBe("pending");
+    expect(JSON.stringify(f.vault)).not.toContain("latitude");
+    await expect(f.settings.move(100)).rejects.toThrow(/Cancel the pending move/);
+    f.settings.cancel();
+    expect(f.settings.status().status).toBe("none");
+    expect((f.vault as { pendingZoneMove?: unknown }).pendingZoneMove).toBeUndefined();
+  });
+
+  it("is due after 48 hours but never auto-applies (completion needs the old zone and the new fix)", async () => {
+    const f = await live();
+    await f.settings.move(100);
+    f.advance(SHADE_ZONE_CHANGE_DELAY_MS);
+    expect(f.settings.status().status).toBe("due");
+    expect(f.settings.applyDue()).toBe(false);
+    await expect(f.settings.completeMove({
+      password: "wallet-test-password", shares: {}, newFix: { ...newZone, accuracyMeters: 10 }, testOnlyKdf: { N: 1024 },
+    })).rejects.toThrow();
   });
 });

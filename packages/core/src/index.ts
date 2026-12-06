@@ -90,6 +90,7 @@ export {
   type EncryptVaultV2Options,
   type EncryptedVaultAny,
   type EncryptedVaultV2,
+  reenrollDeviceShare,
   type VaultKeySplit,
   type VaultShareName,
   type VaultPayloadV2,
@@ -381,3 +382,18 @@ export {
   type ZoneChangeInvalidReason,
   type ZoneChangeState,
 } from "./zone-change.js";
+
+export {
+  SHADE_ZONE_MOVE_DELAY_MS,
+  SHADE_ZONE_MOVE_KIND,
+  cancelLiveZoneMove,
+  completeLiveZoneMove,
+  evaluateLiveZoneMove,
+  hasPendingZoneMoveField,
+  readPendingZoneMove,
+  requestLiveZoneMove,
+  type CompleteLiveZoneMoveInput,
+  type PendingZoneMove,
+  type ZoneMoveInvalidReason,
+  type ZoneMoveState,
+} from "./zone-move.js";

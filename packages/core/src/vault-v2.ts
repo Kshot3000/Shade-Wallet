@@ -76,6 +76,13 @@ export type VaultKeySplit = {
   salt: string;
   /** Names of the shares needed to open the vault, in canonical order. Always starts with "password". */
   shares: VaultShareName[];
+  /**
+   * Device-share recovery wrap (additive). Present when the vault has passkey, zone
+   * and device shares: the device share sealed under HKDF(password key, passkey or
+   * recovery share, zone share). Opening it needs password + recovery code + zone,
+   * so the recovery code stands in for BOTH the passkey and the device share.
+   */
+  deviceRecovery?: { nonce: string; ciphertext: string };
 };
 
 export type EncryptedVaultV2 = {
@@ -91,6 +98,8 @@ export type EncryptedVaultV2 = {
   secondFactor?: VaultSecondFactor;
   shadeZone?: EncryptedVaultV1["shadeZone"];
   pendingZoneChange?: unknown;
+  /** Pending live-zone move (see zone-move.ts). */
+  pendingZoneMove?: unknown;
 };
 
 /** Payload of a live-zone vault: v1 payload plus the exact zone (only ever inside the ciphertext). */
@@ -312,6 +321,28 @@ export function zoneSecretCandidates(fix: { latitude: number; longitude: number 
   return out;
 }
 
+function recoveryWrapKey(passwordKey: Uint8Array, passkey: Uint8Array, zone: Uint8Array, salt: Uint8Array, grid?: ZoneGrid): Uint8Array {
+  const ikm = new Uint8Array(SHARE_LENGTH * 3);
+  ikm.set(passwordKey, 0);
+  ikm.set(passkey, SHARE_LENGTH);
+  ikm.set(zone, SHARE_LENGTH * 2);
+  try {
+    return hkdf(sha256, ikm, salt, utf8ToBytes(INFO_PREFIX + "device-recovery" + gridInfo(grid)), 32);
+  } finally {
+    wipeBytes(ikm);
+  }
+}
+
+function wrapDeviceShare(passwordKey: Uint8Array, shares: VaultShares, salt: Uint8Array, grid?: ZoneGrid): { nonce: string; ciphertext: string } {
+  const wrapKey = recoveryWrapKey(passwordKey, shares.passkey!, shares.zone!, salt, grid);
+  const nonce = randomBytes(NONCE_LENGTH);
+  try {
+    return { nonce: toB64(nonce), ciphertext: toB64(gcm(wrapKey, nonce).encrypt(shares.device!)) };
+  } finally {
+    wipeBytes(wrapKey);
+  }
+}
+
 async function derivePasswordKey(password: string, salt: Uint8Array, params: ScryptParams): Promise<Uint8Array> {
   return scryptAsync(password, salt, { N: params.N, r: params.r, p: params.p, dkLen: params.dkLen });
 }
@@ -379,6 +410,9 @@ export async function encryptVaultV2(
     };
     if (options.secondFactor) {
       vault.secondFactor = { ...options.secondFactor, hkdfSalt: vault.keySplit.salt };
+    }
+    if (names.includes("passkey") && names.includes("zone") && names.includes("device")) {
+      vault.keySplit.deviceRecovery = wrapDeviceShare(passwordKey, shares, splitSalt, zoneGrid);
     }
     return vault;
   } finally {
@@ -506,4 +540,78 @@ export async function migrateVaultV1ToV2(
   if (vault.shadeZone && !options.zone) next.shadeZone = vault.shadeZone;
   if (vault.pendingZoneChange) next.pendingZoneChange = vault.pendingZoneChange;
   return next;
+}
+
+/**
+ * Recover the device share from the recovery wrap. Needs the password, the
+ * recovery code (passkey share) and the zone (candidates for live zones). Wrong
+ * inputs fail with the generic vault error. Wipe the result after use.
+ */
+async function unwrapDeviceShare(vault: EncryptedVaultV2, password: string, shares: VaultShares): Promise<Uint8Array> {
+  const wrap = vault.keySplit.deviceRecovery;
+  const grid = vault.keySplit.zoneGrid;
+  const zones = grid && shares.zoneCandidates?.length ? shares.zoneCandidates : shares.zone ? [shares.zone] : [];
+  if (!wrap || !shares.passkey || shares.passkey.length !== SHARE_LENGTH || zones.length === 0) {
+    throw new VaultError("Vault could not be opened.");
+  }
+  const { salt: saltB64, ...params } = vault.kdfParams;
+  const passwordKey = await derivePasswordKey(password, fromB64(saltB64), params);
+  try {
+    for (const zone of zones) {
+      const k = recoveryWrapKey(passwordKey, shares.passkey, zone, fromB64(vault.keySplit.salt), grid);
+      try {
+        return gcm(k, fromB64(wrap.nonce)).decrypt(fromB64(wrap.ciphertext));
+      } catch {
+        // try the next candidate
+      } finally {
+        wipeBytes(k);
+      }
+    }
+  } finally {
+    wipeBytes(passwordKey);
+  }
+  throw new VaultError("Vault could not be opened.");
+}
+
+/**
+ * Lost device share (new phone, Keystore reset): re-enroll a new one. Needs the
+ * password, the recovery code and the zone; nothing else is relaxed. The vault
+ * is re-sealed under the new device share with fresh salts. Returns the new
+ * vault and the envelope the host must persist. Honest trade-off: after this,
+ * the recovery code alone stands in for both the passkey and the device share.
+ */
+export async function reenrollDeviceShare(
+  vault: EncryptedVaultV2,
+  password: string,
+  shares: VaultShares,
+  provider: Pick<DeviceShareProvider, "enroll">,
+  options: { testOnlyKdf?: { N: number } } = {},
+): Promise<{ vault: EncryptedVaultV2; deviceShare: DeviceShareEnvelope; payload: VaultPayloadV2 }> {
+  if (!vault.keySplit.shares.includes("device") || !vault.keySplit.shares.includes("passkey") || !hasLiveZone(vault)) {
+    throw new VaultError("Vault could not be opened.");
+  }
+  const oldDevice = await unwrapDeviceShare(vault, password, shares);
+  let fresh: { share: Uint8Array; envelope: DeviceShareEnvelope } | undefined;
+  try {
+    const payload = await decryptVaultV2(vault, password, { ...shares, device: oldDevice });
+    if (!payload.shadeZone) throw new VaultError("Vault could not be opened.");
+    fresh = await provider.enroll();
+    const { zoneCandidates: _c, zone: _z, ...rest } = shares;
+    const next = await encryptVaultV2(payload.mnemonic, password, {
+      accountIndex: payload.accountIndex,
+      createdAt: new Date(payload.createdAt),
+      ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
+      shares: { ...rest, device: fresh.share },
+      zone: payload.shadeZone,
+      ...(vault.secondFactor
+        ? { secondFactor: { version: 1 as const, kind: vault.secondFactor.kind, credentialId: vault.secondFactor.credentialId, prfSalt: vault.secondFactor.prfSalt } }
+        : {}),
+    });
+    if (vault.pendingZoneChange) next.pendingZoneChange = vault.pendingZoneChange;
+    if (vault.pendingZoneMove) next.pendingZoneMove = vault.pendingZoneMove;
+    return { vault: next, deviceShare: fresh.envelope, payload };
+  } finally {
+    wipeBytes(oldDevice);
+    wipeBytes(fresh?.share);
+  }
 }
