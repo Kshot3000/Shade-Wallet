@@ -77,6 +77,12 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **GROK-SHADE-31** (`grok/shade-pq-audit`) — claimed by Grok swarm on
+  2026-12-06T01:25Z. Quantum+AI track (a)/(b), phone first:
+  `docs/PQ-AUDIT.md` mapping every primitive to quantum exposure and
+  mitigation, the real per-share strengths of the key split, plus a test
+  that fails if core imports a primitive the audit does not cover.
+  Docs + test only; no Android code Sol owns is touched.
 - **HERMES-SHADE-H12** (`hermes/shade-h12-local-node`) — claimed by Hermes
   on 2026-12-06T01:10Z (renamed from H6 after Victor's PR #128 took
   H6–H11). Windows desktop app runs its own Midnight node
