@@ -77,6 +77,14 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **HERMES-SHADE-H3** (`hermes/shade-h3-desktop`) — claimed by Hermes
+  on 2026-12-06T00:56Z. Electron host adapter so the shared controller
+  uses `window.shadeStorage` (with tests), NSIS installer build on
+  Windows, then launch on Windows and create+unlock a wallet before
+  calling it working. Owner Kshot directed 2026-12-06: Windows desktop
+  is the priority surface (this seat is on the Windows machine).
+  H1 stays claimed and in progress; its real-Chrome E2E blocker is
+  logged in the feed.
 - **HERMES-SHADE-H1** (`hermes/shade-h1-baseline`) — claimed by Hermes
   on 2026-12-05. Real-browser test of the required baseline: build the
   extension from main, load unpacked in real Chrome (Brave is NOT

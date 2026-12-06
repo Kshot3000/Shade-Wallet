@@ -28,6 +28,18 @@ What does **not** exist yet:
    dApp pairing is a separate later design; the desktop app does
    not offer dApp connect.
 
+## Windows GUI reference
+
+Open [the Windows wallet preview](../../design/windows-wallet/index.html) from
+a local checkout. It simulates the Shade Zone gate, password and passkey steps,
+Spend and Vault overview, and the pending 48-hour Zone move with cancellation.
+
+For renderer work, bind screen visibility to wallet controller state. Map
+storage calls to the existing preload bridge. Keep the password and passkey
+screens hidden until their preceding steps pass, and keep Spend and Vault
+hidden until the session is open. Treat this HTML as a layout and state
+reference. Its controls never request real location, funds, or credentials.
+
 ## Architecture
 
 - One wallet, two hosts: `packages/core` and the extension UI are

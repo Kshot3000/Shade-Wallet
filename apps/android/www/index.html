@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Shade Wallet</title>
   <link rel="stylesheet" href="shade.css">
 </head>
@@ -16,13 +16,56 @@
     </header>
     <section aria-labelledby="status">
       <h2 id="status">Wallet closed</h2>
-      <p>This Android build previews the shell. Wallet setup and unlock are unavailable.</p>
+      <p id="enrollment-status" role="status">Waiting for the Android wallet.</p>
       <ol>
         <li>Enter your Shade Zone to start Shade Mode.</li>
         <li>Enter your wallet password.</li>
         <li>Verify with a PRF-capable passkey.</li>
       </ol>
     </section>
-  </main>
+    <form id="enroll" hidden autocomplete="off">
+    <label>Setup mode <select id="mode" name="mode"><option value="create">Create</option><option value="import">Import</option></select></label>
+    <label id="import-phrase-label" hidden>Testnet recovery phrase <input type="password" name="mnemonic" spellcheck="false" autocapitalize="off"></label>
+    <label>Shade Zone radius (meters) <input type="number" name="radius" min="50" max="5000" value="100" required></label>
+    <label>Wallet password <input type="password" name="password" autocomplete="new-password" required></label>
+    <button type="submit">Set up Preview wallet</button>
+  </form>
+  <section id="recovery" hidden>
+    <h2>Save your recovery code</h2>
+    <p>This code is shown once. Keep it somewhere only you can access.</p>
+    <code id="recovery-code"></code>
+    <button type="button" id="dismiss-recovery">Done</button>
+  </section>
+  <button type="button" id="check-zone" hidden>Check Shade Zone</button>
+  <form id="unlock-password" hidden>
+    <label>Wallet password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit">Continue</button>
+  </form>
+  <form id="unlock-factor" hidden autocomplete="off">
+    <button type="button" id="use-passkey">Verify with passkey</button>
+    <label>Recovery code <input type="password" name="recovery" spellcheck="false" autocapitalize="off"></label>
+    <button type="submit" id="use-recovery">Use recovery code</button>
+  </form>
+  <section id="wallet-open" hidden>
+    <h2>Spend and Vault</h2>
+    <p>Midnight Preview testnet</p>
+    <h3>Shade Zone settings</h3>
+    <form id="zone-move">
+      <label>New radius (meters) <input name="radius" type="number" min="50" max="5000" value="100" required></label>
+      <button type="submit">Schedule move to current location</button>
+    </form>
+    <div id="zone-banner" hidden>
+      <p id="zone-message" role="status"></p>
+      <button type="button" id="cancel-zone">Cancel move</button>
+      <button type="button" id="apply-zone" hidden>Apply move and lock</button>
+    </div>
+    <h3>NFC anchor</h3>
+    <p>Optional. An NFC tag can support a passing location check. Static tag IDs can be copied.</p>
+    <button type="button" id="enroll-nfc">Register NFC tag</button>
+    <button type="button" id="check-nfc" hidden>Check NFC tag</button>
+    <button type="button" id="lock-wallet">Lock wallet</button>
+  </section>
+</main>
+<script type="module" src="enrollment.js"></script>
 </body>
 </html>
