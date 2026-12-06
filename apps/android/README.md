@@ -83,6 +83,16 @@ The banner shows when the 48-hour delay ends. After it ends, apply the move
 from an unlocked session to lock the wallet and enforce the new Zone. The
 banner also offers cancellation. Android does not accept Zone removal.
 
+## Register an optional NFC anchor
+
+From the unlocked wallet, register a readable NFC tag while inside the Shade
+Zone. The Android reader sends a salted hash, and hardware-backed storage
+wraps it before saving it in the Android vault record. Checking the tag needs
+a passing location check and biometric approval to compare the enrolled hash.
+A Zone move clears the old anchor. This is static NFC tag identification.
+Tags can be cloned or relayed, and this slice does not implement BLE or
+challenge-response.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in

@@ -1,4 +1,5 @@
-import { isEncryptedVault } from "@shade-wallet/core";
+import { decryptShadeZone, isEncryptedVault, readEncryptedShadeZone } from "@shade-wallet/core";
+import { androidNfcAnchor } from "./nfc-anchor.js";
 import type { PrfProvider } from "@shade-wallet/core";
 import type { AndroidWalletRecord } from "./enrollment.js";
 import { androidUnlock } from "./unlock.js";
@@ -18,14 +19,18 @@ export function showUnlock(
   persist: (record: AndroidWalletRecord) => void,
 ): void {
   const settings = androidZoneSettings(() => record.vault, vault => {
-    persist({ ...record, vault });
-    record.vault = vault;
+    const candidate = { ...record, vault };
+    if (vault.shadeZone !== record.vault.shadeZone) delete candidate.nfcAnchor;
+    persist(candidate);
+    Object.assign(record, { vault, nfcAnchor: candidate.nfcAnchor });
   });
+  const nfc = androidNfcAnchor();
   const unlock = androidUnlock(record, prf, undefined, mnemonic => settings.open(mnemonic));
   const zoneForm = document.querySelector<HTMLFormElement>("#zone-move")!;
   const banner = document.querySelector<HTMLElement>("#zone-banner")!;
   const zoneMessage = document.querySelector<HTMLElement>("#zone-message")!;
   const apply = document.querySelector<HTMLButtonElement>("#apply-zone")!;
+  const tagCheck = document.querySelector<HTMLButtonElement>("#check-nfc")!;
   const check = document.querySelector<HTMLButtonElement>("#check-zone")!;
   const password = document.querySelector<HTMLFormElement>("#unlock-password")!;
   const factor = document.querySelector<HTMLFormElement>("#unlock-factor")!;
@@ -46,6 +51,7 @@ export function showUnlock(
     passkey.disabled = working;
     recoveryButton.disabled = working;
     if (unlock.stage === "open") {
+      tagCheck.hidden = record.nfcAnchor === undefined;
       const state = settings.status();
       zoneForm.hidden = state.status !== "none";
       banner.hidden = state.status === "none";
@@ -116,6 +122,31 @@ export function showUnlock(
   });
   apply.addEventListener("click", () => {
     void run(async () => { if (settings.applyDue()) lock(); }, "Shade Zone moved.");
+  });
+  async function currentZone() {
+    if (unlock.stage !== "open") throw new Error("Unlock your wallet first.");
+    const zone = readEncryptedShadeZone(record.vault);
+    if (!zone) throw new Error("This wallet is missing a Shade Zone.");
+    return decryptShadeZone(zone);
+  }
+  function promptTap(): void {
+    status.textContent = "Hold your Android device near the NFC tag.";
+  }
+  document.querySelector("#enroll-nfc")!.addEventListener("click", () => {
+    void run(async () => {
+      const nfcAnchor = await nfc.enroll(await currentZone(), promptTap);
+      if (unlock.stage !== "open") throw new Error("Unlock again to register the tag.");
+      persist({ ...record, nfcAnchor });
+      record.nfcAnchor = nfcAnchor;
+    }, "NFC anchor saved for this Shade Zone.");
+  });
+  tagCheck.addEventListener("click", () => {
+    void run(async () => {
+      const zone = await currentZone();
+      if (!record.nfcAnchor || !await nfc.matches(zone, record.nfcAnchor, promptTap)) {
+        throw new Error("The NFC tag did not match your enrolled anchor.");
+      }
+    }, "NFC tag matched and corroborates your current location.");
   });
   document.querySelector("#lock-wallet")!.addEventListener("click", lock);
   window.setInterval(() => { if (!working && unlock.stage === "open") render(); }, 30_000);
