@@ -36,6 +36,21 @@
     <code id="recovery-code"></code>
     <button type="button" id="dismiss-recovery">Done</button>
   </section>
+  <button type="button" id="check-zone" hidden>Check Shade Zone</button>
+  <form id="unlock-password" hidden>
+    <label>Wallet password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit">Continue</button>
+  </form>
+  <form id="unlock-factor" hidden autocomplete="off">
+    <button type="button" id="use-passkey">Verify with passkey</button>
+    <label>Recovery code <input type="password" name="recovery" spellcheck="false" autocapitalize="off"></label>
+    <button type="submit" id="use-recovery">Use recovery code</button>
+  </form>
+  <section id="wallet-open" hidden>
+    <h2>Spend and Vault</h2>
+    <p>Midnight Preview testnet</p>
+    <button type="button" id="lock-wallet">Lock wallet</button>
+  </section>
 </main>
 <script type="module" src="enrollment.js"></script>
 </body>

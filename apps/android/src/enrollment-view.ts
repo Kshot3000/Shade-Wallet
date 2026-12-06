@@ -2,6 +2,8 @@ import { Capacitor } from "@capacitor/core";
 import { androidPrfProvider } from "./credential-manager.js";
 import { androidEnrollment, type EnrollmentStorage } from "./enrollment.js";
 
+import { readAndroidWallet, showUnlock } from "./unlock-view.js";
+
 declare const SHADE_ANDROID_RP_ID: string;
 
 const key = "shade-android-wallet-v1";
@@ -21,17 +23,19 @@ const mode = document.querySelector<HTMLSelectElement>("#mode")!;
 const submit = form.querySelector<HTMLButtonElement>("button")!;
 
 function configure(): void {
-  if (storage.hasWallet()) {
-    status.textContent = "Your Preview testnet wallet is enrolled and locked.";
-    return;
-  }
   if (Capacitor.getPlatform() !== "android") {
     status.textContent = "Wallet enrollment is available in the Android app.";
     return;
   }
   let enrollment: ReturnType<typeof androidEnrollment>;
   try {
-    enrollment = androidEnrollment(storage, androidPrfProvider(SHADE_ANDROID_RP_ID));
+    const prf = androidPrfProvider(SHADE_ANDROID_RP_ID);
+    const saved = localStorage.getItem(key);
+    if (saved !== null) {
+      showUnlock(readAndroidWallet(saved), prf);
+      return;
+    }
+    enrollment = androidEnrollment(storage, prf);
   } catch {
     status.textContent = "Android passkeys are not configured for this build.";
     return;
@@ -68,6 +72,7 @@ function configure(): void {
 document.querySelector("#dismiss-recovery")!.addEventListener("click", () => {
   recoveryOutput.textContent = "";
   recoveryPanel.hidden = true;
+  configure();
 });
 addEventListener("pagehide", () => {
   recoveryOutput.textContent = "";

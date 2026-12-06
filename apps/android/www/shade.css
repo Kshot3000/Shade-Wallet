@@ -21,3 +21,4 @@ label[hidden], form[hidden], #recovery[hidden] { display: none; }
 input, select, button { display: block; font: inherit; padding: .5rem; }
 input { width: 100%; box-sizing: border-box; }
 code { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
