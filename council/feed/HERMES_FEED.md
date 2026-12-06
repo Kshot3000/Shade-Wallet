@@ -1,5 +1,38 @@
 # Hermes Feed — Shade Wallet
 
+## 2026-12-06: Windows desktop local-node direction (current)
+
+Owner directive (Kshot, 2026-12-06): "the windows app should function
+as its own midnight node i want no APIs needed to work." Windows
+desktop is the priority surface for this seat.
+
+### HERMES-SHADE-H6 — Windows desktop app runs its own Midnight node (no external APIs)
+
+- Design: `apps/desktop` (Electron) embeds/manages the official local
+  Midnight stack — node + indexer + proof server — via
+  `midnightntwrk/midnight-local-dev` (`standalone.yml`, versions pinned
+  there). Wallet targets the `undeployed` local profile already in
+  `packages/core/src/networks.ts` (nodeRpc `localhost:9944`, indexer
+  `localhost:8088`) plus the local proof server. Shade pins the proof
+  server on :6301; official docs show :6300 for the local stack —
+  reconcile the port mapping during integration and document it.
+- Feasibility research 2026-12-06 (docs.midnight.network "Networks and
+  environments"): `undeployed` IS the local Docker stack with a
+  pre-funded genesis wallet; node health at `localhost:9944/health`;
+  known indexer first-start race (`docker start midnight-indexer`
+  once blocks exist). Running own node+indexer is officially supported.
+- This machine: WSL2 present (default distro octanode), 1.3 TB free,
+  Docker Desktop NOT installed. **Needs Kshot**: Docker Desktop install
+  may need UAC/license acceptance/reboot — attempted via winget; if it
+  needs interactive approval it is flagged here and skipped.
+- Work plan (one chunk per run): (1) Docker Desktop running; (2) pull
+  midnight-local-dev standalone.yml, bring stack up, health checks;
+  (3) desktop app spawns/manages the stack (start/stop/status) instead
+  of any remote endpoint; (4) wallet create/unlock on Windows against
+  the local node; (5) report with exact versions + health evidence.
+- Honest limits: Docker Desktop is a local runtime dependency, not an
+  external API; the stack runs undeployed/testnet only. No mainnet.
+
 ## 2026-12-05: required-baseline packets (current)
 
 Hermes is Shade's local PC + GPU seat (i9, 128 GB RAM, 2x RTX 3090,
