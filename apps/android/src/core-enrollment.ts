@@ -8,3 +8,8 @@ export { decryptShadeZone, readEncryptedShadeZone } from "../../../packages/core
 export { baselineStatus } from "../../../packages/core/src/baseline.js";
 export { decryptVault, isEncryptedVault } from "../../../packages/core/src/vault.js";
 export { decodeRecoveryCode, evaluatePrfShare } from "../../../packages/core/src/vault-2fa.js";
+
+export {
+  applyDueZoneChange, cancelZoneChange, deriveZoneChangeKey, evaluateZoneChange, hasPendingZoneChangeField,
+  requestZoneChange,
+} from "../../../packages/core/src/zone-change.js";

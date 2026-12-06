@@ -7,7 +7,12 @@ import type { AndroidWalletRecord } from "./enrollment.js";
 
 export type UnlockStage = "closed" | "password" | "second-factor" | "open";
 
-export function androidUnlock(record: AndroidWalletRecord, prf: PrfProvider, check = checkNativeZone) {
+export function androidUnlock(
+  record: AndroidWalletRecord,
+  prf: PrfProvider,
+  check = checkNativeZone,
+  onUnlocked: (mnemonic: string) => void = () => {},
+) {
   let stage: UnlockStage = "closed";
   let password: string | undefined;
   let busy = false;
@@ -69,9 +74,12 @@ export function androidUnlock(record: AndroidWalletRecord, prf: PrfProvider, che
           ? await evaluatePrfShare(record.vault, prf)
           : decodeRecoveryCode(recoveryCode);
         if (ticket !== generation) return;
-        await decryptVault(record.vault, submittedPassword, { secondFactorShare: share });
+        const payload = await decryptVault(record.vault, submittedPassword, { secondFactorShare: share });
         await requireZone();
-        if (ticket === generation) stage = "open";
+        if (ticket === generation) {
+          onUnlocked(payload.mnemonic);
+          stage = "open";
+        }
       } catch (error) {
         if (ticket === generation) lock();
         throw error;

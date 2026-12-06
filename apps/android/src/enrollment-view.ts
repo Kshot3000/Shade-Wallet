@@ -32,7 +32,7 @@ function configure(): void {
     const prf = androidPrfProvider(SHADE_ANDROID_RP_ID);
     const saved = localStorage.getItem(key);
     if (saved !== null) {
-      showUnlock(readAndroidWallet(saved), prf);
+      showUnlock(readAndroidWallet(saved), prf, record => localStorage.setItem(key, JSON.stringify(record)));
       return;
     }
     enrollment = androidEnrollment(storage, prf);
