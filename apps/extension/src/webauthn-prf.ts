@@ -104,3 +104,28 @@ export const browserPrfProvider: PrfProvider = {
     return share;
   },
 };
+
+export type PrfSupport = "supported" | "unsupported" | "unknown";
+
+/**
+ * Best-effort pre-check before create/import. Returns "unsupported" only
+ * when the browser says so plainly (no WebAuthn at all, or
+ * getClientCapabilities reports no PRF extension). "unknown" means we
+ * find out when the passkey is created, and create still refuses then.
+ */
+export async function browserPrfSupport(): Promise<PrfSupport> {
+  const pkc = (globalThis as { PublicKeyCredential?: unknown }).PublicKeyCredential as
+    | { getClientCapabilities?: () => Promise<Record<string, boolean | undefined>> }
+    | undefined;
+  if (!pkc || !navigator.credentials?.create) return "unsupported";
+  if (typeof pkc.getClientCapabilities !== "function") return "unknown";
+  try {
+    const caps = await pkc.getClientCapabilities();
+    const prf = caps["extension:prf"];
+    if (prf === true) return "supported";
+    if (prf === false) return "unsupported";
+    return "unknown";
+  } catch {
+    return "unknown";
+  }
+}

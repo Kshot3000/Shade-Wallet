@@ -28,7 +28,10 @@ packed `dist/` into headless Chromium (`--headless=new`) with
 `playwright-core`. It emulates geolocation (inside, outside, near the zone
 edge, permission denied) and uses the CDP WebAuthn virtual authenticator with
 the PRF extension, so the Shade Zone gate and passkey 2FA run against real
-browser APIs. It is slower than `npm test` and is not part of it.
+browser APIs. A second virtual authenticator without PRF (`hasPrf: false`)
+checks that create and import refuse plainly on a device without passkey PRF
+support, and a seeded older-format wallet checks that pre-baseline wallets
+still open. It is slower than `npm test` and is not part of it.
 
 One-time setup: `npx playwright-core install chromium` (or point
 `SHADE_E2E_CHROME` at a Chrome/Chromium binary). Testnet only; outbound HTTP(S)

@@ -34,7 +34,7 @@ development as an optional identity layer, not a required factor.
 | Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0), Shade Zone, and passkey 2FA. `connect('mainnet')` is refused. |
 | Cardano | Planned (preprod first). Design only — see the docs below. |
 | Bitcoin | Planned (signet first). Design only — see the docs below. |
-| Shade Zone + passkey 2FA | Required baseline for every wallet. Shipped on Preview (testnet); the running extension is still catching up from an opt-in prototype. Design: [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md), [`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md), this file. |
+| Shade Zone + passkey 2FA | Required baseline for every wallet. Shipped on Preview (testnet). The extension now requires all three (Shade Zone, password, PRF passkey) at create and import; a device without passkey PRF support cannot create a Shade wallet (no TOTP fallback). Older wallets made before this still open; the upgrade step for them is still to come. Design: [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md), [`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md), this file. |
 | Midnight Passport | In development. Optional extra only. |
 | Mainnet (any chain) | Gated until Phase 5 and an explicit owner opt-in **per chain**. |
 
@@ -72,8 +72,8 @@ clean, and what must be fixed before any public or live use.
   (no account). Default `npm test` stays offline; `npm run test:preview`
   runs the live indexer tests.
 - [`apps/extension`](apps/extension) — Manifest V3 popup (create / import /
-  backup-confirm / lock / unlock / auto-lock, opt-in Shade Zone and
-  passkey 2FA on Preview, Preview balance sync,
+  backup-confirm / lock / unlock / auto-lock, required Shade Zone and
+  passkey PRF 2FA at create and import on Preview, Preview balance sync,
   Send (unshielded tNIGHT, confirmation screen, mainnet refused), a DUST status panel (registration, spendable balance, generation progress), a Receive screen with a local QR and copy-address, and a DApp Connector). Sites see `window.midnight` (API
   4.1.0, rdns `dev.kshot.shade`). Connect opens an approval screen.
   Only Preview (testnet) is accepted; `connect('mainnet')` is refused

@@ -17,11 +17,11 @@ import {
   type ShadeZoneGateResult,
   type ShadeZoneGateReason,
   DEFAULT_NETWORK_ID,
-  createWallet,
   formatNetworkLabel,
-  importWallet,
+  generateWalletMnemonic,
   unlockWallet,
-  attachShadeZone,
+  encryptBaselineVault,
+  type BaselineLayer,
   applyDueZoneChange,
   cancelZoneChange,
   deriveZoneChangeKey,
@@ -42,9 +42,19 @@ import { type WalletStore } from "./storage.js";
 
 export const DEFAULT_AUTO_LOCK_MS = 15 * 60 * 1000;
 
+export const SHADE_ZONE_UNREMOVABLE_MESSAGE =
+  "The Shade Zone is part of the required baseline and cannot be removed. You can move it to a new spot (takes 48 hours, and you can cancel).";
+
+/** What create/import need: every Shade wallet has a Shade Zone and a PRF passkey. */
+export type NewWalletBaseline = {
+  shadeZone: ShadeZone;
+  prf: PrfProvider;
+};
+
 export type ShellScreen =
   | "welcome"
   | "create-password"
+  | "show-recovery"
   | "show-backup"
   | "confirm-backup"
   | "import"
@@ -134,8 +144,14 @@ export type ShellSnapshot = {
   shadeZoneGate: ShadeZoneGateResult | null;
   /** Pending Shade Zone change state (unlocked only; null while locked or no zone). */
   zoneChange: ZoneChangeState | null;
-  /** True when opt-in WebAuthn PRF 2FA is enabled on the stored vault. */
+  /** True when WebAuthn PRF 2FA is enabled on the stored vault. */
   hasSecondFactor: boolean;
+  /**
+   * Required baseline layers the stored vault is missing. Always empty for
+   * wallets created or imported by this build; non-empty only for an older
+   * wallet made before the baseline was required (it still opens).
+   */
+  missingBaseline: BaselineLayer[];
   /**
    * One-time recovery code, present only until the owner confirms they
    * saved it. Never persisted.
@@ -279,10 +295,22 @@ export class ExtensionWallet {
     this.#pendingRecoveryCode = null;
   }
 
-  async create(password: string, options: { shadeZone?: ShadeZone } = {}): Promise<void> {
-    const { vault, mnemonic } = await createWallet(password);
-    const stored = options.shadeZone ? await attachShadeZone(vault, options.shadeZone) : vault;
+  /**
+   * Create a new wallet with the required baseline: Shade Zone + password +
+   * passkey (WebAuthn PRF). All three are mandatory; there is no
+   * password-only wallet and no TOTP. If the authenticator has no PRF,
+   * nothing is stored. The recovery code is shown once (show-recovery),
+   * then the secret phrase backup.
+   */
+  async create(password: string, baseline: NewWalletBaseline): Promise<void> {
+    const mnemonic = generateWalletMnemonic();
+    const { vault: stored, recoveryCode } = await encryptBaselineVault(mnemonic, password, {
+      shadeZone: baseline?.shadeZone,
+      prf: baseline?.prf,
+    });
+    this.lock();
     await this.#persist(stored, false);
+    this.#pendingRecoveryCode = recoveryCode;
     this.#pendingMnemonic = mnemonic;
     this.#backupConfirmed = false;
     this.#hasVault = true;
@@ -319,14 +347,15 @@ export class ExtensionWallet {
     this.touch();
   }
 
-  async importFromMnemonic(
-    mnemonic: string,
-    password: string,
-    options: { shadeZone?: ShadeZone } = {},
-  ): Promise<void> {
-    const vault = await importWallet(mnemonic, password);
-    const stored = options.shadeZone ? await attachShadeZone(vault, options.shadeZone) : vault;
+  /** Import a phrase with the same required baseline as create(). */
+  async importFromMnemonic(mnemonic: string, password: string, baseline: NewWalletBaseline): Promise<void> {
+    const { vault: stored, recoveryCode } = await encryptBaselineVault(mnemonic, password, {
+      shadeZone: baseline?.shadeZone,
+      prf: baseline?.prf,
+    });
+    this.lock();
     await this.#persist(stored, true);
+    this.#pendingRecoveryCode = recoveryCode;
     this.#pendingMnemonic = null;
     this.#backupConfirmed = true;
     this.#hasVault = true;
@@ -439,6 +468,11 @@ export class ExtensionWallet {
   async requestZoneChange(zone: ShadeZone | null, delayMs?: number): Promise<ZoneChangeState> {
     this.checkAutoLock();
     if (!this.#session) throw new Error("Unlock the wallet first.");
+    if (zone === null) {
+      // The Shade Zone is part of the required baseline: it can be moved
+      // (with the 48-hour delay) but not removed.
+      throw new Error(SHADE_ZONE_UNREMOVABLE_MESSAGE);
+    }
     const record = await this.#store.read();
     if (!record) throw new Error("No vault is stored.");
     const key = deriveZoneChangeKey(this.#session.revealMnemonic());
@@ -787,6 +821,8 @@ export class ExtensionWallet {
     let screen: ShellScreen;
     if (!this.#hasVault && this.#pendingMnemonic === null) {
       screen = "welcome";
+    } else if (this.#pendingRecoveryCode !== null) {
+      screen = "show-recovery";
     } else if (this.#pendingMnemonic !== null && !this.#backupConfirmed) {
       screen = "show-backup";
     } else if (locked) {
@@ -835,6 +871,12 @@ export class ExtensionWallet {
       shadeZoneGate: this.#hasShadeZone ? this.#shadeZoneGate : null,
       zoneChange: locked || !this.#hasShadeZone ? null : this.#zoneChange,
       hasSecondFactor: this.#hasSecondFactor,
+      missingBaseline: this.#hasVault
+        ? [
+            ...(this.#hasShadeZone ? [] : (["shade-zone"] as BaselineLayer[])),
+            ...(this.#hasSecondFactor ? [] : (["passkey"] as BaselineLayer[])),
+          ]
+        : [],
       pendingRecoveryCode: this.#pendingRecoveryCode,
       note: this.#registeringDust
         ? sendNote(this.#dustRegisterStatus)

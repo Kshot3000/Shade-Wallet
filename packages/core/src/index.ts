@@ -81,6 +81,16 @@ export {
 } from "./vault-2fa.js";
 
 export {
+  PRF_REQUIRED_FOR_NEW_WALLET_MESSAGE,
+  SHADE_ZONE_REQUIRED_MESSAGE,
+  type BaselineLayer,
+  type BaselineStatus,
+  type BaselineVaultInput,
+  baselineStatus,
+  encryptBaselineVault,
+} from "./baseline.js";
+
+export {
   SHADE_ZONE_MIN_RADIUS_M,
   SHADE_ZONE_DEFAULT_RADIUS_M,
   SHADE_ZONE_MAX_RADIUS_M,

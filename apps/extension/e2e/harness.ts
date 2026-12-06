@@ -99,8 +99,15 @@ export interface VirtualAuthenticator {
   authenticatorId: string;
 }
 
-/** CDP WebAuthn virtual authenticator with the PRF (hmac-secret) extension. */
-export async function addPrfAuthenticator(context: BrowserContext, page: Page): Promise<VirtualAuthenticator> {
+/**
+ * CDP WebAuthn virtual authenticator. With the PRF (hmac-secret) extension
+ * by default; pass { prf: false } to simulate a device without passkey PRF.
+ */
+export async function addPrfAuthenticator(
+  context: BrowserContext,
+  page: Page,
+  options: { prf?: boolean } = {},
+): Promise<VirtualAuthenticator> {
   const cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable", { enableUI: false });
   const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
@@ -112,7 +119,7 @@ export async function addPrfAuthenticator(context: BrowserContext, page: Page): 
       hasUserVerification: true,
       isUserVerified: true,
       automaticPresenceSimulation: true,
-      hasPrf: true,
+      hasPrf: options.prf ?? true,
     },
   });
   return { cdp, authenticatorId };
@@ -120,4 +127,31 @@ export async function addPrfAuthenticator(context: BrowserContext, page: Page): 
 
 export async function removeAuthenticator(a: VirtualAuthenticator): Promise<void> {
   await a.cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId: a.authenticatorId });
+}
+
+/** All of chrome.storage.local for the extension, as JSON (for "nothing stored" checks). */
+export async function readExtensionStorage(page: Page): Promise<string> {
+  return page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const storage = (globalThis as unknown as {
+          chrome: { storage: { local: { get(keys: null, cb: (all: unknown) => void): void } } };
+        }).chrome.storage.local;
+        storage.get(null, (all) => resolve(JSON.stringify(all)));
+      }),
+  );
+}
+
+/** Replace chrome.storage.local with the given items (used to seed an older-format wallet). */
+export async function replaceExtensionStorage(page: Page, items: Record<string, unknown>): Promise<void> {
+  await page.evaluate(
+    (data) =>
+      new Promise<void>((resolve) => {
+        const storage = (globalThis as unknown as {
+          chrome: { storage: { local: { clear(cb: () => void): void; set(items: unknown, cb: () => void): void } } };
+        }).chrome.storage.local;
+        storage.clear(() => storage.set(data, () => resolve()));
+      }),
+    items,
+  );
 }
