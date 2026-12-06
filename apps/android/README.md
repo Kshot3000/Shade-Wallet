@@ -1,8 +1,7 @@
 # Shade Wallet for Android
 
 A crypto vault tied to a location you choose. This Android slice includes
-a Capacitor shell and a tested Shade Zone policy. The shell stays closed and
-does not interact with funds, collect location, or ask for credentials.
+a Capacitor shell, a tested Shade Zone policy, and Preview testnet enrollment.
 
 ## Debug build
 
@@ -15,6 +14,21 @@ Run these commands from the repository root:
 4. Open `apps/android/android` in Android Studio and build the debug APK, or
    run `gradlew.bat assembleDebug` from that directory on Windows. The APK is
    under `app/build/outputs/apk/debug/`.
+
+## Configure passkey enrollment
+
+Set the build environment variable SHADE_ANDROID_RP_ID to the authorized Shade
+passkey domain before running android:add or android:sync. The domain must
+publish Digital Asset Links authorizing the Android app and the public signing
+certificate fingerprint. A missing domain disables enrollment. A device that
+does not return 32 bytes of PRF output cannot enroll a wallet.
+
+The application checks precise location before invoking Credential Manager and
+again before committing the encrypted core vault. It wraps a separate random
+device share with the hardware Keystore. The recovery code is handed to the
+view once, cleared on dismissal or navigation, and excluded from storage.
+Wallet unlock and using the device share in a wallet operation are later work.
+Wi-Fi enrollment remains pending shared encrypted metadata storage.
 
 ## Shade Zone policy
 
@@ -31,7 +45,7 @@ be spoofed. Location is one required layer in the unlock sequence.
 The plugin asks for foreground precise location only. It uses the Android
 fused provider where available and GPS otherwise. It reports accuracy, elapsed
 fix age, the OS mock flag, and developer-options status to the scoring adapter.
-The current shell does not invoke the plugin.
+Enrollment invokes the plugin to select and confirm the Shade Zone.
 
 ## Wi-Fi anchor bridge
 

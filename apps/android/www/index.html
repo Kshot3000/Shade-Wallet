@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Shade Wallet</title>
   <link rel="stylesheet" href="shade.css">
 </head>
@@ -16,13 +16,27 @@
     </header>
     <section aria-labelledby="status">
       <h2 id="status">Wallet closed</h2>
-      <p>This Android build previews the shell. Wallet setup and unlock are unavailable.</p>
+      <p id="enrollment-status" role="status">Waiting for the Android wallet.</p>
       <ol>
         <li>Enter your Shade Zone to start Shade Mode.</li>
         <li>Enter your wallet password.</li>
         <li>Verify with a PRF-capable passkey.</li>
       </ol>
     </section>
-  </main>
+    <form id="enroll" hidden autocomplete="off">
+    <label>Setup mode <select id="mode" name="mode"><option value="create">Create</option><option value="import">Import</option></select></label>
+    <label id="import-phrase-label" hidden>Testnet recovery phrase <input type="password" name="mnemonic" spellcheck="false" autocapitalize="off"></label>
+    <label>Shade Zone radius (meters) <input type="number" name="radius" min="50" max="5000" value="100" required></label>
+    <label>Wallet password <input type="password" name="password" autocomplete="new-password" required></label>
+    <button type="submit">Set up Preview wallet</button>
+  </form>
+  <section id="recovery" hidden>
+    <h2>Save your recovery code</h2>
+    <p>This code is shown once. Keep it somewhere only you can access.</p>
+    <code id="recovery-code"></code>
+    <button type="button" id="dismiss-recovery">Done</button>
+  </section>
+</main>
+<script type="module" src="enrollment.js"></script>
 </body>
 </html>

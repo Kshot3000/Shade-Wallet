@@ -4,16 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "android:add": "cap add android && node scripts/install-native.mjs",
-    "android:sync": "cap sync android && node scripts/install-native.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "android:add": "node scripts/build-enrollment.mjs && cap add android && node scripts/install-native.mjs",
+    "android:sync": "node scripts/build-enrollment.mjs && cap sync android && node scripts/install-native.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "node scripts/build-enrollment.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
     "@capacitor/core": "7.6.11",
-    "@shade-wallet/core": "*"
+    "@shade-wallet/core": "*",
+    "buffer": "6.0.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.6.11"
+    "@capacitor/cli": "7.6.11",
+    "esbuild": "^0.28.2"
   }
 }
