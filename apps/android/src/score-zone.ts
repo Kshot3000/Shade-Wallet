@@ -4,6 +4,8 @@ type NativeFix = GeoFix & {
   provider: string;
   mocked: boolean;
   ageMillis: number;
+  fixElapsedMillis?: number;
+  fixWallMillis?: number;
 };
 
 export type ZoneEvidence = {
