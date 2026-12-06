@@ -15,16 +15,10 @@ body{background:radial-gradient(ellipse at 90% 16%,#1c2943,transparent 43%),#101
 header{background:#10131be8}.workspace{min-height:650px}aside{background:#121722b5}
 main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arrive .3s ease-out}
 @keyframes arrive{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.hero-shady{position:absolute;top:86px;right:30px;width:clamp(135px,27%,260px);aspect-ratio:1;z-index:-1;display:grid;place-items:center;border:1px solid #758dcf4d;border-radius:50%;background:radial-gradient(circle,#5471ad66,transparent 68%)}
-.hero-shady::before,.hero-shady::after{content:"";position:absolute;border:1px solid #7f9add42;border-radius:50%;inset:13%}.hero-shady::after{inset:25%}
-.hero-shady img{width:82%;z-index:1;filter:drop-shadow(0 14px 19px #070b15);animation:float 5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-7px)}}
 .zone-state{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:.82rem}
 .zone-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
 .zone-state[data-tone=blocked]{color:#ffb4a9}.zone-state[data-tone=ready]{color:#a9c2ff}
 #status{max-width:50ch}button:not(:disabled):hover{border-color:#a1b1d6}button.primary:hover{filter:brightness(1.07)}
-@media(max-width:1100px){.hero-shady{opacity:.26;right:10px}}
-@media(max-width:680px){.hero-shady{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 .shady-track{position:relative;overflow:hidden;min-height:100px;margin-top:24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,#171c27,#1e2943 55%,#171c27)}
 .shady-track::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;border-bottom:1px dashed #8fa7df55}
@@ -33,7 +27,6 @@ main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arriv
 .shady-track[data-mood=blocked]{background:linear-gradient(90deg,#241c27,#3b2637,#241c27)}
 .shady-track[data-mood=checking]{background:linear-gradient(90deg,#171c27,#283958,#171c27)}
 .shady-track[data-mood=open]{background:linear-gradient(90deg,#171c27,#263c39,#171c27)}
-.shady-track[data-paused=true] img,body[data-shady-paused=true] .hero-shady img{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#shady-motion{display:none}.shady-track img{left:calc(50% - var(--size) / 2);transform:none}}
 :root{--line:#262533;--sub:#b3b0c0;--green:#c4f895;background:#07070a}
 body{background:radial-gradient(ellipse at 78% 11%,#171323 0,transparent 37%),#07070a}
@@ -41,8 +34,6 @@ header,footer{background:#0a090e}aside{background:#0b0a10}
 .card{background:#100f17;box-shadow:0 20px 50px #0007}
 button,input,select{background:#15141e}
 button.primary{background:var(--green)}
-.hero-shady{background:radial-gradient(circle,#392c55b3,transparent 70%);border-color:#7968a54a}
-.hero-shady::before,.hero-shady::after{border-color:#7968a53b}
 .shady-track{background:linear-gradient(100deg,#0d0c13,#171121 55%,#0d0c13)}
 .shady-track[data-mood=blocked]{background:linear-gradient(100deg,#120b12,#31171f,#120b12)}
 .shady-track[data-mood=checking]{background:linear-gradient(100deg,#0d0c15,#1d1935,#0d0c15)}
@@ -59,6 +50,30 @@ button.primary{background:var(--green)}
 @keyframes flap{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
 body[data-shady-paused=true] .atmosphere::before,body[data-shady-paused=true] .flight,body[data-shady-paused=true] .flight::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.atmosphere::before,.flight,.flight::before{animation:none!important}}
+.vault-scene{position:absolute;inset:0;overflow:hidden;z-index:-3;pointer-events:none;background:#07060a}
+.vault-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:66% center;transform:scale(1.012);animation:vault-drift 28s ease-in-out infinite alternate}
+.vault-scene::before,.vault-scene::after{content:"";position:absolute;inset:0}
+.vault-scene::before{z-index:1;background:
+  radial-gradient(ellipse 24% 31% at 74% 51%,#91bcff37 0,transparent 78%),
+  radial-gradient(circle at 79% 44%,#ccc5ff88 0 1px,transparent 2px),
+  radial-gradient(circle at 66% 57%,#a3bcff88 0 1px,transparent 2px),
+  radial-gradient(circle at 81% 63%,#d8bdff88 0 1px,transparent 2px);
+  animation:vault-light 7s ease-in-out infinite alternate}
+.vault-scene::after{z-index:2;background:linear-gradient(90deg,#07060af5 0%,#07060acc 34%,#07060a3b 60%,#07060a08 84%),linear-gradient(0deg,#07060acc,transparent 23%)}
+@keyframes vault-drift{to{transform:scale(1.045) translate(-.35%,.25%)}}
+@keyframes vault-light{from{opacity:.4;transform:translateY(4px)}to{opacity:.92;transform:translateY(-4px)}}
+.shady-track[data-paused=true] img,body[data-shady-paused=true] .vault-scene img,body[data-shady-paused=true] .vault-scene::before{animation-play-state:paused}
+@media(max-width:680px){.vault-scene img{object-position:72% center}.vault-scene::after{background:linear-gradient(90deg,#07060ad9,#07060a66),linear-gradient(0deg,#07060ac9,transparent 32%)}}
+@media(prefers-reduced-motion:reduce){.vault-scene img,.vault-scene::before{animation:none!important}}
+main{min-width:0}
+@media(max-width:680px){.workspace{grid-template-columns:minmax(0,1fr)}}
+.vault-mist{position:absolute;z-index:1;bottom:-14%;left:-26%;width:150%;height:55%;opacity:.62;filter:blur(22px);mix-blend-mode:screen;
+  background:radial-gradient(ellipse 24% 14% at 27% 51%,#8370b272,transparent 78%),radial-gradient(ellipse 33% 20% at 55% 69%,#473b734f,transparent 83%),radial-gradient(ellipse 19% 17% at 75% 54%,#7799db50,transparent 81%);
+  animation:drift-mist 17s ease-in-out infinite alternate}
+.vault-mist.second{opacity:.43;bottom:-3%;left:-8%;transform:scaleY(.8);animation:drift-mist 26s ease-in-out -13s infinite alternate-reverse}
+@keyframes drift-mist{0%{transform:translate(-7%,9%) scale(.96,.83)}55%{transform:translate(3%,-4%) scale(1.06,.95)}100%{transform:translate(10%,-13%) scale(1.12,1.2)}}
+body[data-shady-paused=true] .vault-mist{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.vault-mist{animation:none!important}}
 </style>
 </head>
 <body>
@@ -66,13 +81,13 @@ body[data-shady-paused=true] .atmosphere::before,body[data-shady-paused=true] .f
 <div class="workspace">
 <aside aria-label="Wallet navigation"><img src="../shady.png" alt="Shady"><button id="overview" hidden>Overview</button><button id="settings" hidden>Shade Zone settings</button><button id="lock" hidden>Lock wallet</button></aside>
 <main>
+<div class="vault-scene" aria-hidden="true"><img src="vault-background.png" alt=""><i class="vault-mist"></i><i class="vault-mist second"></i></div>
 <div class="atmosphere" aria-hidden="true">
   <i class="flight crow" style="--x:72%;--y:4%;--w:46px;--speed:23s;--delay:-5s;--wing:.52s"></i>
   <i class="flight crow" style="--x:86%;--y:12%;--w:32px;--speed:27s;--delay:-12s;--wing:.68s"></i>
   <i class="flight bat" style="--x:63%;--y:22%;--w:31px;--speed:17s;--delay:-3s;--wing:.25s"></i>
   <i class="flight bat" style="--x:93%;--y:32%;--w:23px;--speed:19s;--delay:-7s;--wing:.31s"></i>
 </div>
-<div class="hero-shady" aria-hidden="true"><img src="../shady.png" alt=""></div>
 <div class="label">Location Vault</div>
 <h1 id="title" tabindex="-1">Your wallet is locked</h1>
 <p id="status" role="status">Check your location to enter Shade Mode. Your Spend wallet and Vault open together.</p>
@@ -85,7 +100,7 @@ body[data-shady-paused=true] .atmosphere::before,body[data-shady-paused=true] .f
 <div class="shady-track" id="shady-track" data-mood="idle" aria-hidden="true"><img src="../shady.png" alt=""></div>
 </main>
 </div>
-<footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label><button id="shady-motion" type="button" aria-pressed="false">Pause Shady</button></footer>
+<footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label><button id="shady-motion" type="button" aria-pressed="false">Pause animation</button></footer>
 <script>
 const get = id => document.getElementById(id);
 const scenario = get('scenario');
@@ -133,7 +148,7 @@ get('shady-motion').onclick = () => {
   const button = get('shady-motion');
   const paused = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(paused));
-  button.textContent = paused ? 'Resume Shady' : 'Pause Shady';
+  button.textContent = paused ? 'Resume animation' : 'Pause animation';
   get('shady-track').dataset.paused = String(paused);
   document.body.dataset.shadyPaused = String(paused);
 };
