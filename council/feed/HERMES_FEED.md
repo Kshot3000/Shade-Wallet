@@ -125,9 +125,17 @@ order, out-of-zone refusal, zone move banner + cancel, NFC tag scan.
 > `createWalletStore()` host detection, desktop `VAULT_KEY` realigned,
 > +9 tests. Gate: 245/245 unit (39 files), typecheck 0, build:extension 0,
 > e2e unchanged from baseline (2 failed/29 skipped, pre-existing Chrome
-> MV3 service-worker env blocker). NOT working yet: NSIS installer build
-> and real Windows create+unlock remain. Also landed: Sol's PR #130/#131
+> MV3 service-worker env blocker). Also landed: Sol's PR #130/#131
 > design reference merged (`2d0b12a`).
+>
+> **Hermes progress (2026-12-06, NSIS build):** installer built successfully —
+> "Shade Wallet Setup 0.0.0.exe" (88 MB) at `apps/desktop/release/`. Build
+> tooling committed (`c94ca3e`): `stage-ui.mjs` script, electron allowScripts,
+> `.gitignore` for release/. Workaround for winCodeSign symlink privilege
+> issue: extracted manually with `tar --exclude='darwin/*'` (macOS dylibs
+> never used on Windows). Gate: 245/245 unit, typecheck 0, build:extension 0,
+> dist:win 0. NOT working yet: real Windows launch + create+unlock flow
+> remain.
 
 ### HERMES-SHADE-H4 — Local-model security review of packages/core (lower priority)
 
