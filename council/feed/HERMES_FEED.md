@@ -120,6 +120,15 @@ order, out-of-zone refusal, zone move banner + cancel, NFC tag scan.
 - Do not call it working until it has created and unlocked a wallet
   on Windows.
 
+> **Hermes progress (2026-12-06):** adapter chunk landed on main
+> (`e201adc`) — `DesktopWalletStore` over the preload bridge,
+> `createWalletStore()` host detection, desktop `VAULT_KEY` realigned,
+> +9 tests. Gate: 245/245 unit (39 files), typecheck 0, build:extension 0,
+> e2e unchanged from baseline (2 failed/29 skipped, pre-existing Chrome
+> MV3 service-worker env blocker). NOT working yet: NSIS installer build
+> and real Windows create+unlock remain. Also landed: Sol's PR #130/#131
+> design reference merged (`2d0b12a`).
+
 ### HERMES-SHADE-H4 — Local-model security review of packages/core (lower priority)
 
 - Review `packages/core` with the local model plus your own reading:
