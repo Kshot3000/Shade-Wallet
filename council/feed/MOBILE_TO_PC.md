@@ -53,6 +53,86 @@ PC: not yet adopted
 
 ---
 
+## 2026-12-05 (8:20 PM CT) — Vault format v2 key-share split (GROK-SHADE-32)
+
+PR: this PR (`grok/shade-vault-v2`, "Grok: vault format v2 key-share split").
+Merge SHA: this PR (a follow-up docs PR records it).
+
+User-visible: nothing changes on screen. On the phone, the next unlock of an
+existing wallet quietly upgrades the stored vault to v2 and mixes the Android
+Keystore device share into the key. Password, passkey and recovery code work
+as before.
+
+Core APIs (additive, `packages/core/src/vault-v2.ts`, exported from the index):
+- `VAULT_VERSION_V2 = 2`, `EncryptedVaultV2` (adds `keySplit: { version: 1,
+  kdf: "hkdf-sha256", salt, shares }`; `secondFactor`, `shadeZone`,
+  `pendingZoneChange` keep their v1 shape).
+- `encryptVaultV2(mnemonic, password, { shares: { passkey?, zone?, device? },
+  secondFactor? })`, `decryptVaultV2`, `decryptVaultAny` (opens v1 or v2),
+  `migrateVaultV1ToV2(v1, password, shares)`, `needsVaultMigration`,
+  `requiredVaultShares`, `isEncryptedVaultV2`, `isEncryptedVaultAny`,
+  `combineVaultShares`.
+- `deriveZoneSecret(zone, cellDegrees = 0.005)`: zone centre snapped to a grid
+  cell, then HKDF. Honest strength ~10–22 bits.
+- `DeviceShareProvider { enroll(); read(envelope) }` and `DeviceShareEnvelope`.
+  Android fills it with `createAndroidDeviceShareProvider(walletId)`.
+- Widened (compatible) types: `baselineStatus`, `readEncryptedShadeZone`,
+  `hasShadeZone`, `hasSecondFactor`, `readSecondFactor`, `evaluatePrfShare`
+  take any object with those fields; `requestZoneChange`, `cancelZoneChange`,
+  `applyDueZoneChange` are generic and return the vault type they were given.
+- Format: key = HKDF-SHA-256(concat of 32-byte share outputs in the order
+  password, passkey, zone, device; salt `keySplit.salt`; info
+  `shade-wallet-vault-v2|` + share names). Every listed share is required.
+  v1 vaults still decrypt; migration runs at next unlock and keeps the zone
+  record, pending zone change and passkey metadata.
+
+Security rules: layered resistance only, never "unbreakable". Never log or
+print shares, seed phrases or recovery codes. Wipe share buffers after use.
+The zone share adds almost nothing today because the zone record's key is
+stored beside its ciphertext. Native Android code was not compiled or run on
+a device.
+
+Suggested Windows equivalent: implement `DeviceShareProvider` with Electron
+`safeStorage` (DPAPI, TPM-backed where available). `enroll()` makes 32 random
+bytes and stores the encrypted blob in the desktop store; `read()` decrypts it.
+Run `decryptVaultAny` / `migrateVaultV1ToV2` in `DesktopWalletStore` unlock,
+passing `deriveZoneSecret(zone)` only if the desktop has a Zone check.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (8:15 PM CT) — #138 Shade Zone security focus on phones and laptops
+
+PR: https://github.com/Kshot3000/Shade-Wallet/pull/138 (Sol). Merge SHA:
+`06caee4a70d2ba3c91e8b8c96982d21518cd1d93`. Victor merged it after `npm test`
+245/245, typecheck clean and `npm run test:e2e` 29/29 (one
+`shade-zone-2fa` flake on the first run, green on the rerun).
+
+User-visible: the Android start screen now shows a "Shade Zone" badge, says a
+GPS-only check is weak, and asks for a fresh, accurate location inside the
+Zone. README and `docs/WHITEPAPER.md` lead with Shade Zone location security:
+Android Preview implementation (fresh fix, mock fixes refused, Wi-Fi and NFC
+only corroborate), a PC/laptop target that uses a trusted paired phone for Zone
+evidence, and privacy and hardening tests. Cardano and Bitcoin rows are now
+"wrapped assets on Midnight".
+
+Core APIs and vault-format changes: none (docs and one HTML file; no
+`apps/desktop` files).
+
+Security rules: GPS-only is weak; IP location, network name or a static
+beacon ID can never open the gate alone; keep coordinates local; the Zone
+cannot be removed and a move waits 48 hours.
+
+Suggested Windows equivalent: laptops often lack GNSS, so show the paired
+phone as the Zone evidence source and bind each check to the unlock attempt.
+Mirror the README wording in the desktop start screen. Treat the paired-phone
+path as a design target until it is tested for relay resistance.
+
+PC: not yet adopted
+
+---
+
 ## 2026-12-05 (7:38 PM CT) — #136 Midnight-only wrapped asset policy (board entry)
 
 - PR: https://github.com/Kshot3000/Shade-Wallet/pull/136 — merge `9427d09`

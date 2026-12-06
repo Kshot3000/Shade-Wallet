@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { type DeviceKeystore, getDeviceShare, unwrapDeviceShare, wrapDeviceShare } from "../src/device-keystore.js";
+import { type DeviceKeystore, createAndroidDeviceShareProvider, getDeviceShare, unwrapDeviceShare, wrapDeviceShare } from "../src/device-keystore.js";
 
 const walletId = "a".repeat(32);
 const share = new Uint8Array(32).fill(23);
@@ -58,5 +58,17 @@ describe("vault v2 device share access", () => {
     await expect(getDeviceShare(walletId, envelope, { getDeviceShare: async () => { throw error; } }))
       .rejects.toBe(error);
     expect(plugin.wrap).not.toHaveBeenCalled();
+  });
+});
+
+describe("Android DeviceShareProvider for vault v2", () => {
+  it("enroll wraps a fresh 32-byte share and read returns the unwrapped share", async () => {
+    const plugin = bridge();
+    const provider = createAndroidDeviceShareProvider(walletId, plugin);
+    const enrolled = await provider.enroll();
+    expect(enrolled.share).toHaveLength(32);
+    expect(enrolled.envelope).toEqual(envelope);
+    expect(await provider.read(envelope)).toEqual(share);
+    expect(plugin.getDeviceShare).toHaveBeenCalledWith({ walletId, iv: envelope.iv, ciphertext: envelope.ciphertext });
   });
 });

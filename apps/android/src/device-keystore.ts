@@ -1,4 +1,5 @@
 import { registerPlugin } from "@capacitor/core";
+import type { DeviceShareProvider } from "@shade-wallet/core";
 
 export type DeviceShareEnvelope = { version: 1; iv: string; ciphertext: string };
 type WrappedShare = Omit<DeviceShareEnvelope, "version">;
@@ -67,4 +68,28 @@ export function getDeviceShare(
   plugin: Pick<DeviceKeystore, "getDeviceShare"> = keystore,
 ): Promise<Uint8Array> {
   return readDeviceShare(walletId, envelope, options => plugin.getDeviceShare(options));
+}
+
+/**
+ * Android Keystore implementation of core's DeviceShareProvider, for the
+ * vault v2 device slot. enroll() makes a random 32-byte share and wraps it
+ * with the Keystore; read() unwraps it after native per-operation auth.
+ * Native code is not exercised by unit tests (no JDK/SDK on CI hosts).
+ */
+export function createAndroidDeviceShareProvider(
+  walletId: string,
+  plugin: Pick<DeviceKeystore, "wrap" | "getDeviceShare"> = keystore,
+): DeviceShareProvider {
+  return {
+    async enroll() {
+      const share = crypto.getRandomValues(new Uint8Array(32));
+      try {
+        const envelope = await wrapDeviceShare(walletId, share, plugin);
+        return { share: new Uint8Array(share), envelope };
+      } finally {
+        share.fill(0);
+      }
+    },
+    read: envelope => getDeviceShare(walletId, envelope, plugin),
+  };
 }

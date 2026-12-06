@@ -1,30 +1,42 @@
 import {
-  baselineStatus, decodeRecoveryCode, decryptShadeZone, decryptVault,
-  evaluatePrfShare, readEncryptedShadeZone, wipeBytes, type PrfProvider,
+  baselineStatus, decodeRecoveryCode, decryptShadeZone, decryptVaultAny, deriveZoneSecret,
+  evaluatePrfShare, migrateVaultV1ToV2, needsVaultMigration, readEncryptedShadeZone, requiredVaultShares,
+  wipeBytes, type DeviceShareProvider, type EncryptedVaultV2, type PrfProvider, type ShadeZone, type VaultShares,
 } from "@shade-wallet/core";
 import { checkNativeZone } from "./native-location.js";
 import type { AndroidWalletRecord } from "./enrollment.js";
 
 export type UnlockStage = "closed" | "password" | "second-factor" | "open";
 
+export type AndroidUnlockOptions = {
+  /** Reads the Keystore device share (record.deviceShare). Enables v2 vaults and v1 to v2 migration. */
+  device?: Pick<DeviceShareProvider, "read">;
+  /** Called with the migrated v2 vault after a successful unlock so the caller can persist it. */
+  onVaultUpgraded?: (vault: EncryptedVaultV2) => void;
+  /** Tests only. */
+  testOnlyKdf?: { N: number };
+};
+
 export function androidUnlock(
   record: AndroidWalletRecord,
   prf: PrfProvider,
   check = checkNativeZone,
   onUnlocked: (mnemonic: string) => void = () => {},
+  options: AndroidUnlockOptions = {},
 ) {
   let stage: UnlockStage = "closed";
   let password: string | undefined;
   let busy = false;
   let generation = 0;
 
-  async function requireZone(): Promise<void> {
+  async function requireZone(): Promise<ShadeZone> {
     const zone = readEncryptedShadeZone(record.vault);
     if (!zone || !baselineStatus(record.vault).complete) {
       throw new Error("This wallet is missing a required Shade baseline layer.");
     }
-    const decision = await check(await decryptShadeZone(zone));
-    if (decision.allowed) return;
+    const shadeZone = await decryptShadeZone(zone);
+    const decision = await check(shadeZone);
+    if (decision.allowed) return shadeZone;
     switch (decision.reason) {
       case "mock-location":
         throw new Error("Mock location detected. The wallet stays locked.");
@@ -67,14 +79,42 @@ export function androidUnlock(
       const ticket = generation;
       busy = true;
       let share: Uint8Array | undefined;
+      let zoneSecret: Uint8Array | undefined;
+      let deviceShare: Uint8Array | undefined;
       try {
-        await requireZone();
+        const zone = await requireZone();
         if (ticket !== generation) return;
         share = recoveryCode === undefined
           ? await evaluatePrfShare(record.vault, prf)
           : decodeRecoveryCode(recoveryCode);
         if (ticket !== generation) return;
-        const payload = await decryptVault(record.vault, submittedPassword, { secondFactorShare: share });
+        const shares: VaultShares = { passkey: share };
+        const needs = requiredVaultShares(record.vault);
+        if (needs.includes("zone") || (options.device && needsVaultMigration(record.vault))) {
+          zoneSecret = deriveZoneSecret(zone);
+          shares.zone = zoneSecret;
+        }
+        if (options.device && (needs.includes("device") || needsVaultMigration(record.vault))) {
+          deviceShare = await options.device.read(record.deviceShare);
+          shares.device = deviceShare;
+        }
+        if (ticket !== generation) return;
+        // A v1 vault opens with the password and passkey only; zone and device shares are for v2.
+        const payload = await decryptVaultAny(
+          record.vault,
+          submittedPassword,
+          needsVaultMigration(record.vault) ? { passkey: share } : shares,
+        );
+        if (options.device && options.onVaultUpgraded && needsVaultMigration(record.vault)) {
+          try {
+            const upgraded = await migrateVaultV1ToV2(record.vault, submittedPassword, shares, {
+              ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
+            });
+            if (ticket === generation) options.onVaultUpgraded(upgraded);
+          } catch {
+            // Migration is best-effort; the v1 vault stays valid and is retried on the next unlock.
+          }
+        }
         await requireZone();
         if (ticket === generation) {
           onUnlocked(payload.mnemonic);
@@ -85,6 +125,8 @@ export function androidUnlock(
         throw error;
       } finally {
         wipeBytes(share);
+        wipeBytes(zoneSecret);
+        wipeBytes(deviceShare);
         busy = false;
       }
     },

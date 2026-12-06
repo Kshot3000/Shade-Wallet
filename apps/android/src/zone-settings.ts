@@ -1,12 +1,12 @@
 import {
   applyDueZoneChange, cancelZoneChange, deriveZoneChangeKey, evaluateZoneChange, hasPendingZoneChangeField,
-  requestZoneChange, wipeBytes, type EncryptedVaultV1,
+  requestZoneChange, wipeBytes, type EncryptedVaultAny,
 } from "@shade-wallet/core";
 import { captureNativeZone } from "./native-location.js";
 
-export function androidZoneSettings(
-  read: () => EncryptedVaultV1,
-  save: (vault: EncryptedVaultV1) => void,
+export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVaultAny>(
+  read: () => V,
+  save: (vault: V) => void,
   capture = captureNativeZone,
   now = Date.now,
 ) {

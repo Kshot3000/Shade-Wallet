@@ -1,14 +1,15 @@
 import { androidInactivityLock, watchAndroidBackground } from "./phone-security.js";
-import { decryptShadeZone, isEncryptedVault, readEncryptedShadeZone } from "@shade-wallet/core";
+import { decryptShadeZone, isEncryptedVaultAny, readEncryptedShadeZone } from "@shade-wallet/core";
 import { androidNfcAnchor } from "./nfc-anchor.js";
 import type { PrfProvider } from "@shade-wallet/core";
 import type { AndroidWalletRecord } from "./enrollment.js";
 import { androidUnlock } from "./unlock.js";
+import { createAndroidDeviceShareProvider } from "./device-keystore.js";
 import { androidZoneSettings } from "./zone-settings.js";
 
 export function readAndroidWallet(raw: string): AndroidWalletRecord {
   const record = JSON.parse(raw);
-  if (record?.version !== 1 || record.network !== "preview" || !isEncryptedVault(record.vault)) {
+  if (record?.version !== 1 || record.network !== "preview" || !isEncryptedVaultAny(record.vault)) {
     throw new Error("This is not a valid Android Preview testnet wallet.");
   }
   return record;
@@ -26,7 +27,13 @@ export function showUnlock(
     Object.assign(record, { vault, nfcAnchor: candidate.nfcAnchor });
   });
   const nfc = androidNfcAnchor();
-  const unlock = androidUnlock(record, prf, undefined, mnemonic => settings.open(mnemonic));
+  const unlock = androidUnlock(record, prf, undefined, mnemonic => settings.open(mnemonic), {
+    device: createAndroidDeviceShareProvider(record.walletId),
+    onVaultUpgraded: vault => {
+      persist({ ...record, vault });
+      Object.assign(record, { vault });
+    },
+  });
   const zoneForm = document.querySelector<HTMLFormElement>("#zone-move")!;
   const banner = document.querySelector<HTMLElement>("#zone-banner")!;
   const zoneMessage = document.querySelector<HTMLElement>("#zone-message")!;

@@ -1,7 +1,7 @@
 import { VaultError } from "./errors.js";
 import { normalizeMnemonic, wipeBytes } from "./mnemonic.js";
 import { assertShadeZone, attachShadeZone, hasShadeZone, type ShadeZone } from "./shade-zone.js";
-import { MIN_PASSWORD_LENGTH, type EncryptVaultOptions, type EncryptedVaultV1, encryptVault, hasSecondFactor } from "./vault.js";
+import { MIN_PASSWORD_LENGTH, type EncryptVaultOptions, type EncryptedVaultV1, type VaultSecondFactor, encryptVault, hasSecondFactor } from "./vault.js";
 import { PRF_UNAVAILABLE_MESSAGE, encodeRecoveryCode, type PrfProvider } from "./vault-2fa.js";
 
 /**
@@ -33,7 +33,7 @@ export type BaselineStatus = {
  * baseline was required may be missing the Shade Zone or the passkey; it
  * still opens with what it has (the upgrade prompt is a later change).
  */
-export function baselineStatus(vault: EncryptedVaultV1): BaselineStatus {
+export function baselineStatus(vault: { shadeZone?: unknown; secondFactor?: VaultSecondFactor }): BaselineStatus {
   const shadeZone = hasShadeZone(vault);
   const passkey = hasSecondFactor(vault);
   const missing: BaselineLayer[] = [];
