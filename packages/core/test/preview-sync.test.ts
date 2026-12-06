@@ -156,3 +156,36 @@ describe("readPreviewChainHead", () => {
     expect(calls[1]).toContain("rpc.preview.midnight.network");
   });
 });
+
+describe("local Preview node transport", () => {
+  it("routes sync, submission, and proving to loopback without changing the chain", () => {
+    const config = buildPreviewSyncConfig({ connection: "local-node" });
+    expect(config.networkId).toBe("preview");
+    expect(config.kind).toBe("testnet");
+    expect(config.indexerClientConnection).toEqual({
+      indexerHttpUrl: "http://127.0.0.1:8088/api/v4/graphql",
+      indexerWsUrl: "ws://127.0.0.1:8088/api/v4/graphql/ws",
+    });
+    expect(config.relayURL.hostname).toBe("127.0.0.1");
+    expect(config.nodeClientConnection.nodeURL).toBe("ws://127.0.0.1:9944");
+    expect(config.provingServerUrl.hostname).toBe("127.0.0.1");
+  });
+
+  it("refuses a proof-server override in local-node mode", () => {
+    expect(() => buildPreviewSyncConfig({
+      connection: "local-node", proofServerUrl: "https://prover.example:6301",
+    })).toThrow(/loopback proof server/);
+  });
+
+  it("does not fall back to a public indexer when the local indexer fails", async () => {
+    const requested: string[] = [];
+    await expect(readPreviewChainHead({
+      connection: "local-node",
+      fetch: async url => {
+        requested.push(url);
+        return { ok: false, status: 503, text: async () => "" };
+      },
+    })).rejects.toThrow(/503/);
+    expect(requested).toEqual(["http://127.0.0.1:8088/api/v4/graphql"]);
+  });
+});

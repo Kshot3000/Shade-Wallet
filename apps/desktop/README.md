@@ -41,6 +41,34 @@ What does **not** exist yet:
 - Same rules as everywhere in Shade: Preview (testnet) only until
   Kyle's mainnet decision, and mainnet gating applies identically.
 
+## Self-hosted Midnight Preview
+
+The desktop target is a local stack with no hosted wallet APIs or API keys.
+Run a Midnight Preview archive node, a standalone indexer, and a proof server
+on the same PC. The node needs a locally synced Cardano Preview node and
+Cardano-db-sync with TLS-enabled PostgreSQL. Run these Linux services on
+Windows through WSL 2 or a supported Linux container runtime. The nodes
+still need peer connectivity to sync and broadcast on Preview.
+
+Pass `{ connection: "local-node" }` through the shared Preview operations.
+The desktop host must use this option for balance sync, fees, DUST, and sends.
+Keep the host's network access limited to the following loopback services and
+leave wallet operations unavailable while the node or indexer is behind.
+
+| Component | Windows loopback |
+| --- | --- |
+| Midnight Preview archive node RPC | `127.0.0.1:9944` |
+| Midnight Preview indexer HTTP and WebSocket | `127.0.0.1:8088` |
+| Midnight proof server | `127.0.0.1:6301` |
+
+The transport is available in core. Starting and checking the WSL services,
+binding the Electron controller to this transport, and verifying a live sync
+from the local indexer are still pending.
+
+[Midnight archive node](https://docs.midnight.network/nodes/full-node) ·
+[Standalone indexer](https://docs.midnight.network/nodes/run-an-indexer) ·
+[Proof server](https://docs.midnight.network/getting-started/installation)
+
 ## Build (on Windows)
 
 ```powershell

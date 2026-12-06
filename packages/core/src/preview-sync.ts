@@ -37,6 +37,7 @@ export const DEFAULT_PREVIEW_SYNC_RETRY_DELAY_MS = 5_000;
 export type PreviewSyncOptions = {
   /** Optional BIP39 passphrase. Never logged. */
   passphrase?: string;
+  connection?: "local-node";
   proofServerUrl?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -74,12 +75,7 @@ export async function syncPreviewBalances(
   // Fail fast on gate/config errors (wrong network, proof-server
   // port) before any attempt: those are decisions, not weather, and
   // the retry classifier would never retry them anyway.
-  buildPreviewSyncConfig({
-    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
-    ...(options.skipLedgerV8DustHistory === undefined
-      ? {}
-      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
-  });
+  buildPreviewSyncConfig(options);
 
   const retryDelayMs = options.retryDelayMs ?? DEFAULT_PREVIEW_SYNC_RETRY_DELAY_MS;
   const deadline = Date.now() + timeoutMs;
@@ -104,12 +100,7 @@ async function syncPreviewBalancesOnce(
   mnemonic: string,
   options: PreviewSyncOptions = {},
 ): Promise<WalletBalances> {
-  const config = buildPreviewSyncConfig({
-    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
-    ...(options.skipLedgerV8DustHistory === undefined
-      ? {}
-      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
-  });
+  const config = buildPreviewSyncConfig(options);
   const timeoutMs = options.timeoutMs ?? DEFAULT_PREVIEW_SYNC_TIMEOUT_MS;
   if (options.signal?.aborted) {
     throw new SyncError("Preview (testnet) sync was cancelled.");
