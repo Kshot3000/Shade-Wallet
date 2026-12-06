@@ -5,12 +5,15 @@ import {
 import { wrapDeviceShare, type DeviceShareEnvelope } from "./device-keystore.js";
 import { captureNativeZone, checkNativeZone } from "./native-location.js";
 
+import type { NfcAnchor } from "./nfc-anchor.js";
+
 export type AndroidWalletRecord = {
   version: 1;
   walletId: string;
   network: "preview";
   vault: EncryptedVaultV1;
   deviceShare: DeviceShareEnvelope;
+  nfcAnchor?: NfcAnchor;
 };
 
 export type EnrollmentStorage = {
