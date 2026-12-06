@@ -55,8 +55,8 @@ PC: not yet adopted
 
 ## 2026-12-05 (8:20 PM CT) — Vault format v2 key-share split (GROK-SHADE-32)
 
-PR: this PR (`grok/shade-vault-v2`, "Grok: vault format v2 key-share split").
-Merge SHA: this PR (a follow-up docs PR records it).
+PR: https://github.com/Kshot3000/Shade-Wallet/pull/143 (`grok/shade-vault-v2`, "Grok: vault format v2 key-share split").
+Merge SHA: `f08c90ad0ee02cfaf5776d2991b80f7982c8b0c2`. Verified on the PR head: `npm test` 261/261, typecheck clean, `npm run test:e2e` 29/29.
 
 User-visible: nothing changes on screen. On the phone, the next unlock of an
 existing wallet quietly upgrades the stored vault to v2 and mixes the Android
