@@ -1,8 +1,9 @@
-import type { EncryptedVaultV1, WalletBalances } from "@shade-wallet/core";
+import type { EncryptedVaultAny, WalletBalances } from "@shade-wallet/core";
 import type { ApprovedConnection } from "./connector/host.js";
 
 export type StoredWallet = {
-  vault: EncryptedVaultV1;
+  /** v1 or v2 vault (H13 slice 2); readers must use the Any-safe helpers. */
+  vault: EncryptedVaultAny;
   backupConfirmed: boolean;
   /** Always "preview" in this shell. Stored so a later build can refuse a mixed record. */
   networkId: "preview";

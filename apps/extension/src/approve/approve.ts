@@ -1,5 +1,6 @@
-import { connectorTxErrorFromUnknown, serializeAPIError } from "@shade-wallet/core";
+import { connectorTxErrorFromUnknown, serializeAPIError, type GeoFix } from "@shade-wallet/core";
 import { ExtensionWallet } from "../controller.js";
+import { desktopDeviceShare } from "../device-share-bridge.js";
 import { ChromeWalletStore } from "../storage.js";
 import { geoGateOf, readBrowserFix } from "../geo.js";
 import { browserPrfProvider } from "../webauthn-prf.js";
@@ -11,7 +12,9 @@ const screens = document.getElementById("screens") as HTMLElement;
 const errorEl = document.getElementById("error") as HTMLElement;
 const banner = document.getElementById("banner") as HTMLElement;
 const titleEl = document.querySelector("title");
-const wallet = new ExtensionWallet(new ChromeWalletStore());
+// H13 slice 2: vault v2 + DPAPI device share on the desktop shell; v1 elsewhere.
+const deviceShare = desktopDeviceShare();
+const wallet = new ExtensionWallet(new ChromeWalletStore(), deviceShare ? { deviceShare } : {});
 
 function showError(message: string): void {
   errorEl.hidden = !message;
@@ -33,8 +36,11 @@ function escapeHtml(value: string): string {
  */
 async function unlockForReview(password: string): Promise<void> {
   const snap = wallet.snapshot();
-  if (snap.hasShadeZone) {
-    let fix;
+  // H13 slice 2: a live-zone v2 vault has no plaintext zone, so the pre-gate
+  // must also run (as a pass-through) whenever the zone is sealed — and the
+  // fresh fix is handed to unlock() for zone-candidate derivation.
+  let fix: GeoFix | undefined;
+  if (snap.hasShadeZone || snap.liveZone) {
     try {
       fix = await readBrowserFix();
     } catch (err) {
@@ -46,14 +52,14 @@ async function unlockForReview(password: string): Promise<void> {
     if (!result.ok) throw new Error(result.message);
   }
   if (!snap.hasSecondFactor) {
-    await wallet.unlock(password);
+    await wallet.unlock(password, fix ? { fix } : {});
     return;
   }
   const recoveryCode = (document.getElementById("recovery-code") as HTMLInputElement | null)?.value.trim() ?? "";
   if (recoveryCode) {
-    await wallet.unlock(password, { recoveryCode });
+    await wallet.unlock(password, { recoveryCode, ...(fix ? { fix } : {}) });
   } else {
-    await wallet.unlockWithPasskey(password, browserPrfProvider);
+    await wallet.unlockWithPasskey(password, browserPrfProvider, fix);
   }
 }
 
