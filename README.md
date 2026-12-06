@@ -2,18 +2,35 @@
 
 **A crypto vault tied to a location you choose.**
 
-Shade is a **quantum-hardened** savings vault for UTXO chains
-(Midnight, Cardano, and Bitcoin), with a small everyday Spend
-wallet planned beside it. You choose a **Shade Zone** — a spot and
-a radius. When the device is inside that zone, the app enters
-**Shade Mode** and only then offers unlock: password, then a
-passkey. The Shade Zone, the password, and the passkey are the
-**required baseline for every wallet**. There is no Basic or
-Standard (password-only) tier. The Zone is required to open the
-**whole wallet**, including Spend, not only a Vault side. Outside
-the Shade Zone, or if location is denied or too inaccurate, Shade
-will not show the unlock form. Optional extras (Midnight Passport,
-withdrawal delays, allowlists) sit only on top of that baseline.
+## Shade Zone location security
+
+Shade starts with a trusted place. Every wallet checks the owner’s Shade Zone
+before it presents an unlock form, including for Spend. Inside the Zone, Shade
+Mode proceeds to the password and PRF passkey. A Zone move waits 48 hours with
+a banner and cancel option. The Zone cannot be removed.
+
+- **Android Preview implementation.** Require a fresh, accurate fused or GNSS
+  fix with the entire accuracy radius inside the Zone. Refuse Android-reported
+  mock fixes. A GPS-only pass is weak. Wi-Fi BSSIDs and static NFC identifiers
+  can corroborate presence, and both can be copied. The NFC check is an
+  optional check in the unlocked wallet. Native behavior still needs phone
+  verification.
+- **PC and laptop target.** A laptop may lack a GNSS receiver. A trusted phone
+  paired to the laptop is the proposed way to supply fresh Zone evidence.
+  The desktop verifier must bind each check to the paired devices and current
+  unlock attempt. Test proximity and relay resistance before relying on the
+  phone for this path. Laptop Wi-Fi may corroborate a check. IP location,
+  the network name, and a static beacon ID cannot open the gate by themselves.
+  This path is a design target, pending implementation and laptop validation.
+- **Privacy and hardening.** Keep precise coordinates and anchor evidence
+  local. Test a copied vault, replayed or relayed evidence, cloned anchors,
+  revoked pairing, and lost location access. Deploy a delayed recovery path
+  before asking anyone to depend on this gate for real funds.
+
+The [white paper’s location-security section](docs/WHITEPAPER.md#2-the-shade-zone-shade-mode-and-platforms)
+sets out the design and verification criteria. All current wallet development
+uses Midnight Preview testnet. BTC, ADA, and USDC are planned wrapped assets on
+Midnight, using Midnight addresses and token IDs.
 
 Shade is quantum-hardened, not unbreakable and not fully
 quantum-resistant. "AI-resistant" here means layered, conservative
@@ -32,11 +49,10 @@ development as an optional identity layer, not a required factor.
 | Area | Status |
 |---|---|
 | Midnight | **Working on Preview (testnet)** — local vault, Preview balances, send / receive, DApp Connector (`window.midnight`, API 4.1.0), Shade Zone, and passkey 2FA. `connect('mainnet')` is refused. |
-| Cardano | Planned (preprod first). Design only — see the docs below. |
-| Bitcoin | Planned (signet first). Design only — see the docs below. |
+| Wrapped BTC, ADA, and USDC | Planned on Midnight. Preview token identifiers are pending verification. |
 | Shade Zone + passkey 2FA | Required baseline for every wallet. Shipped on Preview (testnet). The extension now requires all three (Shade Zone, password, PRF passkey) at create and import; a device without passkey PRF support cannot create a Shade wallet (no TOTP fallback). Older wallets made before this still open; the upgrade step for them is still to come. Design: [`docs/MULTICHAIN_DESIGN.md`](docs/MULTICHAIN_DESIGN.md), [`docs/SECURITY_LAYERS.md`](docs/SECURITY_LAYERS.md), this file. |
 | Midnight Passport | In development. Optional extra only. |
-| Mainnet (any chain) | Gated until Phase 5 and an explicit owner opt-in **per chain**. |
+| Midnight Mainnet | Gated until Phase 5 and explicit owner opt-in. |
 
 This repo also holds the plan, a design reference, a [gap audit](docs/GAP_AUDIT.md),
 [verified stack pins](docs/STACK.md), a [threat model](docs/THREAT_MODEL.md),
