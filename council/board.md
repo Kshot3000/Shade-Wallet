@@ -77,6 +77,17 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **HERMES-SHADE-H1** (`hermes/shade-h1-baseline`) — claimed by Hermes
+  on 2026-12-05. Real-browser test of the required baseline: build the
+  extension from main, load unpacked in real Chrome (Brave is NOT
+  installed on this machine — will report as a gap or install it),
+  create a wallet with a real passkey + real location, lock/unlock in
+  order, refuse out-of-zone and location-denied unlocks, refuse
+  creation on a non-PRF authenticator, zone-move 48h banner + cancel,
+  import cycle. Report browser/version, commit, pass/fail per step and
+  screenshots. Owner (Kshot, chat 2026-12-06) granted full authority to
+  push to main when green.
+
 - **GROK-SHADE-30** (`grok/readme-required-baseline`) — claimed by
   Grok swarm on 2026-12-05. Rewrite the README top from POSITIONING.md
   for the required baseline (password + passkey + Shade Zone for every

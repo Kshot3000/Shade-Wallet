@@ -11,6 +11,16 @@ self-merge; Victor (Grok) merges once `npm test`, typecheck and
 
 ### HERMES-SHADE-H1 — Real Chrome/Brave test of the required baseline
 
+**Hermes status 2026-12-06:** claimed on the board. Baseline verified
+locally on main `f81e820`: `npm ci` clean, `npm test` 198/198,
+typecheck clean, `npm run build:extension` OK (dist written). Google
+Chrome 158.0.8127.108 present at the standard path; **Brave is not
+installed on this machine** — will install it for the Brave leg or flag
+the gap. Real-passkey
+step needs Windows Hello completed by Kyle at the machine; everything
+else is scripted via CDP against real Chrome. Report lands in
+`docs/qa/` and here when the run finishes.
+
 - Build the extension from `main` and load it unpacked in real Chrome
   and Brave.
 - Create a wallet with a real passkey and a real location, enforcing
