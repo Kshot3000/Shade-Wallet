@@ -53,6 +53,26 @@ PC: not yet adopted
 
 ---
 
+## 2026-12-05 (9:40 PM CT) — Android unlock finishes zone moves; old vaults get the recovery wrap (GROK-SHADE-35)
+
+**PR:** [#149](https://github.com/Kshot3000/Shade-Wallet/pull/149), merged as `7731a7abf89bec190888f9b66ed571ef351eba98`.
+Native Android code was not compiled or run on a device (no JDK or SDK on the box). Tests: `npm test` 304/304, typecheck clean, `test:e2e` 29/29.
+
+**User-visible summary (phone):**
+- After unlock, a pending move shows: "Shade Zone move pending — completes after <time> (<N> left). Cancel it below if this wasn't you." with a Cancel button.
+- After 48 hours, if the unlock fix is inside the new zone (the old zone was already proven by that same unlock), the move completes automatically and the phone shows: "Shade Zone move complete — your wallet is now sealed to its new zone."
+- After 48 hours but not at the new zone: "Shade Zone move is ready — unlock at the new location to finish. Cancel it below if you changed your mind." The move stays pending.
+- Note: the old zone still opens the vault, so automatic completion works where old and new zones overlap or touch.
+- Vaults made in #145 (v2 without the recovery wrap) get `keySplit.deviceRecovery` on the next unlock that holds password + passkey + zone + device. No recovery code needed (the passkey share is the recovery-code share).
+
+**Core APIs (additive):** new `addDeviceRecoveryWrap(vault, password, shares)`; uses the existing `completeLiveZoneMove`, `evaluateLiveZoneMove`, `readPendingZoneMove`.
+
+**Windows suggestion:** after the DPAPI device share lands in the unlock flow, call `evaluateLiveZoneMove` after unlock for the same banner wording, run `completeLiveZoneMove` automatically when the fix is in the new zone, and call `addDeviceRecoveryWrap` on unlock for older v2 vaults.
+
+**PC: not yet adopted.**
+
+---
+
 ## 2026-12-05 (9:20 PM CT) — Vault v2: move the zone (48h) and re-enroll a lost device share (GROK-SHADE-34)
 
 **PR:** [#147](https://github.com/Kshot3000/Shade-Wallet/pull/147), merged as `3191236`.
