@@ -168,5 +168,19 @@ Chosen by the owner on 2026-11-30; see [Phase 0](docs/adr/0001-phase-0-decisions
 ## Public website
 
 The [public site](apps/site/) is a static HTML and CSS page with local assets.
-Preview it from the repository root with `python -m http.server 8000 --bind 127.0.0.1 --directory apps/site`,
-then open http://127.0.0.1:8000. Serve `apps/site` as the document root when deploying.
+It is published on GitHub Pages from the `main` branch root, at
+<https://kshot3000.github.io/Shade-Wallet/apps/site/>.
+[The Black Paper](apps/site/black-paper/) is the white paper, shown under that
+name, including a plain-language Location Vault section near the top.
+
+Preview the site from the repository root with
+`python -m http.server 8000 --bind 127.0.0.1 --directory apps/site`,
+then open http://127.0.0.1:8000. The Black Paper is at
+http://127.0.0.1:8000/black-paper/. Serve `apps/site` as the document root
+when deploying a copy; on GitHub Pages the path stays under `/Shade-Wallet/apps/site/`.
+
+The Black Paper page is generated from [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md)
+(the filename is unchanged). After you edit the paper, run
+`npm run build:black-paper` and commit both the markdown and
+`apps/site/black-paper/index.html`. Smoke textures can be regenerated with
+`python3 apps/site/scripts/make-smoke.py`.

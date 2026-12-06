@@ -1,0 +1,462 @@
+:root {
+  color-scheme: dark;
+  --bg: #050308;
+  --ink: #ffffff;
+  --muted: #e8e6ef;
+  --dim: #c9c6d4;
+  --line: rgba(255, 255, 255, 0.22);
+  --panel: rgba(8, 6, 12, 0.62);
+  --accent: #c4f895;
+  --paper: min(42rem, calc(100% - 2rem));
+  font: 100%/1.7 "EB Garamond", "Crimson Text", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body { position: relative; }
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.22em;
+}
+
+a:hover { color: #fff; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.skip {
+  position: absolute;
+  top: 0.6rem;
+  left: 1rem;
+  transform: translateY(-200%);
+  padding: 0.6rem 1rem;
+  background: var(--bg);
+  z-index: 4;
+}
+
+.skip:focus { transform: none; }
+
+/* Layered, slow-drifting smoke. Text sits above it. */
+.smoke {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #050308;
+}
+
+.smoke-layer {
+  position: absolute;
+  inset: -35%;
+  background-repeat: repeat;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.smoke-layer.a {
+  background-image: url("smoke-a.webp");
+  background-size: 92vmax 92vmax;
+  opacity: 0.78;
+  animation: drift-a 88s ease-in-out infinite alternate;
+}
+
+.smoke-layer.b {
+  background-image: url("smoke-b.webp");
+  background-size: 118vmax 118vmax;
+  opacity: 0.55;
+  animation: drift-b 124s ease-in-out infinite alternate;
+}
+
+.smoke-layer.c {
+  background-image: url("smoke-a.webp");
+  background-size: 74vmax 74vmax;
+  opacity: 0.42;
+  animation: drift-c 102s ease-in-out infinite alternate;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 8%, transparent 0, rgba(5, 3, 8, 0.28) 42%, rgba(5, 3, 8, 0.72) 100%),
+    linear-gradient(180deg, rgba(5, 3, 8, 0.15), transparent 12%, transparent 88%, rgba(5, 3, 8, 0.55));
+}
+
+@keyframes drift-a {
+  from { transform: translate3d(-5%, -3%, 0) scale(1); }
+  to { transform: translate3d(7%, 6%, 0) scale(1.1); }
+}
+
+@keyframes drift-b {
+  from { transform: translate3d(6%, 4%, 0) scale(1.05); }
+  to { transform: translate3d(-8%, -5%, 0) scale(1.14); }
+}
+
+@keyframes drift-c {
+  from { transform: translate3d(3%, 8%, 0) rotate(180deg) scale(1.08); }
+  to { transform: translate3d(-4%, -6%, 0) rotate(180deg) scale(1); }
+}
+
+body.is-paused .smoke-layer { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .smoke-layer { animation: none; }
+  .motion { display: none; }
+}
+
+.shell, .paper, header.mast, footer.site-foot {
+  position: relative;
+  z-index: 1;
+}
+
+header.mast, footer.site-foot {
+  width: min(100% - 2rem, 74rem);
+  margin-inline: auto;
+}
+
+header.mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.75rem;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  line-height: 1.4;
+}
+
+.brand {
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand span { color: var(--accent); }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+
+.motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--dim);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.motion input { accent-color: var(--accent); }
+
+.paper {
+  width: var(--paper);
+  margin: 0 auto;
+  padding: 2.4rem 0 5rem;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.paper > *:first-child { margin-top: 0; }
+
+.kicker {
+  font-family: ui-monospace, "IBM Plex Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: none;
+  margin: 0 0 0.85rem;
+}
+
+h1, h2, h3, h4 {
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: #fff;
+  margin: 2.4rem 0 0.9rem;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+  letter-spacing: -0.05em;
+  margin: 0 0 1rem;
+  line-height: 1.02;
+}
+
+h2 { font-size: clamp(1.55rem, 3.4vw, 2.15rem); }
+
+h3 { font-size: 1.2rem; letter-spacing: -0.02em; margin-top: 1.8rem; }
+
+h4 { font-size: 1.05rem; }
+
+.tagline {
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  line-height: 1.4;
+  color: #fff;
+  margin: 0 0 1.4rem;
+  max-width: none;
+}
+
+p, li { color: var(--ink); }
+
+p { margin: 0 0 1.05em; }
+
+.lede, .paper > blockquote + p,
+.paper .intro {
+  font-size: 1.12rem;
+}
+
+strong { font-weight: 700; color: #fff; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.4rem 0;
+}
+
+.paper blockquote {
+  margin: 0 0 1.4rem;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+
+.paper blockquote p { margin: 0; color: inherit; }
+
+.paper ul, .paper ol {
+  margin: 0 0 1.2rem;
+  padding-left: 1.3rem;
+}
+
+.paper li { margin: 0 0 0.45rem; }
+
+.paper li > ul, .paper li > ol { margin: 0.35rem 0 0.2rem; }
+
+/* Prominent Location Vault block near the top */
+#the-location-vault {
+  margin-top: 2.6rem;
+  padding: 1.4rem 0 0.4rem;
+}
+
+#the-location-vault + p {
+  font-size: 1.14rem;
+}
+
+.unlock-flow,
+#how-you-unlock + p + ol {
+  list-style: none;
+  padding: 0;
+  margin: 1.3rem 0 1.6rem;
+  counter-reset: step;
+  display: grid;
+  gap: 0.65rem;
+}
+
+#how-you-unlock + p + ol > li {
+  counter-increment: step;
+  position: relative;
+  margin: 0;
+  padding: 0.9rem 1rem 0.9rem 3.4rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  text-shadow: none;
+  border-radius: 0.4rem;
+}
+
+#how-you-unlock + p + ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0.85rem;
+  top: 0.85rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: ui-monospace, "IBM Plex Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0 0 1.4rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  text-shadow: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+tr:last-child th, tr:last-child td { border-bottom: 0; }
+
+code, kbd {
+  font-family: ui-monospace, "IBM Plex Mono", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  padding: 0.05em 0.35em;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0 0 1.4rem;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid var(--line);
+  text-shadow: none;
+  line-height: 1.5;
+}
+
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.86rem;
+  color: #f3f3f7;
+}
+
+.diagram {
+  margin: 1.3rem 0 1.7rem;
+  display: grid;
+  gap: 1rem;
+  text-shadow: none;
+}
+
+.diagram .cluster {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.diagram .cluster h3 {
+  margin: 0 0 0.8rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.diagram .flow {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.diagram .node,
+.diagram .decision {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.diagram .decision { border-color: var(--accent); }
+
+.diagram .edge {
+  font-family: ui-monospace, "IBM Plex Mono", Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  padding-left: 0.2rem;
+}
+
+.diagram figcaption, .source-note {
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  color: var(--dim);
+  margin-top: 0.85rem;
+}
+
+footer.site-foot {
+  border-top: 1px solid var(--line);
+  padding: 1.6rem 0 2.4rem;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+footer.site-foot p { color: var(--muted); margin: 0 0 0.4rem; }
+
+footer.site-foot .brand { display: inline-block; margin-bottom: 0.7rem; }
+
+@media (min-width: 37rem) {
+  header.mast, footer.site-foot { width: min(100% - 4rem, 74rem); }
+  :root { --paper: min(42rem, calc(100% - 4rem)); }
+  .diagram.clusters { grid-template-columns: 1fr 1fr; }
+  .diagram.phases .flow {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .table-wrap {
+    width: calc(100% + 3rem);
+    margin-left: -1.5rem;
+  }
+}
+
+@media (max-width: 36.99rem) {
+  h1 { max-width: 12ch; overflow-wrap: anywhere; }
+}

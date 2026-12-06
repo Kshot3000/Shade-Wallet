@@ -1,5 +1,7 @@
 # Shade Wallet
 
+> Published on the Shade site as **The Black Paper**. This filename is unchanged.
+
 **A crypto vault tied to a location you choose.**
 
 Draft v0.2 — December 2026  
@@ -7,32 +9,90 @@ This draft supersedes [Draft v0.1](https://github.com/Kshot3000/Shade-Wallet/pul
 Team brief for Muse, Sol, the Grok swarm, and Hermes  
 License: MIT · Repo: [Kshot3000/Shade-Wallet](https://github.com/Kshot3000/Shade-Wallet)
 
-This paper is a brief for the team, not a mainnet promise, and not a claim that Shade is unbreakable. Work described as live is on **Preview (testnet)** unless a sentence says otherwise. Simulated provers and invented demo data are labelled **simulated**. Mainnet stays gated until hardening is done and Kshot opts in, per chain.
+This paper is a brief for the team, not a mainnet promise, and not a claim that Shade is unbreakable. Work described as live is on **Preview (testnet)** unless a sentence says otherwise. Simulated provers and invented demo data are labelled **simulated**. Mainnet stays gated until hardening is done and Kshot opts in.
 
-Companion documents, which this paper summarizes rather than replaces: [positioning](POSITIONING.md), [multi-chain Spend / Vault design](MULTICHAIN_DESIGN.md), [security layers](SECURITY_LAYERS.md), [Shade Zone hardening](ZONE-HARDENING.md), [location-security prior art](research/LOCATION-PRIOR-ART.md), [stack pins](STACK.md), [Phase 0 threat model](THREAT_MODEL.md), [why `makeIntent` is refused](MAKEINTENT.md), and the [plan](PLAN.md).
+Companion documents, which this paper summarizes rather than replaces: [positioning](POSITIONING.md), [Spend / Vault design](MULTICHAIN_DESIGN.md), [security layers](SECURITY_LAYERS.md), [Shade Zone hardening](ZONE-HARDENING.md), [location-security prior art](research/LOCATION-PRIOR-ART.md), [stack pins](STACK.md), [Phase 0 threat model](THREAT_MODEL.md), [why `makeIntent` is refused](MAKEINTENT.md), and the [plan](PLAN.md).
+
+---
+
+## The Location Vault
+
+Shade is a **Location Vault**: a Midnight savings wallet that stays closed until you are in a place you chose. This section is written for everyday use. It describes what the Preview (testnet) apps do today, and it labels anything that is still in progress. It is not a claim that Shade is unbreakable.
+
+Everything in Shade runs on **Midnight**. NIGHT and DUST are native. BTC, USDC, ADA, and later coins appear only as wrapped Midnight tokens, and only once a real Midnight version of that token exists.
+
+### Your Shade Zone
+
+A **Shade Zone** is a trusted place plus a radius around it. When you create a wallet you pick the radius (50 to 5,000 metres; the default is 100) and the app uses your device's current location as the centre. Mock or spoofed locations cannot set a Zone. The centre and radius are stored encrypted on your device. Shade never uploads them.
+
+There is no password-only wallet. Every wallet needs a Shade Zone, a password, and a passkey. The Zone cannot be removed.
+
+### How the zone check works
+
+Shade treats you as inside the Zone only when the distance to the centre, plus the GPS accuracy of that reading, still fits inside the radius. If the reading is missing, or if its accuracy circle is larger than the Zone, unlock is refused — a vague reading cannot be used to walk past the gate. If location is denied, unavailable, or you are outside the Zone, the wallet stays closed and the unlock form is not shown.
+
+On Android, the check also requires a fresh GPS (or fused) fix no older than 15 seconds, and it rejects OS-reported mock locations. Optional Wi-Fi and NFC anchors can corroborate a passing GPS fix; they cannot replace it. Those anchors are identifiers, not a cryptographic proof — a copied network or a cloned NFC tag can look the same, and challenge-response tags are still planned.
+
+When the check passes, the app enters **Shade Mode**. Only then can you continue.
+
+### How you unlock
+
+The unlock order is the same for the whole wallet, including Spend:
+
+1. The device must pass the Shade Zone check.
+2. The app enters Shade Mode.
+3. You enter your password.
+4. You confirm with your passkey, or with your recovery code.
+5. Optional extras, if you enabled them, run only after that baseline.
+
+Android checks your location again before it decrypts the vault, and again before it shows Spend or Vault. Leaving the app, locking, or letting the session sit idle closes both sides.
+
+### Moving the Zone
+
+You can move the Zone to a new place, but the change waits **48 hours**, shows a banner, and can be cancelled. The current Zone still gates the wallet during the wait. After 48 hours you apply the move from an unlocked session. The Zone itself cannot be removed. Removing an optional extra is designed to use the same 48-hour wait once that extra ships.
+
+### Optional extras
+
+These sit only on top of the required baseline. They are not required to open the wallet, and most are still planned:
+
+- **ZK ID** — a Midnight Passport slot. In development. Never required, and never faked.
+- **Timelock** — a waiting period on withdrawals, planned as a chain-enforced delay where Midnight can support it.
+- **Caps** — a limit on how much can leave the Vault at once.
+- **Allowlist plus delay** — withdrawals only to approved addresses, with a wait before the list itself changes.
+- **Alerts** — notices of sensitive activity, such as a pending Zone move (the in-app Zone-change banner is already shipped on Preview testnet).
+- **Duress PIN** — a decoy wallet for coercion, planned.
+- **Guardians** — delayed social recovery, planned.
+
+### What it protects against, and what it does not
+
+The Shade Zone is an unlock gate today. It adds **no key bits** yet. The Zone record is encrypted, but the wrapping key sits beside that ciphertext so the check can run before you type your password. Someone who copies the vault file can skip that pre-password check. What actually seals the seed today is your password plus the passkey (or the one-time recovery code).
+
+Vault format v2, in progress, is meant to split the vault key into independent password, passkey, Zone, and device shares. On Android, a device share is already wrapped in the hardware Keystore during setup, but it is not yet mixed into the vault key. A Zone share would still be a weak, password-bound contribution (on the order of tens of bits, not a secret), and it needs patent counsel before it goes past testnet.
+
+This is **layered resistance** against AI- and quantum-driven breaks of the cryptography Shade controls — not a claim that the wallet is unbreakable. A stolen vault file plus a cracked password still needs the passkey or recovery code today. GPS can be spoofed, so the Zone is one required layer, not a complete defense. On-chain spends on Midnight still use classical signatures until Midnight itself upgrades. Current builds are for Midnight Preview (testnet) only.
 
 ---
 
 ## Abstract
 
-Shade is a savings vault for UTXO chains — Midnight, Cardano, and Bitcoin — built for funds people do not need often and want kept safe. A small Spend wallet sits beside that Vault for everyday amounts. Every wallet is unlocked the same way. The owner chooses a **Shade Zone** (a spot and a radius). Outside that Zone, the **whole wallet** stays closed, including Spend. Inside it, the app enters **Shade Mode** and then requires a password and a 2FA passkey that contributes real key material (WebAuthn PRF). The Shade Zone, the password, and the passkey are the **required baseline for every wallet**. There is no Basic or Standard tier, and no password-only path.
+Shade is a savings vault on Midnight — holding NIGHT, DUST, and wrapped Midnight versions of tokens such as BTC, USDC, and ADA — built for funds people do not need often and want kept safe. A small Spend wallet sits beside that Vault for everyday amounts. Every wallet is unlocked the same way. The owner chooses a **Shade Zone** (a spot and a radius). Outside that Zone, the **whole wallet** stays closed, including Spend. Inside it, the app enters **Shade Mode** and then requires a password and a 2FA passkey that contributes real key material (WebAuthn PRF). The Shade Zone, the password, and the passkey are the **required baseline for every wallet**. There is no Basic or Standard tier, and no password-only path.
 
 Optional extras sit only on top of that baseline: Midnight Passport (a zero-knowledge identity layer, in development, behind a pluggable provider slot), on-chain timelocks and withdrawal delays, spending caps, an allowlist with delay, unlock alerts, a duress PIN / decoy wallet, and guardians. Moving or removing the Zone, and removing an optional extra, takes a **48-hour delay**, a banner, and a cancel path. The Zone-change delay is already shipped on Preview (testnet).
 
-The Zone is one layer, not a complete defense. Browser and phone location can be spoofed. GPS is typically accurate only to about 5–50 metres. A copy of the vault file can today skip the pre-password location check. That is why optional chain-enforced delays remain the planned backstop, and why any future location-derived key must be a weak, password-bound share — never treated as a secret. Shade is **quantum-hardened** and **AI-resistant** in a narrow sense: conservative cryptography for what the wallet controls; NIST post-quantum algorithms around backups, pairing, and key shares; no address reuse; and layered factors so that no single broken primitive opens the wallet. On-chain spend authorization still uses classical elliptic-curve signatures until each chain upgrades. This draft does not enable mainnet and does not ask anyone to put real funds in a current build.
+The Zone is one layer, not a complete defense. Browser and phone location can be spoofed. GPS is typically accurate only to about 5–50 metres. A copy of the vault file can today skip the pre-password location check. That is why optional chain-enforced delays remain the planned backstop, and why any future location-derived key must be a weak, password-bound share — never treated as a secret. Shade is **quantum-hardened** and **AI-resistant** in a narrow sense: conservative cryptography for what the wallet controls; NIST post-quantum algorithms around backups, pairing, and key shares; no address reuse; and layered factors so that no single broken primitive opens the wallet. On-chain spend authorization still uses classical elliptic-curve signatures until Midnight upgrades. This draft does not enable mainnet and does not ask anyone to put real funds in a current build.
 
 ---
 
 ## Executive summary
 
-- **Pitch.** A crypto vault tied to a location you choose: a UTXO multi-chain savings vault for Midnight, Cardano, and Bitcoin, plus a small Spend wallet.
+- **Pitch.** A crypto vault tied to a location you choose: a Midnight savings vault for NIGHT, DUST, and wrapped Midnight versions of tokens such as BTC, USDC, and ADA, plus a small Spend wallet.
 - **Required baseline, for every wallet.** Shade Zone → Shade Mode → password → 2FA passkey (WebAuthn PRF). Those three are required. There is no Basic or Standard (password-only) tier. The Zone gates the **whole wallet**, including Spend. Draft v0.1 left this as an open question; this draft records the decision.
 - **Optional extras only on top.** Midnight Passport (in development; a pluggable provider slot, not an official Midnight Foundation product); on-chain timelock / withdrawal delay; spending caps; allowlist + delay; alerts; duress PIN / decoy; guardians. None of these replaces the baseline.
 - **48-hour delay.** Changing or removing the Zone, or removing an optional extra, takes effect only after 48 hours, with a banner and a cancel path. The Zone-change delay, with an integrity-protected pending record, shipped in pull request #111 on Preview (testnet). The same policy applies as extras land.
 - **Location, honestly.** Coordinates are encrypted on the device only. The extension's Shade Mode is **GPS-only and labelled weak**. An Android app (Sol, in progress: Capacitor, reusing `packages/core`) is where mock-location detection, Wi-Fi anchors, BLE / NFC tags, and multi-signal zone scoring belong. An in-Zone zero-knowledge presence proof is research; it can prove a statement, not that the fix is authentic.
 - **Prior art.** YadaCoin inspired thinking about location, but it is *recovery from remembered map cells*, not a live presence lock. Its code is YOSL v1.1 (no commercial reuse, no forks into a competing crypto product). US patent 11,509,469 B2 covers a location-based recovery method. Shade learns the ideas, copies no code, keeps location-derived values local, and will seek counsel before any location-derived key goes past testnet. Lessons and ranked recommendations from [`LOCATION-PRIOR-ART.md`](research/LOCATION-PRIOR-ART.md) now shape the roadmap.
 - **Quantum-hardened / AI-resistant.** Protection against AI- or quantum-driven breaks of cryptography in the layers Shade controls — not a claim that Shade is unbreakable, and not a claim that today's AI can already break AES or elliptic-curve math. On-chain ECC signatures depend on protocol upgrades.
-- **Where the code is, 5 December 2026.** Shipped on Midnight Preview (testnet): Shade Zone v1, passkey PRF 2FA, the 48-hour Zone delay, and a real-browser end-to-end suite reported at **20/20**. The public website, README, and mascot have merged. Making the baseline required in the running extension (it landed as an opt-in prototype) is in progress. Cardano and Bitcoin adapters, and chain-enforced timelocks, are still planned. Midnight Prover remains a parked proving-only companion. Mainnet is Kshot's decision, per chain, after hardening.
+- **Where the code is, 5 December 2026.** Shipped on Midnight Preview (testnet): Shade Zone v1, passkey PRF 2FA, the 48-hour Zone delay, and a real-browser end-to-end suite reported at **20/20**. The public website, README, and mascot have merged. Making the baseline required in the running extension (it landed as an opt-in prototype) is in progress. Wrapped Midnight versions of BTC, USDC, and ADA appear only once those tokens exist. Chain-enforced timelocks are still planned. Midnight Prover remains a parked proving-only companion. Mainnet is Kshot's decision, after hardening.
 
 ---
 
@@ -42,17 +102,13 @@ Shade is not an everyday hot wallet that opens from anywhere. It is a **Vault** 
 
 The user-chosen protected place is their **Shade**, also called their **Shade Zone**: a spot plus a radius. When the device is inside that Zone, the application enters **Shade Mode**. Only then are the password and the passkey accepted. Outside the Zone, or if location is denied or too inaccurate, Shade will not show the unlock form — not for Vault, and not for Spend.
 
-Target chains are all UTXO-style, and all start on testnet:
+Everything runs on **Midnight** only. NIGHT and DUST are native. BTC, USDC, ADA, and any later coin exist only as wrapped Midnight tokens, and a wrapped token is shown only once a real Midnight version of it exists. The wallet does not connect to Bitcoin, Cardano, or Ethereum.
 
-| Chain | First network | Spend / dApp | Vault backstop (planned, optional extra) | Mainnet |
+| Network | First environment | Spend / dApp | Vault backstop (planned, optional extra) | Mainnet |
 |---|---|---|---|---|
 | Midnight | Preview (testnet), already in use | Existing extension and DApp Connector API 4.1.0 | Compact withdrawal-delay contract, **only if later verified** | Gated |
-| Cardano | Preprod (testnet) first | CIP-30, planned | Native-script multisig and slot timelock; no Plutus required for this sketch | Gated |
-| Bitcoin | Signet first (testnet as fallback) | Planned | Miniscript / P2WSH or Taproot timelocked multisig | Gated |
 
-Rollout after the Midnight Preview work already in the tree is **Cardano preprod**, then **Bitcoin signet**. No mainnet, no account sign-ups, and no API keys are part of this phase. Where a service such as Blockfrost needs a key, the key comes from the owner at runtime and is never committed.
-
-One mnemonic lives in the Shade vault. Per-chain keys are derived from it and never cross-signed. Derivation stays chain-native: Midnight `m / 44' / 2400' / account' / role / index`; Cardano CIP-1852 `m / 1852' / 1815' / account' / role / index`; Bitcoin BIP84 `m / 84' / coin' / account' / 0 / index` (coin type `0'` on mainnet, `1'` on signet and testnet). Address reuse is forbidden, especially on Bitcoin, where a public key is revealed at spend.
+No mainnet, no account sign-ups, and no API keys are part of this phase. One mnemonic lives in the Shade vault. Keys are derived with Midnight `m / 44' / 2400' / account' / role / index`. Address reuse is forbidden.
 
 ---
 
@@ -64,9 +120,9 @@ Zone coordinates and radius are stored **encrypted on the device only**. They ar
 
 The Geolocation API, and even a phone's GNSS fix, can be spoofed. Cloned Wi-Fi and a stolen or relayed beacon can also look “in the Zone.” So the Zone is the **gate that is allowed to start unlock**. It is not, by itself, enough to move funds against a determined attacker. The planned backstop is a **chain-enforced timelock, an allowlist, alerts, and a cancel-during-delay path**.
 
-### 2.1 Moving or removing the Zone
+### 2.1 Moving the Zone
 
-Changing the spot or radius, or removing the Zone, is a high-risk operation. A move or removal requires a **48-hour delay**, a banner in the unlocked UI, and a cancel path. Until the delay elapses, the **old** Zone remains the only one that can enter Shade Mode. The pending record is integrity-protected (HMAC under a key derived from the wallet secret) so a storage edit cannot honestly backdate it, shorten the delay, or swap the new Zone. This shipped in pull request #111 on Preview (testnet).
+Changing the spot or radius is a high-risk operation. A move requires a **48-hour delay**, a banner in the unlocked UI, and a cancel path. Until the delay elapses, the **old** Zone remains the only one that can enter Shade Mode. The pending record is integrity-protected (HMAC under a key derived from the wallet secret) so a storage edit cannot honestly backdate it, shorten the delay, or swap the new Zone. This shipped in pull request #111 on Preview (testnet). The Zone cannot be removed. Android rejects a removal record if one is present.
 
 Honest limits, already documented: an attacker who has the password, the passkey (or recovery code), and a passing Zone check can start a change and wait; the banner is only seen when someone unlocks the wallet (it is not a push notification); the clock is the device clock; a file-copy plus offline password guess is not stopped by the delay at all.
 
@@ -156,13 +212,13 @@ Those lessons become ranked roadmap work in [Section 11](#11-roadmap): chain tim
 
 ## 5. Quantum-hardened and AI-resistant
 
-Preferred public wording is **quantum-hardened**, never “quantum-proof,” “quantum-safe wallet,” or “quantum-resistant transactions” on Bitcoin, Cardano, or current Midnight.
+Preferred public wording is **quantum-hardened**, never “quantum-proof,” “quantum-safe wallet,” or “quantum-resistant transactions” on current Midnight.
 
 **AI-resistant** and **quantum-hardened** mean the same kind of thing here: Shade is built to protect against **AI- or quantum-driven breaks of cryptography** in the layers the wallet controls. Today's AI cannot already break AES or elliptic-curve mathematics directly. The real risk is a future break from better cryptanalysis — including analysis that AI systems may accelerate — or from a cryptographically relevant quantum computer.
 
 In practice: **AES-256-GCM** and **scrypt** (N=32768, r=8, p=1 in the current core) for the on-device vault; **ML-KEM** (FIPS 203) and **ML-DSA** (FIPS 204) later, for backup wrapping, device pairing, and key-share transport only, via `@noble/post-quantum` (MIT), and not for on-chain signatures; **no address reuse**; and **layered factors**, so that no single broken primitive opens the wallet.
 
-What a wallet cannot fix: Bitcoin, Cardano, and Midnight authorize spends on today's ledgers with classical elliptic-curve signatures. A cryptographically relevant quantum computer that can run Shor's algorithm would forge those signatures **regardless of what Shade does in the client**. Fixing that requires **protocol upgrades on each chain**. Shade will not advertise quantum-resistant transactions until the chain itself supports them and Shade has been verified against that upgrade.
+What a wallet cannot fix: Midnight authorizes spends on today's ledger with classical elliptic-curve signatures. A cryptographically relevant quantum computer that can run Shor's algorithm would forge those signatures **regardless of what Shade does in the client**. Fixing that requires a **protocol upgrade on Midnight**. Shade will not advertise quantum-resistant transactions until the chain itself supports them and Shade has been verified against that upgrade.
 
 Human-readable transaction review, origin binding, allowlists, and delays remain essential defenses against phishing and hostile dApps. They are complementary. They are not what “AI-resistant” means in this paper.
 
@@ -174,7 +230,7 @@ Per-primitive quantum exposure and the real strength of each key share (includin
 
 ## 6. Spend, Vault, and optional extras
 
-**Spend** holds a limited working balance for payments and dApps. Human-readable transaction review is mandatory. dApp connectors live here (Midnight `window.midnight` today; Cardano CIP-30 later). Bitcoin has no CIP-30-style in-page connector; Vault withdrawals should not be dApp-initiated. Spend does **not** bypass the Zone.
+**Spend** holds a limited working balance for payments and dApps. Human-readable transaction review is mandatory. dApp connectors live here (`window.midnight` today). Vault withdrawals should not be dApp-initiated. Spend does **not** bypass the Zone.
 
 **Vault** is savings. Unlock is slow on purpose and follows the required baseline. Preferred *additional* protections are **chain-enforced** where the chain allows it: timelocked multisig, delayed allowlist changes, and recovery after a long delay — not JavaScript checks that a replaced client can skip.
 
@@ -185,14 +241,14 @@ Optional extras, all off until the owner enables them, on testnet first:
 | Extra | Protects against | Honest limit | Status |
 |---|---|---|---|
 | Midnight Passport (ZK identity) | Impersonation at unlock, if a holder binding exists | Optional; in development; issuer trust is not free; not required to open the wallet | Planned; pluggable provider slot. See [Section 7](#7-midnight-passport-optional) |
-| On-chain timelock / withdrawal delay | Immediate drain after a stolen session or a spoofed Zone | Delay can be waited out; Midnight Compact delay is unverified research | Planned. Bitcoin Miniscript and Cardano native scripts are the first sketches |
+| On-chain timelock / withdrawal delay | Immediate drain after a stolen session or a spoofed Zone | Delay can be waited out; Midnight Compact delay is unverified research | Planned. A Midnight Compact delay is the first sketch |
 | Spending caps | Draining the Vault in one shot | Cap raises need the same delay as other policy changes | Planned |
 | Withdrawal allowlist with delay | Sending to an attacker address | An attacker can wait out the add-delay | Planned; **chain** where possible |
 | Unlock alerts | Covert unlock or a pending Zone / policy change | Today's banner is in-app only, and only after unlock | Zone-change banner shipped; push / second-device alerts planned |
 | Duress PIN / decoy wallet | Coercion, including at the Zone | An attacker who knows the system may demand both | Planned |
 | Guardians / Shamir social recovery | Lost factors; single-device loss | Colluding or compromised guardians | Planned; long delay before guardian-only spend |
 
-Chain sketches remain planned rather than implemented: Bitcoin signet 2-of-2 with a CSV/CLTV recovery path; Cardano preprod native-script `all` plus `after`; Midnight Compact withdrawal-delay only if a spike against Compact 0.36.1 actually works. Until then, Midnight Vault delay is **client policy** and must be labelled as such. Compact transaction TTL is not a Vault delay.
+A Midnight Compact withdrawal-delay remains planned rather than implemented, and only if a spike against Compact 0.36.1 actually works. Until then, Midnight Vault delay is **client policy** and must be labelled as such. Compact transaction TTL is not a Vault delay.
 
 ---
 
@@ -216,14 +272,14 @@ The implementation plan is a **pluggable provider slot**. Kshot's [ShieldPass](h
 
 ## 8. Architecture, platforms, and current status
 
-Keep one core, and put chain-specific work behind a `ChainAdapter`. The shared core is chain-agnostic: the encrypted mnemonic vault, lock and auto-lock, backup confirmation, HD master seed, per-chain mainnet gates, honest testnet versus simulated labels, the Shade Zone gate, passkey PRF, and the 48-hour delayed-change machinery. Each adapter owns derivation, data sources, fees, signing, a dApp connector where the chain has one, and Vault scripts.
+Keep one core, and put Midnight-specific work behind a `ChainAdapter`. The shared core holds the encrypted mnemonic vault, lock and auto-lock, backup confirmation, HD master seed, the Midnight mainnet gate, honest testnet versus simulated labels, the Shade Zone gate, passkey PRF, and the 48-hour delayed-change machinery. The adapter owns derivation, data sources, fees, signing, the dApp connector, and Vault scripts.
 
 The **extension** is the current client. The **Android** app, in progress, should be the same wallet on Capacitor, not a fork: it imports `@shade-wallet/core` and adds native plugins only where the extension cannot (mock-location, Wi-Fi, BLE / NFC, scoring).
 
 **Status in this repository, 5 December 2026:**
 
 - **Midnight adapter:** implemented on Preview (testnet). `connect('mainnet')` is refused.
-- **Cardano and Bitcoin:** registry stubs only. First data sources, when built, should need no API key (Koios; mempool.space / Esplora).
+- **Wrapped tokens:** BTC, USDC, and ADA appear only as Midnight-wrapped assets, and only once a real Midnight version exists. The wallet does not connect to Bitcoin, Cardano, or Ethereum, and it uses no Koios, mempool.space, or API keys.
 - **Required baseline, in progress.** Shade Zone v1 (pull request #104) and WebAuthn PRF 2FA (pull request #107) have shipped on Preview (testnet). The 48-hour Zone-change delay and banner shipped in pull request #111. A real-browser end-to-end suite for the Zone gate and passkey 2FA was reported at **20/20** (pull request #110). The running extension still landed these as an **opt-in prototype**; making them required for every wallet, with no password-only path, is in progress (README rewrite in pull request #113).
 - **Website, README, and mascot:** merged (pull requests #100, #113, #106).
 - **Android shell:** Sol's Capacitor shell and zone-scoring work is in pull request #114 (open at the time of this draft). Native sensors, Keystore, and on-device verification are not claimed here.
@@ -282,11 +338,11 @@ Residual risks to accept for now: no independent audit yet; no reproducible rele
 ## 10. Limitations
 
 - **This is Draft v0.2, for the team.** It describes a required baseline that the running extension is still catching up to from an opt-in prototype.
-- **Testnet only, until Kshot says otherwise.** Preview, preprod, and signet are testnets. Simulated provers are simulated. No build from this repository is audited or mainnet-ready today. Do not enter a seed that protects real funds into a current build.
+- **Testnet only, until Kshot says otherwise.** Preview is a testnet. Simulated provers are simulated. No build from this repository is audited or mainnet-ready today. Do not enter a seed that protects real funds into a current build.
 - **Location is a layer, not a miracle.** Spoofing is real. File copy is real. Coercion at the Zone is real. The chain delay is the planned backstop, and on Midnight that backstop is not verified yet.
 - **Patent and licence hygiene.** Shade does not reuse YadaCoin code. Counsel review is required before location-derived keys go past testnet. This paper is not legal advice.
 - **Midnight Passport is optional and in development.** It is not required, and it is not an official Midnight Foundation product.
-- **Multi-chain is a plan.** Cardano and Bitcoin are stubs. The Android app is in progress and not yet device-verified.
+- **Midnight only.** Wrapped BTC, USDC, and ADA appear only once those Midnight tokens exist. The Android app is in progress and not yet device-verified.
 - **CI workflows are out of scope for this paper's pull request.**
 - **Independence.** Shade is built by an independent builder. It is not affiliated with the Midnight Foundation or IOG.
 
@@ -296,7 +352,7 @@ Residual risks to accept for now: no independent audit yet; no reproducible rele
 
 ```mermaid
 flowchart LR
-  A["Phase A<br/>Required baseline enforced<br/>Preview testnet — in progress"] --> B["Phase B<br/>Lockout recovery<br/>Cardano / Bitcoin adapters<br/>chain timelock sketches"]
+  A["Phase A<br/>Required baseline enforced<br/>Preview testnet — in progress"] --> B["Phase B<br/>Lockout recovery<br/>wrapped Midnight tokens<br/>chain timelock sketches"]
   B --> C["Phase C<br/>Android multi-signal Zone<br/>anti-spoofing scoring"]
   C --> D["Phase D<br/>Optional Passport slot<br/>zone key material after counsel"]
   D --> E["Phase E<br/>Hardening and audit<br/>Mainnet only if Kshot opts in"]
@@ -305,10 +361,10 @@ flowchart LR
 This roadmap sits beside, and does not cancel, the existing Preview plan in [`PLAN.md`](PLAN.md). It also absorbs the ranked recommendations in [`LOCATION-PRIOR-ART.md`](research/LOCATION-PRIOR-ART.md).
 
 - **Phase A — required baseline, Preview (testnet), in progress.** Zone, password, and passkey for every wallet; no tiers; the Zone gates Spend. The 48-hour Zone-change delay is already shipped. Finish making the opt-in prototype required in the running extension. Keep GPS-only labelled weak. No mainnet.
-- **Phase B — recovery and chain backstops (testnet).** A delayed, alertable lockout-recovery path that does not require standing in the old Zone and is not weaker than the lock. Cardano preprod and Bitcoin signet adapters. Prototype timelocked multisig or native-script delays where the chain already allows it. Midnight Compact withdrawal-delay only if a Compact 0.36.1 spike actually works; otherwise keep labelling Midnight Vault policy as client-side.
+- **Phase B — recovery and chain backstops (testnet).** A delayed, alertable lockout-recovery path that does not require standing in the old Zone and is not weaker than the lock. Show wrapped Midnight versions of BTC, USDC, and ADA only once those tokens exist. Midnight Compact withdrawal-delay only if a Compact 0.36.1 spike actually works; otherwise keep labelling Midnight Vault policy as client-side.
 - **Phase C — Android multi-signal Zone.** Sol's Capacitor app: mock-location detection, Wi-Fi anchors, BLE / NFC challenge-response tags, and multi-signal scoring (later, k-of-n shares). Extension sanity checks can land earlier, still labelled weak.
 - **Phase D — optional extras and zone key material.** Midnight Passport behind the pluggable slot, after a provider is re-proved on current pins and audited. Password-bound, salted, weak zone share (honestly “10–20 bits”), only after patent counsel review, and never with a published hash. Caps, allowlist, duress, and guardians as they are designed.
-- **Phase E — hardening.** Independent security review, supply-chain review, reproducible builds. In-Zone ZK presence proofs stay research, and only as a privacy tool. Mainnet is **not** automatic. It requires a separate, explicit opt-in from Kshot, **per chain**.
+- **Phase E — hardening.** Independent security review, supply-chain review, reproducible builds. In-Zone ZK presence proofs stay research, and only as a privacy tool. Mainnet is **not** automatic. It requires a separate, explicit opt-in from Kshot.
 
 Swaps with a disclosed Shade fee, a Windows desktop shell, and other later ideas stay in [`PLAN.md`](PLAN.md). None of them authorizes mainnet by itself.
 
@@ -321,7 +377,7 @@ Answered since Draft v0.1, and no longer open: the Zone gates the whole wallet, 
 **Still open, and needed before later phases leave testnet:**
 
 - **Patent counsel.** Review of US 11,509,469 B2 against any zone-key-material design before that design goes past testnet. Keep location-derived values off servers and chains.
-- **Mainnet gate.** Remains Kshot's, per chain, after hardening. So do sign-ins, keys, and money.
+- **Mainnet gate.** Remains Kshot's, after hardening. So do sign-ins, keys, and money.
 - **Independent audit.** Still a Phase E exit criterion, by someone other than the author of the code under review. ShieldPass-style Passport providers need their own audit before they are offered.
 - **Lockout recovery design.** The path for a place that is no longer reachable (and for a lost recovery code) is not built. Muse to spec; Grok to implement on testnet; it must not be weaker than the lock.
 - **Issuer trust for Midnight Passport.** Who can issue, how revocation works, whether a government document is ever required, and how to avoid a single-issuer choke point.
@@ -339,7 +395,7 @@ Comment on the pull request when you are working. This is not a request to wake 
 - **Required baseline.** Shade Zone + password + passkey (WebAuthn PRF), for every wallet. No Basic or Standard tier.
 - **Vault.** The savings side: slow, hard to open, for funds the user does not need often.
 - **Spend.** The small everyday wallet beside the Vault. Also gated by the Zone.
-- **Preview, preprod, signet.** Named **testnets**. They are not mainnet.
+- **Preview.** Midnight's Preview network is a **testnet**. It is not mainnet.
 - **Simulated.** A local stand-in (for example a simulated prover in unit tests). Not a live network.
 - **WebAuthn PRF.** A passkey extension that derives key material from a credential.
 - **Midnight Passport.** Shade's optional, in-development ZK identity layer, behind a pluggable provider slot. Not an official Midnight Foundation product. Not required to open the wallet.
@@ -347,7 +403,7 @@ Comment on the pull request when you are working. This is not a request to wake 
 - **Quantum-hardened / AI-resistant.** Conservative vault cryptography, planned post-quantum wrapping of backups and shares, address hygiene, and layered factors. Not a claim that Shade is unbreakable.
 - **YOSL.** YadaCoin Open Source License v1.1. Shade cannot reuse YadaCoin code under MIT.
 - **US 11,509,469 B2.** Issued US patent on location-based password recovery. Counsel review is required before Shade ships location-derived keys past testnet.
-- **ChainAdapter.** The shared core interface that Midnight already implements and that Cardano and Bitcoin will implement behind stubs.
+- **ChainAdapter.** The shared core interface that the Midnight adapter implements. Other L1 adapters are not planned; wrapped tokens live on Midnight.
 
 ---
 
