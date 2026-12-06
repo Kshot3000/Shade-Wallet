@@ -170,3 +170,9 @@ Chosen by the owner on 2026-11-30; see [Phase 0](docs/adr/0001-phase-0-decisions
 The [public site](apps/site/) is a static HTML and CSS page with local assets.
 Preview it from the repository root with `python -m http.server 8000 --bind 127.0.0.1 --directory apps/site`,
 then open http://127.0.0.1:8000. Serve `apps/site` as the document root when deploying.
+
+A 1200×630 share card lives at [`apps/site/og/shade-share-card.png`](apps/site/og/shade-share-card.png)
+(sources: `shade-share-card.html` and `shade-share-card.svg`; rebuild with `node apps/site/og/render.mjs`).
+Open Graph and Twitter tags point `og:image` at the raw GitHub URL for that PNG, because this repository
+does not yet have a public site origin (GitHub Pages is not enabled, and there is no CNAME).
+Update `og:url` and the image tags when a public origin is chosen.

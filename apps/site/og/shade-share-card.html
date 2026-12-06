@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+  Shade Wallet share card source (1200×630).
+  Rebuild the checked-in PNG with: node apps/site/og/render.mjs
+  shady.png is the exact mascot art from design/shady.png, resized for the site.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shade Wallet share card — 1200×630</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #07070a;
+      color: #f5f5f5;
+      font-family: Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 46% 62% at 76% 44%, rgba(28, 32, 62, 0.78) 0%, transparent 72%),
+        radial-gradient(ellipse 36% 40% at 18% 18%, rgba(228, 251, 103, 0.055) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 55% at 70% 58%, rgba(55, 42, 90, 0.30) 0%, transparent 68%),
+        #07070a;
+    }
+    .grid {
+      position: absolute;
+      inset: 0 0 80px 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(36, 36, 42, 0.55) 31px 32px),
+        repeating-linear-gradient(90deg, transparent 0 31px, rgba(36, 36, 42, 0.55) 31px 32px);
+      mask-image: radial-gradient(ellipse 80% 80% at 70% 48%, #000 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 70% 48%, #000 0%, transparent 78%);
+      pointer-events: none;
+    }
+    .copy {
+      position: absolute;
+      left: 80px;
+      top: 100px;
+      width: 540px;
+      z-index: 2;
+    }
+    .brand {
+      margin: 0 0 32px;
+      font-weight: 800;
+      font-size: 34px;
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+    .brand span { color: #e4fb67; }
+    h1 {
+      margin: 0;
+      font-weight: 650;
+      font-size: 68px;
+      letter-spacing: -0.065em;
+      line-height: 1.04;
+      max-width: 11ch;
+      text-wrap: balance;
+    }
+    .visual {
+      position: absolute;
+      right: 24px;
+      top: 16px;
+      width: 560px;
+      height: 514px;
+      z-index: 1;
+    }
+    .visual svg.rings {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .ground {
+      position: absolute;
+      left: 50%;
+      top: 78%;
+      width: 250px;
+      height: 46px;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      background: radial-gradient(ellipse at center, rgba(228, 251, 103, 0.16) 0%, rgba(12, 12, 16, 0.55) 42%, transparent 72%);
+      pointer-events: none;
+    }
+    .shady {
+      position: absolute;
+      left: 50%;
+      top: 57%;
+      width: 328px;
+      height: auto;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      filter:
+        drop-shadow(0 0 2px rgba(228, 251, 103, 0.55))
+        drop-shadow(0 0 18px rgba(196, 248, 149, 0.32))
+        drop-shadow(0 16px 22px rgba(0, 0, 0, 0.92));
+      pointer-events: none;
+    }
+    .bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 80px;
+      box-sizing: border-box;
+      background: #090909;
+      border-top: 1px solid #444;
+      z-index: 3;
+      font-family: ui-monospace, "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+    }
+    .bar .accent { color: #e4fb67; }
+    .bar span:first-child { color: #d8d8d8; }
+  </style>
+</head>
+<body>
+  <div class="card" role="img" aria-label="Shade Wallet — A crypto vault tied to a location you choose. Shady the mascot stands inside a glowing Shade Zone.">
+    <div class="grid" aria-hidden="true"></div>
+    <div class="copy">
+      <div class="brand"><span>SHADE</span> WALLET</div>
+      <h1>A crypto vault tied to a location you choose.</h1>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <svg class="rings" viewBox="0 0 560 514" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stop-color="#e4fb67" stop-opacity="0.20"/>
+            <stop offset="26%" stop-color="#c4f895" stop-opacity="0.08"/>
+            <stop offset="60%" stop-color="#3a2a6a" stop-opacity="0.20"/>
+            <stop offset="100%" stop-color="#07070a" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+          <filter id="pin-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b"/>
+            <feMerge>
+              <feMergeNode in="b"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="292" cy="248" r="228" fill="url(#glow)"/>
+        <circle cx="292" cy="250" r="206" fill="none" stroke="#e4fb67" stroke-opacity="0.14" stroke-width="1"/>
+        <circle cx="292" cy="250" r="168" fill="none" stroke="#e4fb67" stroke-opacity="0.30" stroke-width="1.4" stroke-dasharray="7 9"/>
+        <circle cx="292" cy="250" r="168" fill="none" stroke="#e4fb67" stroke-opacity="0.12" stroke-width="10" filter="url(#soft)"/>
+        <circle cx="292" cy="250" r="128" fill="none" stroke="#e4fb67" stroke-opacity="0.88" stroke-width="2.2"/>
+        <circle cx="292" cy="250" r="128" fill="none" stroke="#e4fb67" stroke-opacity="0.22" stroke-width="14" filter="url(#soft)"/>
+        <path d="M292 56 V92 M292 408 V444 M98 250 H136 M448 250 H486" stroke="#e4fb67" stroke-opacity="0.28" stroke-width="1.2"/>
+        <!-- Location pin on the Shade Zone ring, above Shady -->
+        <g transform="translate(292 50)" filter="url(#pin-glow)">
+          <path d="M0 -28 C-15.5 -28 -28 -15.2 -28 0 C-28 14 0 36 0 36 C0 36 28 14 28 0 C28 -15.2 15.5 -28 0 -28 Z" fill="#e4fb67"/>
+          <circle cx="0" cy="-4" r="9.5" fill="#0a0a0c"/>
+          <circle cx="0" cy="-4" r="4.2" fill="#e4fb67"/>
+        </g>
+        <text x="292" y="492" text-anchor="middle" fill="#e4fb67" font-family="ui-monospace, IBM Plex Mono, monospace" font-size="18" font-weight="700" letter-spacing="2.6">SHADE ZONE</text>
+      </svg>
+      <div class="ground"></div>
+      <img class="shady" src="shady.png" width="800" height="800" alt="">
+    </div>
+    <div class="bar">
+      <span>Zone + password + passkey</span>
+      <span class="accent">Built on Midnight</span>
+    </div>
+  </div>
+</body>
+</html>

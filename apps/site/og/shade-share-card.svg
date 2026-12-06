@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Shade Wallet — A crypto vault tied to a location you choose. Shady the mascot stands inside a glowing Shade Zone.">
+  <title>Shade Wallet share card</title>
+  <desc>Source for apps/site/og/shade-share-card.png. Shady is the exact mascot art from design/shady.png, resized in shady.png. Render the companion HTML with node apps/site/og/render.mjs for the checked-in PNG.</desc>
+  <defs>
+    <radialGradient id="bg-navy" cx="76%" cy="44%" rx="46%" ry="62%">
+      <stop offset="0%" stop-color="#1c203e" stop-opacity="0.78"/>
+      <stop offset="72%" stop-color="#07070a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-lime" cx="18%" cy="18%" rx="36%" ry="40%">
+      <stop offset="0%" stop-color="#e4fb67" stop-opacity="0.055"/>
+      <stop offset="70%" stop-color="#07070a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-violet" cx="70%" cy="58%" rx="50%" ry="55%">
+      <stop offset="0%" stop-color="#372a5a" stop-opacity="0.30"/>
+      <stop offset="68%" stop-color="#07070a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0 H0 V32" fill="none" stroke="#24242a" stroke-opacity="0.55" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="grid-mask-fill" cx="70%" cy="48%" rx="80%" ry="80%">
+      <stop offset="0%" stop-color="white"/>
+      <stop offset="78%" stop-color="black"/>
+    </radialGradient>
+    <mask id="grid-mask">
+      <rect width="1200" height="550" fill="url(#grid-mask-fill)"/>
+    </mask>
+    <radialGradient id="glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#e4fb67" stop-opacity="0.20"/>
+      <stop offset="26%" stop-color="#c4f895" stop-opacity="0.08"/>
+      <stop offset="60%" stop-color="#3a2a6a" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#07070a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ground" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#e4fb67" stop-opacity="0.16"/>
+      <stop offset="42%" stop-color="#0c0c10" stop-opacity="0.55"/>
+      <stop offset="72%" stop-color="#07070a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="pin-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="shady-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#e4fb67" flood-opacity="0.55"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#c4f895" flood-opacity="0.32"/>
+      <feDropShadow dx="0" dy="16" stdDeviation="11" flood-color="#000000" flood-opacity="0.92"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="#07070a"/>
+  <rect width="1200" height="630" fill="url(#bg-navy)"/>
+  <rect width="1200" height="630" fill="url(#bg-lime)"/>
+  <rect width="1200" height="630" fill="url(#bg-violet)"/>
+  <rect width="1200" height="550" fill="url(#grid)" mask="url(#grid-mask)"/>
+
+  <g font-family="Inter, system-ui, sans-serif" fill="#f5f5f5">
+    <text x="80" y="134" font-size="34" font-weight="800" letter-spacing="2.72"><tspan fill="#e4fb67">SHADE</tspan><tspan> WALLET</tspan></text>
+    <text x="80" y="230" font-size="68" font-weight="650" letter-spacing="-4.42">
+      <tspan x="80" dy="0">A crypto vault</tspan>
+      <tspan x="80" dy="71">tied to a location</tspan>
+      <tspan x="80" dy="71">you choose.</tspan>
+    </text>
+  </g>
+
+  <g transform="translate(616 16)">
+    <circle cx="292" cy="248" r="228" fill="url(#glow)"/>
+    <circle cx="292" cy="250" r="206" fill="none" stroke="#e4fb67" stroke-opacity="0.14" stroke-width="1"/>
+    <circle cx="292" cy="250" r="168" fill="none" stroke="#e4fb67" stroke-opacity="0.30" stroke-width="1.4" stroke-dasharray="7 9"/>
+    <circle cx="292" cy="250" r="168" fill="none" stroke="#e4fb67" stroke-opacity="0.12" stroke-width="10" filter="url(#soft)"/>
+    <circle cx="292" cy="250" r="128" fill="none" stroke="#e4fb67" stroke-opacity="0.88" stroke-width="2.2"/>
+    <circle cx="292" cy="250" r="128" fill="none" stroke="#e4fb67" stroke-opacity="0.22" stroke-width="14" filter="url(#soft)"/>
+    <path d="M292 56 V92 M292 408 V444 M98 250 H136 M448 250 H486" stroke="#e4fb67" stroke-opacity="0.28" stroke-width="1.2"/>
+    <g transform="translate(292 50)" filter="url(#pin-glow)">
+      <path d="M0 -28 C-15.5 -28 -28 -15.2 -28 0 C-28 14 0 36 0 36 C0 36 28 14 28 0 C28 -15.2 15.5 -28 0 -28 Z" fill="#e4fb67"/>
+      <circle cx="0" cy="-4" r="9.5" fill="#0a0a0c"/>
+      <circle cx="0" cy="-4" r="4.2" fill="#e4fb67"/>
+    </g>
+    <ellipse cx="280" cy="401" rx="125" ry="23" fill="url(#ground)"/>
+    <image xlink:href="shady.png" href="shady.png" x="116" y="129" width="328" height="328" filter="url(#shady-glow)"/>
+    <text x="292" y="492" text-anchor="middle" fill="#e4fb67" font-family="ui-monospace, IBM Plex Mono, monospace" font-size="18" font-weight="700" letter-spacing="2.6">SHADE ZONE</text>
+  </g>
+
+  <rect y="550" width="1200" height="80" fill="#090909"/>
+  <path d="M0 550 H1200" stroke="#444" stroke-width="1"/>
+  <text x="80" y="598" fill="#d8d8d8" font-family="ui-monospace, IBM Plex Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700" letter-spacing="0.48">Zone + password + passkey</text>
+  <text x="1120" y="598" text-anchor="end" fill="#e4fb67" font-family="ui-monospace, IBM Plex Mono, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700" letter-spacing="0.48">Built on Midnight</text>
+</svg>
