@@ -143,6 +143,19 @@ order, out-of-zone refusal, zone move banner + cancel, NFC tag scan.
 > closed cleanly. Remaining for H3 sign-off: interactive create+unlock by
 > Kyle (create flow shows a recovery phrase — agent must never capture it).
 
+> **Hermes progress (2026-12-06, H13 slice 1 — DPAPI device share):** landed
+> `9bd46fa` (rebased). `apps/desktop/src/device-share.ts` implements the core
+> `DeviceShareProvider` contract structurally (desktop stays dependency-free,
+> per core's "PC side can implement it later with safeStorage" note):
+> `enroll()` = 32 random bytes wrapped by Electron safeStorage (DPAPI), only
+> the opaque envelope persisted to `userData/device-share.json`; `read()`
+> decrypts; `clear()` removes. Main-process IPC (`shade:device-share:*`) +
+> preload bridge `window.shadeDeviceShare`; raw share crosses IPC once, in
+> memory, never logged or written. 13 unit tests (mock safeStorage); gate
+> 289/289 + desktop tsc 0. Claimed HERMES-SHADE-H13 on the board. Slice 2
+> (controller v2 create + `decryptVaultAny`/`migrateVaultV1ToV2` unlock
+> migration) touches unlock order → PR for Victor next cycle.
+
 ### HERMES-SHADE-H4 — Local-model security review of packages/core (lower priority)
 
 - Review `packages/core` with the local model plus your own reading:
