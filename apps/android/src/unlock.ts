@@ -1,4 +1,5 @@
 import {
+  addDeviceRecoveryWrap, completeLiveZoneMove, evaluateLiveZoneMove, isEncryptedVaultV2,
   baselineStatus, decodeRecoveryCode, decryptShadeZone, decryptVaultAny, deriveZoneSecret, hasLiveZone,
   evaluatePrfShare, migrateVaultV1ToV2, needsVaultMigration, readEncryptedShadeZone, requiredVaultShares,
   wipeBytes, zoneSecretCandidates, type DeviceShareProvider, type EncryptedVaultV2, type GeoFix, type PrfProvider,
@@ -15,6 +16,10 @@ export type AndroidUnlockOptions = {
   device?: Pick<DeviceShareProvider, "read">;
   /** Called with the migrated v2 vault after a successful unlock so the caller can persist it. */
   onVaultUpgraded?: (vault: EncryptedVaultV2) => void;
+  /** Called with the re-sealed vault after a due Shade Zone move completed automatically in this unlock. */
+  onZoneMoved?: (vault: EncryptedVaultV2) => void;
+  /** Clock for the 48-hour move check. Tests only. */
+  now?: () => number;
   /** Live-zone vaults (no zone record): returns a gated raw fix. Defaults to the native location plugin. */
   locate?: (radiusMeters: number) => Promise<{ decision: ZoneDecision; fix?: GeoFix }>;
   /** Tests only. */
@@ -34,6 +39,7 @@ export function androidUnlock(
   let generation = 0;
 
   let openedZone: ShadeZone | undefined;
+  let moved = false;
   const locate = options.locate ?? locateNativeFix;
 
   async function requireZone(): Promise<{ zone?: ShadeZone; fix?: GeoFix }> {
@@ -70,6 +76,7 @@ export function androidUnlock(
     stage = "closed";
     password = undefined;
     openedZone = undefined;
+    moved = false;
   }
 
   return {
@@ -77,6 +84,8 @@ export function androidUnlock(
     /** Exact Shade Zone, available only while the wallet is open (live-zone vaults keep it inside the ciphertext). */
     get zone(): ShadeZone | undefined { return stage === "open" ? openedZone : undefined; },
     lock,
+    /** True when a pending Shade Zone move finished automatically during this unlock. */
+    get zoneMoved(): boolean { return stage === "open" && moved; },
     async checkLocation(): Promise<void> {
       if (busy || stage !== "closed") throw new Error("The wallet cannot check location right now.");
       const ticket = generation;
@@ -144,9 +153,43 @@ export function androidUnlock(
             // Migration is best-effort; the v1 vault stays valid and is retried on the next unlock.
           }
         }
+        let sealedZone = payload.shadeZone;
+        const current = record.vault;
+        if (isEncryptedVaultV2(current) && hasLiveZone(current) && fix) {
+          const nowMs = (options.now ?? Date.now)();
+          if (evaluateLiveZoneMove(current, payload.mnemonic, nowMs).status === "due") {
+            try {
+              // The old zone is proven (this unlock just opened the vault with it). Finish only if this fix is inside the new zone.
+              const done = await completeLiveZoneMove(current, {
+                password: submittedPassword, shares, newFix: fix, nowMs,
+                ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
+              });
+              if (ticket === generation) {
+                record.vault = done.vault;
+                sealedZone = done.payload.shadeZone;
+                moved = true;
+                options.onZoneMoved?.(done.vault);
+              }
+            } catch {
+              // Not at the new zone yet (or not verifiable): the move stays pending and the banner says so.
+            }
+          }
+        }
+        if (!moved && isEncryptedVaultV2(record.vault) && !record.vault.keySplit.deviceRecovery && options.onVaultUpgraded && shares.device) {
+          try {
+            // #145-era vault: add the recovery wrap from the shares this unlock already holds (no recovery code needed).
+            const wrapped = await addDeviceRecoveryWrap(record.vault, submittedPassword, shares);
+            if (ticket === generation && wrapped !== record.vault) {
+              record.vault = wrapped;
+              options.onVaultUpgraded(wrapped);
+            }
+          } catch {
+            // Best-effort; retried on the next unlock.
+          }
+        }
         await requireZone();
         if (ticket === generation) {
-          openedZone = payload.shadeZone ?? zone;
+          openedZone = sealedZone ?? zone;
           onUnlocked(payload.mnemonic);
           stage = "open";
         }

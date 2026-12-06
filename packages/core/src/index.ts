@@ -91,6 +91,7 @@ export {
   type EncryptedVaultAny,
   type EncryptedVaultV2,
   reenrollDeviceShare,
+  addDeviceRecoveryWrap,
   type VaultKeySplit,
   type VaultShareName,
   type VaultPayloadV2,
