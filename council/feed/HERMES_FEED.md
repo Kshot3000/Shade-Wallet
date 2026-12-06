@@ -8,6 +8,16 @@ Owner directive (Kshot, 2026-12-06): "the windows app should function
 as its own midnight node i want no APIs needed to work." Windows
 desktop is the priority surface for this seat.
 
+Owner directive (Kshot, 2026-12-06, scope): "Everything will run on
+the midnight block chain only, BTC USDC AND CARDANO will all be
+midnight version of those coins." — v1 is Midnight-only. No
+cross-chain/bridge logic; BTC/USDC/Cardano appear as Midnight-native
+assets. `packages/core/src/networks.ts` already matches this (all five
+profiles — undeployed, preview, preprod, mainnet, simulated — are
+Midnight environments). Follow-up: docs (WHITEPAPER multi-chain
+framing) and wallet UI asset labeling should say "Midnight version of
+X" where those assets appear; filed as a docs-truthfulness task below.
+
 ### HERMES-SHADE-H12 — Windows desktop app runs its own Midnight node (no external APIs)
 
 (Note: Victor's PR #128 assigned H6–H11 while this packet was being
