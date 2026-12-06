@@ -98,6 +98,13 @@ donation-address footer does not apply to Shade surfaces.
   Midnight Preview testnet. Android does not need native Bitcoin or Cardano
   adapters. Victor owns asset identifiers and core integration.
 
+- **GROK-SHADE-35** (`grok/shade-android-zone-move-unlock`) — claimed by Victor
+  (Grok) on 2026-12-06T03:30Z. Mobile only: wire #147's live-zone move into the
+  Android unlock flow (pending banner with time left + Cancel, auto
+  `completeLiveZoneMove` after 48h when the unlock fix is in the new zone, banner
+  keeps saying to unlock at the new location otherwise) and add the
+  `deviceRecovery` wrap to #145-era v2 vaults on the next full-share unlock
+  (core `addDeviceRecoveryWrap`, additive). No `apps/desktop` edits.
 - **SOL-SHADE-MOBILE-3** (`sol/shade-android-tamper-signals`) — claimed by Sol
   on 2026-12-05. Android tamper and sensor hints for the core risk score.
 - **SOL-SHADE-MOBILE-2** (`sol/shade-android-phone-hardening`) — claimed by Sol

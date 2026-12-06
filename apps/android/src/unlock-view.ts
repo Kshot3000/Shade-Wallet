@@ -1,11 +1,12 @@
 import { androidInactivityLock, watchAndroidBackground } from "./phone-security.js";
-import { decryptShadeZone, isEncryptedVaultAny, readEncryptedShadeZone } from "@shade-wallet/core";
+import { decryptShadeZone, hasLiveZone, isEncryptedVaultAny, readEncryptedShadeZone } from "@shade-wallet/core";
 import { androidNfcAnchor } from "./nfc-anchor.js";
 import type { PrfProvider } from "@shade-wallet/core";
 import type { AndroidWalletRecord } from "./enrollment.js";
 import { androidUnlock } from "./unlock.js";
 import { createAndroidDeviceShareProvider } from "./device-keystore.js";
 import { androidZoneSettings } from "./zone-settings.js";
+import { ZONE_MOVE_DONE_MESSAGE, zoneMoveBannerText } from "./zone-banner.js";
 
 export function readAndroidWallet(raw: string): AndroidWalletRecord {
   const record = JSON.parse(raw);
@@ -29,6 +30,10 @@ export function showUnlock(
   const nfc = androidNfcAnchor();
   const unlock = androidUnlock(record, prf, undefined, mnemonic => settings.open(mnemonic), {
     device: createAndroidDeviceShareProvider(record.walletId),
+    onZoneMoved: vault => {
+      persist({ ...record, vault });
+      Object.assign(record, { vault });
+    },
     onVaultUpgraded: vault => {
       persist({ ...record, vault });
       Object.assign(record, { vault });
@@ -37,6 +42,7 @@ export function showUnlock(
   const zoneForm = document.querySelector<HTMLFormElement>("#zone-move")!;
   const banner = document.querySelector<HTMLElement>("#zone-banner")!;
   const zoneMessage = document.querySelector<HTMLElement>("#zone-message")!;
+  const cancelZone = document.querySelector<HTMLButtonElement>("#cancel-zone")!;
   const apply = document.querySelector<HTMLButtonElement>("#apply-zone")!;
   const tagCheck = document.querySelector<HTMLButtonElement>("#check-nfc")!;
   const check = document.querySelector<HTMLButtonElement>("#check-zone")!;
@@ -63,13 +69,19 @@ export function showUnlock(
       tagCheck.hidden = record.nfcAnchor === undefined;
       const state = settings.status();
       zoneForm.hidden = state.status !== "none";
-      banner.hidden = state.status === "none";
-      apply.hidden = state.status !== "due";
-      zoneMessage.textContent = state.status === "pending"
-        ? "Shade Zone move pending until " + new Date(state.effectiveAt).toLocaleString() + "."
-        : state.status === "due"
-          ? "The 48-hour delay has passed. Apply the move or cancel it."
-          : state.status === "invalid" ? "This Zone change could not be verified. Cancel it to continue." : "";
+      const liveMove = hasLiveZone(record.vault);
+      apply.hidden = state.status !== "due" || liveMove;
+      zoneMessage.textContent = liveMove && state.status === "none" && unlock.zoneMoved
+        ? ZONE_MOVE_DONE_MESSAGE
+        : liveMove
+          ? zoneMoveBannerText(state, Date.now())
+          : state.status === "pending"
+            ? "Shade Zone move pending until " + new Date(state.effectiveAt).toLocaleString() + "."
+            : state.status === "due"
+              ? "The 48-hour delay has passed. Apply the move or cancel it."
+              : state.status === "invalid" ? "This Zone change could not be verified. Cancel it to continue." : "";
+      banner.hidden = state.status === "none" && !(liveMove && unlock.zoneMoved);
+      cancelZone.hidden = state.status === "none";
     }
   }
 
@@ -131,7 +143,7 @@ export function showUnlock(
     const radius = Number(new FormData(zoneForm).get("radius"));
     void run(() => settings.move(radius), "Zone move scheduled. Your current Shade Zone still applies.");
   });
-  document.querySelector("#cancel-zone")!.addEventListener("click", () => {
+  cancelZone.addEventListener("click", () => {
     void run(async () => settings.cancel(), "Zone move cancelled.");
   });
   apply.addEventListener("click", () => {

@@ -574,6 +574,46 @@ async function unwrapDeviceShare(vault: EncryptedVaultV2, password: string, shar
 }
 
 /**
+ * #145-era vaults were sealed before the recovery wrap existed. On any unlock
+ * that already holds the password, the passkey/recovery share, the zone and the
+ * device share (no recovery code typing needed: the passkey share IS the
+ * recovery-code share), add `keySplit.deviceRecovery`. Verifies the shares by
+ * opening the vault first. Returns the vault unchanged if it already has the
+ * wrap or cannot take one (needs passkey + zone + device). Additive only.
+ */
+export async function addDeviceRecoveryWrap(vault: EncryptedVaultV2, password: string, shares: VaultShares): Promise<EncryptedVaultV2> {
+  const names = vault.keySplit.shares;
+  if (vault.keySplit.deviceRecovery || !names.includes("passkey") || !names.includes("zone") || !names.includes("device")) return vault;
+  if (!shares.passkey || shares.passkey.length !== SHARE_LENGTH || !shares.device) throw new VaultError("Vault could not be opened.");
+  const grid = vault.keySplit.zoneGrid;
+  const zones = grid && shares.zoneCandidates?.length ? shares.zoneCandidates : shares.zone ? [shares.zone] : [];
+  const { salt: saltB64, ...params } = vault.kdfParams;
+  const splitSalt = fromB64(vault.keySplit.salt);
+  const passwordKey = await derivePasswordKey(password, fromB64(saltB64), params);
+  try {
+    for (const zone of zones) {
+      const key = combineVaultShares(passwordKey, { ...shares, zone }, names, splitSalt, grid);
+      let ok = false;
+      try {
+        gcm(key, fromB64(vault.nonce)).decrypt(fromB64(vault.ciphertext));
+        ok = true;
+      } catch {
+        // try the next candidate
+      } finally {
+        wipeBytes(key);
+      }
+      if (ok) {
+        const deviceRecovery = wrapDeviceShare(passwordKey, { ...shares, zone }, splitSalt, grid);
+        return { ...vault, keySplit: { ...vault.keySplit, deviceRecovery } };
+      }
+    }
+  } finally {
+    wipeBytes(passwordKey);
+  }
+  throw new VaultError("Vault could not be opened.");
+}
+
+/**
  * Lost device share (new phone, Keystore reset): re-enroll a new one. Needs the
  * password, the recovery code and the zone; nothing else is relaxed. The vault
  * is re-sealed under the new device share with fresh salts. Returns the new
