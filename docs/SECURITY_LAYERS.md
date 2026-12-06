@@ -220,6 +220,28 @@ recoverable. A fourth **offline backup share**, usable only after a
 **long on-chain delay**, covers losing two factors or inheritance.
 Lost factor ≠ lost funds, if the owner completed backup setup.
 
+### What shipped: vault format v2 (key-share split)
+
+Status 2026-12-05 (`packages/core/src/vault-v2.ts`). The vault key is now
+`HKDF-SHA-256` over the concatenated 32-byte outputs of independent shares:
+password (scrypt), passkey PRF (or its recovery code), zone, and an optional
+pluggable device share. Every listed share is required; a wrong or missing
+one fails the AES-GCM tag check. This is a **layered** construction, not a
+claim that the wallet cannot be broken.
+
+- **Device share.** Android Keystore fills the slot through
+  `createAndroidDeviceShareProvider`. A Windows equivalent can implement the
+  same `DeviceShareProvider` interface (DPAPI/TPM via Electron safeStorage).
+- **Zone share.** Honest strength is ~10–22 bits (a place is guessable), and
+  the zone record's key is still stored beside its ciphertext, so today the
+  zone share does not slow an attacker with the vault file. The Zone remains
+  mainly an on-device policy gate. This is not the Shamir 2-of-3 scheme
+  described above: v2 is all-shares-required, so losing the passkey needs the
+  recovery code, and losing the device share (new phone) needs a recovery
+  path that is not built yet.
+- **Migration.** v1 vaults still open; `migrateVaultV1ToV2` runs at the next
+  unlock and keeps the zone record, pending zone change and passkey metadata.
+
 ### Factor table
 
 | Factor | What it defeats | How it fails | Recovery |

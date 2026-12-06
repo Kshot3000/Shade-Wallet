@@ -13,3 +13,6 @@ export {
   applyDueZoneChange, cancelZoneChange, deriveZoneChangeKey, evaluateZoneChange, hasPendingZoneChangeField,
   requestZoneChange,
 } from "../../../packages/core/src/zone-change.js";
+export {
+  decryptVaultAny, deriveZoneSecret, isEncryptedVaultAny, migrateVaultV1ToV2, needsVaultMigration, requiredVaultShares,
+} from "../../../packages/core/src/vault-v2.js";

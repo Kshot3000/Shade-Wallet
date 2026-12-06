@@ -188,7 +188,7 @@ async function deriveVaultAesKey(
   }
 }
 
-export function hasSecondFactor(vault: EncryptedVaultV1): boolean {
+export function hasSecondFactor(vault: { secondFactor?: VaultSecondFactor }): boolean {
   const f = vault.secondFactor;
   return Boolean(
     f &&

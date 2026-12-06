@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { encryptBaselineVault, generateWalletMnemonic, type PrfProvider } from "@shade-wallet/core";
+import {
+  decryptVaultAny, deriveZoneSecret, encryptBaselineVault, generateWalletMnemonic, isEncryptedVaultV2,
+  type EncryptedVaultV2, type PrfProvider,
+} from "@shade-wallet/core";
 import { androidUnlock } from "../src/unlock.js";
 import type { ZoneDecision } from "../src/score-zone.js";
 
@@ -72,5 +75,53 @@ describe("Android unlock", () => {
     await expect(unlock.finish()).rejects.toThrow();
     await expect(unlock.finish()).rejects.toThrow();
     expect(unlock.stage).toBe("closed");
+  });
+
+  it("upgrades a v1 wallet to vault v2 with the Keystore device share on unlock", async () => {
+    const { prf, password } = await fixture();
+    const zone = { latitude: 0, longitude: 0, radiusMeters: 100 };
+    const { vault } = await encryptBaselineVault(generateWalletMnemonic(), password, { prf, shadeZone: zone }, { testOnlyKdf: { N: 1024 } });
+    const device = { read: vi.fn(async () => new Uint8Array(32).fill(5)) };
+    const upgraded: EncryptedVaultV2[] = [];
+    const check = vi.fn(async (): Promise<ZoneDecision> => ({ allowed: true, confidence: "weak", developerOptionsEnabled: false }));
+    const record = { version: 1 as const, walletId: "a".repeat(32), network: "preview" as const, vault, deviceShare: { version: 1 as const, iv: "x", ciphertext: "y" } };
+    const unlock = androidUnlock(record, prf, check, () => {}, { device, onVaultUpgraded: v => upgraded.push(v), testOnlyKdf: { N: 1024 } });
+    await unlock.checkLocation();
+    unlock.enterPassword(password);
+    await unlock.finish();
+    expect(unlock.stage).toBe("open");
+    expect(upgraded).toHaveLength(1);
+    const v2 = upgraded[0]!;
+    expect(isEncryptedVaultV2(v2)).toBe(true);
+    expect(v2.keySplit.shares).toEqual(["password", "passkey", "zone", "device"]);
+    const shares = { passkey: new Uint8Array(32).fill(1), zone: deriveZoneSecret(zone), device: new Uint8Array(32).fill(5) };
+    await decryptVaultAny(v2, password, shares);
+    await expect(decryptVaultAny(v2, password, { ...shares, device: new Uint8Array(32) })).rejects.toThrow();
+
+    // Next unlock on the v2 record needs the device share too.
+    const next = androidUnlock({ ...record, vault: v2 }, prf, check, () => {}, { device });
+    await next.checkLocation();
+    next.enterPassword(password);
+    await next.finish();
+    expect(next.stage).toBe("open");
+    expect(device.read).toHaveBeenCalledTimes(2);
+  });
+
+  it("a v2 wallet stays locked without a device share provider", async () => {
+    const { prf, password } = await fixture();
+    const zone = { latitude: 0, longitude: 0, radiusMeters: 100 };
+    const { vault } = await encryptBaselineVault(generateWalletMnemonic(), password, { prf, shadeZone: zone }, { testOnlyKdf: { N: 1024 } });
+    let v2: EncryptedVaultV2 | undefined;
+    const check = vi.fn(async (): Promise<ZoneDecision> => ({ allowed: true, confidence: "weak", developerOptionsEnabled: false }));
+    const record = { version: 1 as const, walletId: "a".repeat(32), network: "preview" as const, vault, deviceShare: { version: 1 as const, iv: "x", ciphertext: "y" } };
+    const first = androidUnlock(record, prf, check, () => {}, { device: { read: async () => new Uint8Array(32).fill(5) }, onVaultUpgraded: v => { v2 = v; }, testOnlyKdf: { N: 1024 } });
+    await first.checkLocation();
+    first.enterPassword(password);
+    await first.finish();
+    const stuck = androidUnlock({ ...record, vault: v2! }, prf, check);
+    await stuck.checkLocation();
+    stuck.enterPassword(password);
+    await expect(stuck.finish()).rejects.toThrow();
+    expect(stuck.stage).toBe("closed");
   });
 });

@@ -69,7 +69,7 @@ export function decodeRecoveryCode(code: string): Uint8Array {
   return share;
 }
 
-export function readSecondFactor(vault: EncryptedVaultV1): VaultSecondFactor | null {
+export function readSecondFactor(vault: { secondFactor?: VaultSecondFactor }): VaultSecondFactor | null {
   return hasSecondFactor(vault) && vault.secondFactor ? vault.secondFactor : null;
 }
 
@@ -128,7 +128,7 @@ export async function enableWebAuthnPrf(
   }
 }
 
-export async function evaluatePrfShare(vault: EncryptedVaultV1, prf: PrfProvider): Promise<Uint8Array> {
+export async function evaluatePrfShare(vault: { secondFactor?: VaultSecondFactor }, prf: PrfProvider): Promise<Uint8Array> {
   const factor = readSecondFactor(vault);
   if (!factor) {
     throw new VaultError("This wallet does not have passkey 2FA enabled.");

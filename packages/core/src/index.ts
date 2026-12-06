@@ -70,6 +70,28 @@ export {
 } from "./vault.js";
 
 export {
+  VAULT_VERSION_V2,
+  combineVaultShares,
+  decryptVaultAny,
+  decryptVaultV2,
+  deriveZoneSecret,
+  encryptVaultV2,
+  isEncryptedVaultAny,
+  isEncryptedVaultV2,
+  migrateVaultV1ToV2,
+  needsVaultMigration,
+  requiredVaultShares,
+  type DeviceShareEnvelope,
+  type DeviceShareProvider,
+  type EncryptVaultV2Options,
+  type EncryptedVaultAny,
+  type EncryptedVaultV2,
+  type VaultKeySplit,
+  type VaultShareName,
+  type VaultShares,
+} from "./vault-v2.js";
+
+export {
   PRF_UNAVAILABLE_MESSAGE,
   RECOVERY_CODE_PREFIX,
   encodeRecoveryCode,

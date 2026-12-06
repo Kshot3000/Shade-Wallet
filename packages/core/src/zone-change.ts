@@ -12,6 +12,10 @@ import {
   type ShadeZone,
 } from "./shade-zone.js";
 import type { EncryptedVaultV1 } from "./vault.js";
+import type { EncryptedVaultV2 } from "./vault-v2.js";
+
+/** A stored vault document of any supported format version. */
+type AnyVault = EncryptedVaultV1 | EncryptedVaultV2;
 
 /**
  * Default delay before a Shade Zone change or removal takes effect: 48 hours.
@@ -116,13 +120,13 @@ function isPending(value: unknown): value is PendingZoneChange {
   return v.newZone === null;
 }
 
-export function readPendingZoneChange(vault: EncryptedVaultV1): PendingZoneChange | null {
+export function readPendingZoneChange(vault: AnyVault): PendingZoneChange | null {
   const record = (vault as EncryptedVaultV1 & { pendingZoneChange?: unknown }).pendingZoneChange;
   return isPending(record) ? record : null;
 }
 
 /** True when the vault carries a pendingZoneChange field, valid or not. */
-export function hasPendingZoneChangeField(vault: EncryptedVaultV1): boolean {
+export function hasPendingZoneChangeField(vault: AnyVault): boolean {
   return (vault as EncryptedVaultV1 & { pendingZoneChange?: unknown }).pendingZoneChange !== undefined;
 }
 
@@ -145,7 +149,7 @@ function invalid(reason: ZoneChangeInvalidReason): ZoneChangeState {
  * Inspect the pending change (if any) without applying it. A record that fails
  * verification, or a device clock earlier than `requestedAt`, is never applied.
  */
-export function evaluateZoneChange(vault: EncryptedVaultV1, key: Uint8Array, nowMs: number): ZoneChangeState {
+export function evaluateZoneChange(vault: AnyVault, key: Uint8Array, nowMs: number): ZoneChangeState {
   if (!hasPendingZoneChangeField(vault)) return { status: "none" };
   const pending = readPendingZoneChange(vault);
   if (!pending) return invalid("format");
@@ -165,13 +169,13 @@ export function evaluateZoneChange(vault: EncryptedVaultV1, key: Uint8Array, now
  * existing zone (first-time setup is immediate and is not a "change") and no
  * other change already pending (cancel it first).
  */
-export async function requestZoneChange(
-  vault: EncryptedVaultV1,
+export async function requestZoneChange<V extends AnyVault = EncryptedVaultV1>(
+  vault: V,
   key: Uint8Array,
   zone: ShadeZone | null,
   nowMs: number,
   delayMs: number = SHADE_ZONE_CHANGE_DELAY_MS,
-): Promise<EncryptedVaultV1> {
+): Promise<V> {
   const current = readEncryptedShadeZone(vault);
   if (!current) throw new VaultError("This wallet has no Shade Zone to change.");
   if (hasPendingZoneChangeField(vault)) {
@@ -190,28 +194,28 @@ export async function requestZoneChange(
     baseZoneDigest: zoneDigest(current),
     newZone,
   };
-  return { ...vault, pendingZoneChange: { ...body, mac: tag(key, body) } } as EncryptedVaultV1;
+  return { ...vault, pendingZoneChange: { ...body, mac: tag(key, body) } } as unknown as V;
 }
 
 /** Remove any pending change (valid or not). The current zone is untouched. */
-export function cancelZoneChange(vault: EncryptedVaultV1): EncryptedVaultV1 {
-  const { pendingZoneChange: _drop, ...rest } = vault as EncryptedVaultV1 & { pendingZoneChange?: unknown };
-  return rest as EncryptedVaultV1;
+export function cancelZoneChange<V extends AnyVault>(vault: V): V {
+  const { pendingZoneChange: _drop, ...rest } = vault as AnyVault & { pendingZoneChange?: unknown };
+  return rest as unknown as V;
 }
 
 /**
  * Apply the pending change if, and only if, it verifies and its delay has
  * passed. Otherwise the vault is returned unchanged.
  */
-export function applyDueZoneChange(
-  vault: EncryptedVaultV1,
+export function applyDueZoneChange<V extends AnyVault>(
+  vault: V,
   key: Uint8Array,
   nowMs: number,
-): { vault: EncryptedVaultV1; applied: boolean; state: ZoneChangeState } {
+): { vault: V; applied: boolean; state: ZoneChangeState } {
   const state = evaluateZoneChange(vault, key, nowMs);
   if (state.status !== "due") return { vault, applied: false, state };
   const pending = readPendingZoneChange(vault)!;
   const { shadeZone: _old, ...rest } = cancelZoneChange(vault);
-  const next = (pending.newZone ? { ...rest, shadeZone: pending.newZone } : rest) as EncryptedVaultV1;
+  const next = (pending.newZone ? { ...rest, shadeZone: pending.newZone } : rest) as unknown as V;
   return { vault: next, applied: true, state: { status: "none" } };
 }

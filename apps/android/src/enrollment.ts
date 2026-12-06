@@ -1,6 +1,6 @@
 import {
   encryptBaselineVault, generateWalletMnemonic, MIN_PASSWORD_LENGTH, normalizeMnemonic, wipeBytes,
-  type EncryptedVaultV1, type PrfProvider, type ShadeZone,
+  type EncryptedVaultAny, type PrfProvider, type ShadeZone,
 } from "@shade-wallet/core";
 import { wrapDeviceShare, type DeviceShareEnvelope } from "./device-keystore.js";
 import { captureNativeZone, checkNativeZone } from "./native-location.js";
@@ -11,7 +11,7 @@ export type AndroidWalletRecord = {
   version: 1;
   walletId: string;
   network: "preview";
-  vault: EncryptedVaultV1;
+  vault: EncryptedVaultAny;
   deviceShare: DeviceShareEnvelope;
   nfcAnchor?: NfcAnchor;
 };

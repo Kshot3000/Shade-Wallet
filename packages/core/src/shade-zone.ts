@@ -256,12 +256,12 @@ export function isEncryptedShadeZone(value: unknown): value is EncryptedShadeZon
   );
 }
 
-export function readEncryptedShadeZone(vault: EncryptedVaultV1): EncryptedShadeZone | null {
-  const record = (vault as EncryptedVaultV1 & { shadeZone?: unknown }).shadeZone;
+export function readEncryptedShadeZone(vault: { shadeZone?: unknown }): EncryptedShadeZone | null {
+  const record = vault.shadeZone;
   return isEncryptedShadeZone(record) ? record : null;
 }
 
-export function hasShadeZone(vault: EncryptedVaultV1): boolean {
+export function hasShadeZone(vault: { shadeZone?: unknown }): boolean {
   return readEncryptedShadeZone(vault) !== null;
 }
 
