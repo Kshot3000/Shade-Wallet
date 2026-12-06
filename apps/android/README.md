@@ -27,7 +27,7 @@ The application checks precise location before invoking Credential Manager and
 again before committing the encrypted core vault. It wraps a separate random
 device share with the hardware Keystore. The recovery code is handed to the
 view once, cleared on dismissal or navigation, and excluded from storage.
-Wallet unlock and using the device share in a wallet operation are later work.
+Using the device share in a wallet operation is later work.
 Wi-Fi enrollment remains pending shared encrypted metadata storage.
 
 ## Shade Zone policy
@@ -66,6 +66,14 @@ re-enrollment can invalidate the key. The generated application disables
 Android backup. The bridge returns an envelope to the caller and has no
 persistence of its own. Android wallet setup and recovery still need to
 integrate the envelope without replacing password or passkey PRF.
+
+## Unlock the wallet
+
+Check the Shade Zone to enter Shade Mode, then enter the password and verify
+with a PRF passkey or the saved recovery code. The core authenticates the
+password and second factor together when decrypting the vault. The app checks
+location again before revealing either Spend or Vault. Locking, leaving the
+page, or backgrounding an open wallet hides both sections.
 
 ## Android integration still needed
 
