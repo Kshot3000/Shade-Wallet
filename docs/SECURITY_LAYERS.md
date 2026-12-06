@@ -256,11 +256,24 @@ claim that the wallet cannot be broken.
   is pending. It takes effect in 48 hours. Cancel any time."). Until then
   only the old zone opens the wallet. After 48 hours, `completeLiveZoneMove`
   runs on an unlock that proves the old zone (the old key only opens with a
-  fix there) and the new location (a gated fix inside the new zone), then
-  re-seals under the new zone share with a fresh salt. Cancel removes the
-  record. A device clock set backwards or an edited record is refused. Note
-  the old and new places are usually different, so the owner unlocks at the
-  old zone, then confirms the move while standing in the new one.
+  fix there). Because the new zone is stored in the sealed pending record,
+  core reads it, derives the new zone share itself and re-seals the vault
+  key under it at once (fresh salt and nonce), so a move to a faraway place
+  completes without the owner standing there. The old seal is dropped in the
+  same step (simplest design; no staged double seal). Cancel removes the
+  record before that. A device clock set backwards or an edited record is
+  refused.
+  **Honest trade-off:** the move is authorized by the old zone, the 48-hour
+  wait and the owner's password, passkey and device; it is *not* proven at
+  the new place. The new zone's secrecy relies on the pending record, which
+  is encrypted under a key derived from the wallet secret, so whoever can
+  read it already opened the wallet. Two costs: a mistyped new zone locks
+  the owner out of the wallet until they stand in that (wrong) place, so
+  check it before confirming; and someone who already has every other layer
+  plus the old zone could schedule a move, which the banner and 48-hour
+  cancel window are there to catch. Passing `newFix` to
+  `completeLiveZoneMove` still enforces the strict "must be inside the new
+  zone" check for callers that want it.
 - **Lost device share (new phone, Keystore reset).** New v2 vaults carry
   `keySplit.deviceRecovery`: the device share sealed under HKDF(password key,
   recovery/passkey share, zone share). `reenrollDeviceShare` needs password +

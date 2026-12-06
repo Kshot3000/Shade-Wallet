@@ -159,9 +159,10 @@ export function androidUnlock(
           const nowMs = (options.now ?? Date.now)();
           if (evaluateLiveZoneMove(current, payload.mnemonic, nowMs).status === "due") {
             try {
-              // The old zone is proven (this unlock just opened the vault with it). Finish only if this fix is inside the new zone.
+              // The old zone is proven (this unlock just opened the vault with it) and the 48 h wait is over:
+              // re-seal to the new zone now. No fix at the new place is needed, so faraway moves complete.
               const done = await completeLiveZoneMove(current, {
-                password: submittedPassword, shares, newFix: fix, nowMs,
+                password: submittedPassword, shares, nowMs,
                 ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
               });
               if (ticket === generation) {
@@ -171,7 +172,7 @@ export function androidUnlock(
                 options.onZoneMoved?.(done.vault);
               }
             } catch {
-              // Not at the new zone yet (or not verifiable): the move stays pending and the banner says so.
+              // Not verifiable (tampered or invalid record): the move stays pending and the banner says so.
             }
           }
         }

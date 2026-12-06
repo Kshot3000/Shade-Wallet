@@ -95,7 +95,7 @@ describe("zone move on a live-zone vault", () => {
     expect((f.vault as { pendingZoneMove?: unknown }).pendingZoneMove).toBeUndefined();
   });
 
-  it("is due after 48 hours but never auto-applies (completion needs the old zone and the new fix)", async () => {
+  it("is due after 48 hours but never auto-applies (completion needs the old zone shares)", async () => {
     const f = await live();
     await f.settings.move(100);
     f.advance(SHADE_ZONE_CHANGE_DELAY_MS);

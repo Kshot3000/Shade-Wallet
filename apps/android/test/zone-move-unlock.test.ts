@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  addDeviceRecoveryWrap, reenrollDeviceShare, zoneSecretCandidates, encryptBaselineVaultV2, generateWalletMnemonic, readPendingZoneMove,
+  addDeviceRecoveryWrap, reenrollDeviceShare, zoneSecretCandidates, encryptBaselineVaultV2, generateWalletMnemonic, readPendingZoneMove, cancelLiveZoneMove,
   requestLiveZoneMove, SHADE_ZONE_MOVE_DELAY_MS, type EncryptedVaultV2, type PrfProvider,
 } from "@shade-wallet/core";
 import { androidUnlock } from "../src/unlock.js";
@@ -58,14 +58,42 @@ describe("Android unlock completes a due Shade Zone move", () => {
     expect(readPendingZoneMove(record.vault)).not.toBeNull();
   });
 
-  it("keeps the move pending after 48h when the fix is not in the new zone", async () => {
-    const { record, make, open, moved } = await setup(farNew);
+  it("completes a FAR move after 48h from the old zone, then only the new zone opens it", async () => {
+    const { record, make, open, moved, mnemonic } = await setup(farNew);
     const u = make(home, T0 + SHADE_ZONE_MOVE_DELAY_MS + 1000);
     await open(u);
     expect(u.stage).toBe("open");
+    expect(u.zoneMoved).toBe(true);
+    expect(moved).toHaveBeenCalledTimes(1);
+    expect(readPendingZoneMove(record.vault)).toBeNull();
+    expect(u.zone).toMatchObject({ latitude: farNew.latitude });
+    u.lock();
+    // Old place no longer opens the wallet; the new place does.
+    const old = make(home, T0 + SHADE_ZONE_MOVE_DELAY_MS + 2000);
+    await expect(open(old)).rejects.toThrow();
+    const atNew = make({ ...home, latitude: farNew.latitude }, T0 + SHADE_ZONE_MOVE_DELAY_MS + 3000);
+    await open(atNew);
+    expect(atNew.stage).toBe("open");
+    expect(mnemonic).toBeTruthy();
+  });
+
+  it("a cancelled far move never completes", async () => {
+    const { record, make, open, moved } = await setup(farNew);
+    record.vault = cancelLiveZoneMove(record.vault);
+    const u = make(home, T0 + SHADE_ZONE_MOVE_DELAY_MS + 1000);
+    await open(u);
     expect(u.zoneMoved).toBe(false);
     expect(moved).not.toHaveBeenCalled();
-    expect(readPendingZoneMove(record.vault)).not.toBeNull();
+  });
+
+  it("a tampered pending record does not complete", async () => {
+    const { record, make, open, moved } = await setup(farNew);
+    const pm = record.vault.pendingZoneMove as { effectiveAt: number };
+    record.vault = { ...record.vault, pendingZoneMove: { ...pm, effectiveAt: T0 } } as EncryptedVaultV2;
+    const u = make(home, T0 + 1000);
+    await open(u);
+    expect(u.zoneMoved).toBe(false);
+    expect(moved).not.toHaveBeenCalled();
   });
 });
 
@@ -74,8 +102,8 @@ describe("zone move banner wording", () => {
     const t = zoneMoveBannerText({ status: "pending", effectiveAt: 3 * 3600_000 }, 0, () => "Dec 7, 3:00 AM");
     expect(t).toBe("Shade Zone move pending — completes after Dec 7, 3:00 AM (3 h 0 min left). Cancel it below if this wasn't you.");
   });
-  it("tells the user to unlock at the new location when due", () => {
-    expect(zoneMoveBannerText({ status: "due", effectiveAt: 1 }, 5)).toMatch(/unlock at the new location to finish/);
+  it("tells the user the move finishes on unlock from anywhere when due", () => {
+    expect(zoneMoveBannerText({ status: "due", effectiveAt: 1 }, 5)).toMatch(/unlock in your current zone and the wallet switches to the new zone\. You can do this from anywhere/);
   });
   it("is empty with no move and formats durations", () => {
     expect(zoneMoveBannerText({ status: "none" }, 0)).toBe("");
