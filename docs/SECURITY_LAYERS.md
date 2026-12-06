@@ -247,16 +247,36 @@ claim that the wallet cannot be broken.
   owner is really there is still a spoofable GPS policy gate. Old v2 vaults
   from #143 keep the legacy zone record (key beside it) until they are
   migrated again; wallets made by v1 or #143 migrate to live zone at the
-  next unlock on Android. Still open: moving the zone of a live-zone vault
-  needs a re-seal (refused for now), and v2 is all-shares-required (not
-  Shamir 2-of-3), so losing the passkey needs the recovery code and losing
-  the device share (new phone) needs a recovery path that is not built yet.
+  next unlock on Android. v2 is all-shares-required (not Shamir 2-of-3).
+- **Moving the zone (live zone).** The zone share is part of the key, so a
+  move is a re-seal. `requestLiveZoneMove` records a `pendingZoneMove` on the
+  vault: the new public grid, timing, the exact new zone sealed under a key
+  derived from the wallet secret (no plaintext location, no key beside it)
+  and an HMAC over all fields. The app shows a banner ("Your Shade Zone move
+  is pending. It takes effect in 48 hours. Cancel any time."). Until then
+  only the old zone opens the wallet. After 48 hours, `completeLiveZoneMove`
+  runs on an unlock that proves the old zone (the old key only opens with a
+  fix there) and the new location (a gated fix inside the new zone), then
+  re-seals under the new zone share with a fresh salt. Cancel removes the
+  record. A device clock set backwards or an edited record is refused. Note
+  the old and new places are usually different, so the owner unlocks at the
+  old zone, then confirms the move while standing in the new one.
+- **Lost device share (new phone, Keystore reset).** New v2 vaults carry
+  `keySplit.deviceRecovery`: the device share sealed under HKDF(password key,
+  recovery/passkey share, zone share). `reenrollDeviceShare` needs password +
+  recovery code + zone, then re-seals under a fresh device share. Honest
+  trade-off: the recovery code now stands in for both the passkey and the
+  device share, so the device layer protects only against someone who has
+  the file, password and zone but not the passkey or recovery code. Vaults
+  made before this change have no wrap and cannot use it; v2 wallets from
+  #145 stay as they are until re-created or re-sealed.
 - **New wallets are v2.** `encryptBaselineVaultV2` (core) and the Android
   create flow make a v2 vault with password, PRF passkey, live zone and a
   Keystore device share. The extension and desktop still create v1.
 - **Migration.** v1 vaults still open. On Android, `migrateVaultV1ToV2`
   runs at the next unlock with `zone` set: it drops the v1 zone record,
-  keeps the passkey metadata, and refuses while a zone change is pending.
+  keeps the passkey metadata, and still refuses while a legacy zone change is
+  pending (that record belongs to the dropped v1 zone and cannot carry over).
 
 ### Factor table
 

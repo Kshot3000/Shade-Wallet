@@ -66,6 +66,16 @@ Real strengths:
 | Zone share (v2) | **~10–22 bits at most.** A location cell is as hard to guess as the place is. Legacy v2 (`deriveZoneSecret`, #143) added nothing against a file holder because the zone record's AES key sat beside its ciphertext. **Live zone** (`zoneGridFor`, `zoneSecretCandidates`; new wallets and Android migration) stores no zone record and no key: only a public grid (cell size, radius). The share comes from a real fix's grid cell at unlock; the exact zone lives only inside the ciphertext | Honest wording: it multiplies an attacker's guessing work by ~10–22 bits and binds the key to a place; it is not a secret against someone who knows the place, and GPS can be spoofed. A file holder gets no separate zone oracle, so the place must be guessed together with the password. |
 | Device share (v2 slot) | 256 bits when filled by hardware: Android Keystore wraps a random 32-byte share that does not leave the phone; with per-operation auth it releases only on this device | Pluggable (`DeviceShareProvider`); the PC side can fill it later (for example DPAPI/TPM through Electron safeStorage). Without a provider the slot is simply absent. Native code was not compiled or run on a device in this change. |
 
+Zone move and device re-enroll (`zone-move.ts`, `reenrollDeviceShare`): both
+re-seal with fresh salts using the same primitives (scrypt, HKDF-SHA-256,
+AES-256-GCM), so nothing new is quantum-exposed. A pending move seals the new
+zone under a wallet-secret-derived key plus an HMAC, so it adds no plaintext
+location. The device recovery wrap is a second path to the device share that
+needs password + recovery code + zone; the recovery code (256 bits) therefore
+covers both the passkey and device layers. That narrows the device layer's
+benefit to attackers lacking the recovery code, and we say so rather than
+claim more.
+
 Consequence: an offline attacker needs the password **and** the PRF share
 (or recovery code), and on a v2 vault with a device share also the phone's
 Keystore share. Breaking any one share gives nothing. The zone share adds only its
