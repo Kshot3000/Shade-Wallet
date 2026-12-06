@@ -55,7 +55,7 @@ PC: not yet adopted
 
 ## 2026-12-05 (8:50 PM CT) — Vault v2 live zone + new wallets are v2 (GROK-SHADE-33)
 
-PR: PR_LINK (Victor). Merge SHA: MERGE_SHA_PENDING (filled in by a follow-up
+PR: https://github.com/Kshot3000/Shade-Wallet/pull/145 (Victor). Merge SHA: MERGE_SHA_PENDING (filled in by a follow-up
 docs PR). Closes the two gaps left by #143.
 
 User-visible: new Android wallets are created as vault v2 (password, passkey,

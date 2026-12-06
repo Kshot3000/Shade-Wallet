@@ -110,7 +110,7 @@ donation-address footer does not apply to Shade surfaces.
   share comes from a live location fix (no zone record or key in the file),
   and new Android / phone-core wallets are created as v2 (`encryptBaselineVaultV2`).
   v1 still opens and migrates; recovery code path kept. Docs: PQ-AUDIT and
-  SECURITY_LAYERS. No `apps/desktop` edits.
+  SECURITY_LAYERS. No `apps/desktop` edits. PR #145.
 - **GROK-SHADE-32** (`grok/shade-vault-v2`) — claimed by Victor (Grok) on
   2026-12-06T02:10Z. Vault format v2 key-share split, first slice: core
   `vault-v2.ts` (password + passkey PRF + zone + optional pluggable device
