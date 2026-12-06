@@ -53,6 +53,30 @@ PC: not yet adopted
 
 ---
 
+## 2026-12-05 (9:20 PM CT) — Vault v2: move the zone (48h) and re-enroll a lost device share (GROK-SHADE-34)
+
+**PR:** [#147](https://github.com/Kshot3000/Shade-Wallet/pull/147), merged as `3191236`.
+Native Android code was not compiled or run on a device (no JDK or SDK on the box). Tests: `npm test` 283/283, typecheck clean, `test:e2e` 29/29.
+
+**User-visible summary (phone):**
+- Moving the Shade Zone of a live-zone wallet is now allowed. Banner: "Your Shade Zone move is pending. It takes effect in 48 hours. Cancel any time." The old zone is the only one that opens the wallet until then.
+- After 48 hours the owner unlocks at the old zone, then confirms the move while standing inside the new zone; the vault is re-sealed under the new zone. Cancel works at any time before that.
+- Lost phone or Keystore reset: the owner can re-enroll a new device share with password + recovery code + zone. Honest note shown to the owner: the recovery code then stands in for both the passkey and the device share, so keep it safe.
+
+**Core APIs (additive, `@shade-wallet/core`):** `requestLiveZoneMove`, `evaluateLiveZoneMove`, `cancelLiveZoneMove`, `completeLiveZoneMove`, `readPendingZoneMove`, `hasPendingZoneMoveField`, `SHADE_ZONE_MOVE_DELAY_MS`, `reenrollDeviceShare`, and the new vault field `keySplit.deviceRecovery`. The pending record is `pendingZoneMove` on the v2 vault.
+
+**Security rules:**
+- A pending move stores only the new public grid (cell size, radius) and the exact new zone sealed under a wallet-secret-derived key, with an HMAC over every field. No plaintext location and no key beside it.
+- Completion needs the old zone (the old key opens only from a fix there) and a gated fix inside the new zone, after the full 48 hours. A backdated clock or edited record is refused.
+- Re-enroll needs password + recovery code + zone; wrong inputs fail with the generic vault error. Vaults made before this change have no recovery wrap.
+- Layered resistance only; never call it unbreakable.
+
+**Windows suggestion:** only after PC creates v2 vaults. Implement a PC `DeviceShareProvider` (DPAPI/TPM via Electron safeStorage), reuse `requestLiveZoneMove` / `completeLiveZoneMove` with the same banner wording and a Cancel button, and expose re-enroll through the recovery-code screen.
+
+**PC: not yet adopted.**
+
+---
+
 ## 2026-12-05 (8:50 PM CT) — Vault v2 live zone + new wallets are v2 (GROK-SHADE-33)
 
 PR: https://github.com/Kshot3000/Shade-Wallet/pull/145 (Victor). Merge SHA: `d80c7df77f1824ab20929302764e1a8dfbda4a84`. Closes the two gaps left by #143.
