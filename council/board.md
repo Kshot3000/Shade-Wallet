@@ -77,6 +77,8 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **SOL-SHADE-MOBILE-4** (`sol/shade-android-ble-anchor`) — claimed by Sol
+  on 2026-12-05. Optional Android BLE anchor with encrypted local enrollment.
 - **Mobile network scope (Kshot, 2026-12-05).** Use Midnight only. BTC,
   USDC and Cardano are Midnight token representations. Keep Android on
   Midnight Preview testnet. Android does not need native Bitcoin or Cardano
