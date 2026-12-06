@@ -21,13 +21,13 @@ import {
 } from "@shade-wallet/core";
 import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
 import { copyAddress, qrDataUrl } from "./qr.js";
-import { ChromeWalletStore } from "../storage.js";
+import { createWalletStore } from "../host-storage.js";
 import { browserPrfProvider, browserPrfSupport } from "../webauthn-prf.js";
 import { geoGateOf, readBrowserFix } from "../geo.js";
 
 const AUTO_LOCK_CHECK_MS = 1_000;
 
-const wallet = new ExtensionWallet(new ChromeWalletStore());
+const wallet = new ExtensionWallet(createWalletStore());
 const screens = document.getElementById("screens") as HTMLElement;
 const errorEl = document.getElementById("error") as HTMLElement;
 const banner = document.getElementById("banner") as HTMLElement;
