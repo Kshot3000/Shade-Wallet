@@ -77,3 +77,25 @@ summary::marker { color: var(--accent); }
   .grid { grid-template-columns: repeat(4, 1fr); }
   .split, .footer { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
+
+:root { --bg: #08070b; --panel: #100e17; --line: #2e283a; --accent: #c4f895; --muted: #bbb7ca; }
+body { background: radial-gradient(ellipse at 75% 10%, #20172e 0, transparent 41rem), var(--bg); }
+.button { border-radius: .55rem; }
+.hero-art { background: #09080e; border-radius: 1.25rem; overflow: hidden; display: block; box-shadow: 0 26px 70px #0009; }
+.vault-scenery { position: absolute; inset: 0 0 2rem; overflow: hidden; }
+.vault-scenery::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #09080eab, transparent 62%), linear-gradient(0deg, #09080e, transparent 30%); }
+.hero-art .vault-image { width: 100%; height: 100%; margin: 0; object-fit: cover; object-position: 80% center; animation: vault-breathe 20s ease-in-out infinite alternate; }
+.hero-art .shady { position: absolute; bottom: 2.1rem; left: 1rem; width: 25%; min-width: 82px; margin: 0; filter: drop-shadow(0 7px 12px #000); animation: shady-bob 4.5s ease-in-out infinite; }
+.mist { position: absolute; bottom: -8%; left: -28%; width: 155%; height: 49%; background: radial-gradient(ellipse 38% 20% at 42% 66%, #9378d26b, transparent 82%), radial-gradient(ellipse 27% 20% at 74% 53%, #84b8ff57, transparent 80%); filter: blur(16px); mix-blend-mode: screen; animation: mist-drift 15s ease-in-out infinite alternate; }
+.mist.far { bottom: 0; animation-duration: 24s; animation-delay: -9s; opacity: .58; }
+@keyframes mist-drift { to { transform: translate(18%, -18%) scale(1.15); } }
+@keyframes vault-breathe { to { transform: scale(1.045); filter: brightness(1.13); } }
+@keyframes shady-bob { 50% { transform: translateY(-6px) rotate(2deg); } }
+.hero-art:has(.motion input:checked) .vault-image,
+.hero-art:has(.motion input:checked) .mist,
+.hero-art:has(.motion input:checked) .shady { animation-play-state: paused; }
+.motion { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); cursor: pointer; }
+.motion input { accent-color: var(--accent); }
+.platforms { margin: 1.7rem 0 .75rem; }
+.evidence-link { display: inline-block; margin-bottom: .5rem; }
+@media (prefers-reduced-motion: reduce) { .hero-art .vault-image, .hero-art .mist, .hero-art .shady { animation: none; } .motion { display: none; } }
