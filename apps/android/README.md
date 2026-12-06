@@ -42,6 +42,17 @@ The bridge transmits only salted BSSID hashes to the WebView. The enrollment
 record is for the encrypted vault payload once wallet enrollment is wired.
 This slice does not persist any anchor. BSSIDs can be cloned.
 
+## Device-bound share
+
+The Keystore bridge wraps a 32-byte share with an Android Keystore AES-GCM key.
+It requests StrongBox first and accepts other hardware-backed storage only
+when the key and its per-operation authentication are hardware-enforced.
+Each operation requires a strong biometric on Android 9 or newer. Biometric
+re-enrollment can invalidate the key. The generated application disables
+Android backup. The bridge returns an envelope to the caller and has no
+persistence of its own. Android wallet setup and recovery still need to
+integrate the envelope without replacing password or passkey PRF.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in
