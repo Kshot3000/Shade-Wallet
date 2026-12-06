@@ -50,3 +50,172 @@ Phone side: Victor's core work uses the same rule (token registry, Midnight
 balances and sends only). Core APIs stay shared and backward-compatible.
 
 PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:38 PM CT) — #136 Midnight-only wrapped asset policy (board entry)
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/136 — merge `9427d09`
+- **What users see / how it behaves:** Nothing new on screen. Policy: NIGHT is the native asset; BTC, ADA, USDC and any other outside asset appear only as wrapped Midnight versions, labeled consistently in balances, Receive, Send and confirmations. Until verified Preview token IDs exist, wrapped assets are shown only as clearly labeled simulations.
+- **Core APIs / vault format:** None (board.md text only). Victor owns the core asset registry, Hermes owns Windows integration.
+- **Security layer / rule:** One network in wallet flows (Midnight Preview testnet); Midnight addresses and token IDs only; no native Bitcoin or Cardano destinations or network pickers.
+- **Suggested Windows equivalent:** Same rule applies unchanged on Windows; see the product decision at the top of this file.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:37 PM CT) — #135 Android tamper and sensor hints
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/135 — merge `792440a (into #134's branch); landed on main via #139 `8eb060e``
+- Note: #134 and #135 were stacked on #133's branch, so they first merged into sibling branches; #139 landed the combined result on main.
+- **What users see / how it behaves:** Nothing visible yet. A native collector returns optional hints: visible su paths, test keys, emulator indicators, visible hook classes/libraries, developer options on, the OS mock-location flag, clock anomalies, and accuracy-adjusted location jumps plus a short motion sample. Missing data is reported as unknown. Device models, coordinates and process maps are excluded. It makes no unlock decision; the existing mock-fix gate is unchanged.
+- **Core APIs / vault format:** `collectAndroidRiskSignals()` in apps/android/src/fraud-signals.ts feeds a future core risk score (not built yet). No vault change.
+- **Security layer / rule:** Hints only (layered resistance, never a single proof). A stationary phone can be in a vehicle, so motion is weak evidence. Play Integrity is not integrated and needs Kshot to authorize setup.
+- **Suggested Windows equivalent:** Windows location-source checks (flag unusual or virtual location providers), VM/debugger/hook indicators and clock-skew checks, reported as the same unknown/true/false hint shape; no location data in logs or network requests.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:36 PM CT) — #134 Harden Android screen, clipboard and session behavior
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/134 — merge `862a1f0 (into #133's branch); landed on main via #139 `8eb060e``
+- **What users see / how it behaves:** The whole activity has FLAG_SECURE (no screenshots or recents thumbnails). An open session locks when the app is backgrounded and after 5 minutes idle. The one-time recovery code view is cleared on background and its copy/cut UI is disabled (no clipboard copy of recovery). Wallet copy actions use a 45-second clipboard that clears only its own entry and retries on resume if Android denied background access. Every future Send submission must pass a strong-biometric prompt each time (Android 11+), after the human-readable confirmation.
+- **Core APIs / vault format:** apps/android/src/phone-security.ts: `ANDROID_IDLE_LOCK_MS` (5 min), `androidInactivityLock`, `watchAndroidBackground`, `copyAndroidWalletText`, `withAndroidSendBiometric`. No vault change.
+- **Security layer / rule:** New rules: screen capture blocked, background/idle auto-lock, short-lived clipboard, per-send biometric.
+- **Suggested Windows equivalent:** FLAG_SECURE → window content protection (SetWindowDisplayAffinity WDA_EXCLUDEFROMCAPTURE / Electron setContentProtection); idle and minimize/lock-screen auto-lock; clipboard auto-clear after 45 s; per-send Windows Hello confirmation.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:35 PM CT) — #133 Android Keystore shares for vault v2
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/133 — merge `8e8dcdd`
+- **What users see / how it behaves:** Nothing new on screen. At enrollment the device share is wrapped by the hardware Keystore; at unlock, after the existing Zone, Shade Mode, password and passkey stages, a native biometric prompt authorizes release of the share. Missing or invalidated keys route to recovery (errors `DEVICE_SHARE_KEY_MISSING`, `DEVICE_SHARE_KEY_INVALIDATED`).
+- **Core APIs / vault format:** apps/android/src/device-keystore.ts: `wrapDeviceShare(walletId, share)` returns a version 1 envelope to persist with the vault (never the clear share); `getDeviceShare(walletId, envelope)` returns an owned byte array that the caller wipes after use; `unwrapDeviceShare` kept. Share composition and the vault migration are left to core (vault v2 is not built yet).
+- **Security layer / rule:** StrongBox first when available, hardware-backed key and authentication required, per-operation biometric, key invalidated on biometric enrollment change, prompt cancelled and native input wiped if the activity is destroyed. Reads never provision or replace a key.
+- **Suggested Windows equivalent:** Android Keystore share → DPAPI/TPM-backed secret via Electron safeStorage (or TPM key), released after Windows Hello; same envelope shape and the same missing/invalidated recovery errors.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:12 PM CT) — #129 PQ audit (GROK-SHADE-31)
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/129 — merge `be26dbb`
+- **What users see / how it behaves:** No UI change. Adds docs/PQ-AUDIT.md.
+- **Core APIs / vault format:** Docs plus packages/core/test/pq-audit.test.ts (3 tests: core may only import @noble/* primitives the audit names; exposure classes and zone wording; attribution footer). No format change.
+- **Security layer / rule:** Honest key-split strengths: password (scrypt), PRF share 256 bits, recovery code = same share; the Shade Zone is a policy gate worth 0 key bits today (its record key is stored beside its ciphertext); the Keystore device share was not yet in the vault key when written. Maps Shor-breakable vs Grover-weakened primitives. Never describe security as unbreakable.
+- **Suggested Windows equivalent:** Docs apply as is; the Windows wallet should not add primitives outside the audit's list without updating the audit.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:04 PM CT) — #124 Optional Android NFC anchor
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/124 — merge `d999bf7`
+- **What users see / how it behaves:** In the unlocked wallet the user can optionally enroll an NFC tag: "Hold your Android device near the NFC tag." Requires a passing location check first. Moving the Shade Zone clears the anchor.
+- **Core APIs / vault format:** apps/android/src/nfc-anchor.ts. The tag ID is hashed locally, sealed with the hardware Keystore and stored in the Android vault record.
+- **Security layer / rule:** Static NFC IDs can be copied, so the anchor only corroborates location and never replaces it. BLE and challenge-response are not included.
+- **Suggested Windows equivalent:** Optional corroboration with a smart card or NFC reader ID, hash sealed with DPAPI/TPM; treat as weak evidence only.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:03 PM CT) — #123 Delayed Android Shade Zone moves
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/123 — merge `6ba5988`
+- **What users see / how it behaves:** Zone settings screen. Changing the Zone is delayed 48 hours; the old Zone stays active during the delay and a pending banner offers cancel. Applying an eligible move locks the wallet. Zone removal requests are rejected.
+- **Core APIs / vault format:** apps/android/src/zone-settings.ts on the existing core authenticated move record (same as the extension #111 flow). No format change.
+- **Security layer / rule:** 48-hour delay, cancel, lock on apply, zone is not removable.
+- **Suggested Windows equivalent:** Same screen and 48 h delay in the Windows settings, using the same core record.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:02 PM CT) — #122 Zone-gated Android unlock
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/122 — merge `5d0fb53`
+- **What users see / how it behaves:** Unlock order: Zone, Shade Mode, password, then PRF passkey or recovery code. Prompts include "Check your location to open your wallet." and "Verify with your passkey or enter your recovery code." Spend and Vault stay hidden until all stages pass; location is rechecked before they are revealed. Credential input is cleared and the view closes on lock.
+- **Core APIs / vault format:** apps/android/src/unlock.ts and unlock-view.ts using core baseline status; a complete baseline is required.
+- **Security layer / rule:** Fail-closed ordering; recheck of location before revealing Spend and Vault.
+- **Suggested Windows equivalent:** Same stage order in the Windows unlock, with Windows location-source checks for the Zone stage and Windows Hello or a FIDO2 PRF key for the passkey stage.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (7:00 PM CT) — #120 Android Preview wallet enrollment
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/120 — merge `c1d67e5`
+- **What users see / how it behaves:** Create or import a Preview testnet wallet: "Create or import a Preview testnet wallet." then "Checking your location and enrolling a PRF passkey." and "Your Preview testnet wallet is enrolled and locked." Shows the recovery code once, never stored. Without the native app or a configured passkey relying party it says "Wallet enrollment is available in the Android app." or "Android passkeys are not configured for this build."
+- **Core APIs / vault format:** apps/android/src/core-enrollment.ts calls the core baseline (#116 `encryptBaselineVault`); credential-manager.ts requests PRF through Credential Manager. A separate 32-byte device share is wrapped with the Keystore (#119). Zone is checked before enrolling and before saving.
+- **Security layer / rule:** Zone, password and passkey PRF are all mandatory; PRF output must be real. Needs a signed APK and Digital Asset Links.
+- **Suggested Windows equivalent:** Windows create/import should call the same core baseline with a WebAuthn PRF passkey (Windows Hello / security key) and a DPAPI device share.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (6:32 PM CT) — #119 Authenticated Android Keystore share wrapping
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/119 — merge `3542419`
+- **What users see / how it behaves:** Nothing visible. Android application backup is disabled in the generated project.
+- **Core APIs / vault format:** apps/android/src/device-keystore.ts: versioned envelope for per-wallet wrapped device shares (first slice; vault v2 hooks arrive in #133).
+- **Security layer / rule:** Per-wallet Keystore key, StrongBox first, hardware-backed and authenticated, biometric per operation.
+- **Suggested Windows equivalent:** DPAPI/TPM via Electron safeStorage; exclude from cloud backup/sync.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (6:32 PM CT) — #118 Optional Android Wi-Fi anchors
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/118 — merge `cc65a41`
+- **What users see / how it behaves:** Optional enrollment of nearby Wi-Fi networks as a location corroboration. A passing location check can be corroborated by matching.
+- **Core APIs / vault format:** apps/android/src/wifi-anchor.ts: `enrollWifiAnchor`, `matchesWifiAnchor`. Android sends only salted BSSID hashes to the WebView and filters stale scans. The enrolled record is returned for future encrypted-vault storage and is not persisted in this slice.
+- **Security layer / rule:** Corroboration only; no raw network identifiers in the WebView.
+- **Suggested Windows equivalent:** Windows WLAN scan (salted BSSID hashes, stale-scan filtering) as optional corroboration.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (6:32 PM CT) — #117 Native Android Shade Zone location bridge
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/117 — merge `2af124d`
+- **What users see / how it behaves:** Foreground precise-location permission is requested. Location uses Android's fused provider where available and falls back to GPS.
+- **Core APIs / vault format:** apps/android/src/native-location.ts: `captureNativeZone(radiusMeters)`, `checkNativeZone`; passes accuracy, fix age and OS mock evidence to `scoreZone`.
+- **Security layer / rule:** Fresh, non-mocked fixes only; OS mock evidence is carried into the score.
+- **Suggested Windows equivalent:** Windows Location API (Geolocator) with accuracy and age; mock-location detection → Windows location-source checks (virtual or spoofed provider, accuracy, staleness).
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (6:08 PM CT) — #116 Required baseline in core: Zone + password + passkey PRF at create and import
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/116 — merge `841dee3`
+- **What users see / how it behaves:** Create and import always show "Shade Zone (required)" and "Passkey (required)" with no opt-out, no TOTP and no password-only path. Authenticators without PRF are refused: "This device or passkey does not support the WebAuthn PRF extension, so it cannot create a Shade wallet… There is no TOTP or password-only option." The recovery code is shown once on a new show-recovery screen before the phrase backup. Zone can be moved (48 h delay) but not removed. Older wallets still unlock with the layers they have and show a missing-layers note.
+- **Core APIs / vault format:** packages/core/src/baseline.ts: `encryptBaselineVault()` (one scrypt pass, password plus PRF share as key material, zone encrypted, recovery code returned once), `baselineStatus()` lists missing layers. Controller `create()`/`importFromMnemonic()` require `{ shadeZone, prf }`; snapshot gains `missingBaseline`. Password, phrase and zone are validated before the passkey prompt. Upgrade flow for older wallets is not in this PR.
+- **Security layer / rule:** Three mandatory layers; unlock order Zone, Shade Mode, password, passkey (or recovery code).
+- **Suggested Windows equivalent:** Windows create/import must call the same core functions with a WebAuthn PRF credential; same copy and refusals.
+
+PC: not yet adopted
+
+---
+
+## 2026-12-05 (5:35 PM CT) — #114 Android shell and Shade Zone scoring
+
+- PR: https://github.com/Kshot3000/Shade-Wallet/pull/114 — merge `97f5bd1`
+- **What users see / how it behaves:** A Capacitor Android shell that stays closed while native wallet integration is pending.
+- **Core APIs / vault format:** apps/android/src/score-zone.ts reuses core Shade Zone distance and accuracy checks.
+- **Security layer / rule:** Requires a fresh, non-mocked GNSS fix before considering anchor confidence; GPS-only is labeled weak.
+- **Suggested Windows equivalent:** Windows reuses the same core scoring with Windows location-source checks.
+
+PC: not yet adopted

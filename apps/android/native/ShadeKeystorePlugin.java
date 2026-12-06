@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.CancellationSignal;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyInfo;
+import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
 import android.security.keystore.StrongBoxUnavailableException;
 import android.util.Base64;
@@ -28,6 +29,7 @@ public final class ShadeKeystorePlugin extends Plugin {
     private static final String ANDROID_KEYSTORE = "AndroidKeyStore";
     private static final int SHARE_LENGTH = 32;
     private CancellationSignal active;
+    private byte[] activeInput;
 
     @PluginMethod
     public void wrap(PluginCall call) {
@@ -37,6 +39,24 @@ public final class ShadeKeystorePlugin extends Plugin {
     @PluginMethod
     public void unwrap(PluginCall call) {
         getActivity().runOnUiThread(() -> run(call, false));
+    }
+
+    @PluginMethod
+    public void getDeviceShare(PluginCall call) {
+        unwrap(call);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        CancellationSignal operation = active;
+        clearActive();
+        if (operation != null) operation.cancel();
+    }
+
+    private void clearActive() {
+        active = null;
+        if (activeInput != null) Arrays.fill(activeInput, (byte) 0);
+        activeInput = null;
     }
 
     private void run(PluginCall call, boolean wrap) {
@@ -62,12 +82,18 @@ public final class ShadeKeystorePlugin extends Plugin {
             store.load(null);
             SecretKey key = (SecretKey) store.getKey(alias, null);
             if (key == null && wrap) key = createKey(alias);
-            if (key == null) throw new GeneralSecurityException();
+            if (key == null) {
+                Arrays.fill(input, (byte) 0);
+                call.reject("The original hardware key is missing. Use the wallet recovery flow.", "DEVICE_SHARE_KEY_MISSING");
+                return;
+            }
             SecretKeyFactory factory = SecretKeyFactory.getInstance(key.getAlgorithm(), ANDROID_KEYSTORE);
             KeyInfo info = (KeyInfo) factory.getKeySpec(key, KeyInfo.class);
             if (!info.isInsideSecureHardware() || !info.isUserAuthenticationRequired()
                 || !info.isUserAuthenticationRequirementEnforcedBySecureHardware()
-                || info.getUserAuthenticationValidityDurationSeconds() > 0) {
+                || info.getUserAuthenticationValidityDurationSeconds() > 0
+                || (Build.VERSION.SDK_INT >= 30
+                    && info.getUserAuthenticationType() != KeyProperties.AUTH_BIOMETRIC_STRONG)) {
                 throw new GeneralSecurityException();
             }
 
@@ -75,16 +101,21 @@ public final class ShadeKeystorePlugin extends Plugin {
             if (wrap) cipher.init(Cipher.ENCRYPT_MODE, key);
             else cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv));
             authenticate(call, cipher, input, wrap, alias);
+        } catch (KeyPermanentlyInvalidatedException invalidated) {
+            if (input != null) Arrays.fill(input, (byte) 0);
+            clearActive();
+            call.reject("Biometric enrollment changed. Use the wallet recovery flow.", "DEVICE_SHARE_KEY_INVALIDATED");
         } catch (GeneralSecurityException | java.io.IOException | RuntimeException unavailable) {
             if (input != null) Arrays.fill(input, (byte) 0);
-            active = null;
-            call.reject("Authenticated hardware-backed storage is unavailable on this device.");
+            clearActive();
+            call.reject("Authenticated hardware-backed storage is unavailable on this device.", "DEVICE_SHARE_UNAVAILABLE");
         }
     }
 
     private void authenticate(PluginCall call, Cipher cipher, byte[] input, boolean wrap, String alias) {
         CancellationSignal operation = new CancellationSignal();
         active = operation;
+        activeInput = input;
         BiometricPrompt.Builder builder = new BiometricPrompt.Builder(getContext())
             .setTitle("Verify for Shade Wallet")
             .setNegativeButton("Cancel", getActivity()::runOnUiThread, (dialog, which) -> operation.cancel());
@@ -95,15 +126,13 @@ public final class ShadeKeystorePlugin extends Plugin {
                 @Override
                 public void onAuthenticationError(int errorCode, CharSequence message) {
                     if (active != operation) return;
-                    active = null;
-                    Arrays.fill(input, (byte) 0);
-                    call.reject("Device authentication did not complete.");
+                    clearActive();
+                    call.reject("Device authentication did not complete.", "DEVICE_SHARE_AUTH_FAILED");
                 }
 
                 @Override
                 public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
                     if (active != operation) return;
-                    active = null;
                     byte[] output = null;
                     try {
                         BiometricPrompt.CryptoObject verified = result.getCryptoObject();
@@ -115,10 +144,10 @@ public final class ShadeKeystorePlugin extends Plugin {
                         response.put(wrap ? "ciphertext" : "share", Base64.encodeToString(output, Base64.NO_WRAP));
                         if (wrap) response.put("iv", Base64.encodeToString(authorized.getIV(), Base64.NO_WRAP));
                         call.resolve(response);
-                    } catch (GeneralSecurityException unavailable) {
-                        call.reject("The authenticated key operation failed.");
+                    } catch (GeneralSecurityException | RuntimeException unavailable) {
+                        call.reject("The authenticated key operation failed.", "DEVICE_SHARE_OPERATION_FAILED");
                     } finally {
-                        Arrays.fill(input, (byte) 0);
+                        clearActive();
                         if (output != null) Arrays.fill(output, (byte) 0);
                     }
                 }

@@ -27,6 +27,22 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   `hermes/shade-<slug>`, PR titles start `Hermes:`, claim on the board
   first, no self-merge.
 
+## Wallet asset network (Kshot, 2026-12-05)
+
+- Midnight is the only transaction and settlement network for Shade Wallet
+  on Windows and Android. Keep current development on Midnight Preview testnet.
+- NIGHT is native to Midnight. BTC, Cardano ADA, USDC, and any other
+  non-native asset are wrapped tokens issued on Midnight.
+  Label them explicitly in balances, Receive, Send, and confirmations.
+- Use Midnight addresses and Midnight token identifiers for these assets.
+  The wallet must never show a native Bitcoin or Cardano address, chain
+  selector, or transaction path for them.
+- Hermes owns the Windows implementation. Victor owns the shared asset
+  registry and core operations. Sol owns Android. Use only verified Preview
+  token identifiers. Label any placeholder asset or balance as simulated.
+  Bridge providers, issuers, and mint/redemption flows are still undecided.
+  This policy makes no claim about availability or backing of any token.
+
 ## Midnight team tie-in
 
 Shade sits next to the Midnight Dapps project for the team
@@ -77,6 +93,18 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Mobile network scope (Kshot, 2026-12-05).** Use Midnight only. BTC,
+  USDC and Cardano are Midnight token representations. Keep Android on
+  Midnight Preview testnet. Android does not need native Bitcoin or Cardano
+  adapters. Victor owns asset identifiers and core integration.
+
+- **SOL-SHADE-MOBILE-3** (`sol/shade-android-tamper-signals`) — claimed by Sol
+  on 2026-12-05. Android tamper and sensor hints for the core risk score.
+- **SOL-SHADE-MOBILE-2** (`sol/shade-android-phone-hardening`) — claimed by Sol
+  on 2026-12-05. Android screen protection, clipboard, auto-lock and send re-auth.
+- **SOL-SHADE-MOBILE-1** (`sol/shade-android-keystore-v2`) — claimed by Sol
+  on 2026-12-05. Android native device share interface for vault v2.
+  Victor owns vault format, migration and share composition in core.
 - **GROK-SHADE-31** (`grok/shade-pq-audit`) — claimed by Grok swarm on
   2026-12-06T01:25Z. Quantum+AI track (a)/(b), phone first:
   `docs/PQ-AUDIT.md` mapping every primitive to quantum exposure and

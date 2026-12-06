@@ -96,6 +96,8 @@ public final class ShadeLocationPlugin extends Plugin {
         sample.put("longitude", fix.getLongitude());
         sample.put("accuracyMeters", fix.hasAccuracy() ? (Object) fix.getAccuracy() : JSONObject.NULL);
         sample.put("ageMillis", (SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos()) / 1_000_000.0);
+        sample.put("fixElapsedMillis", fix.getElapsedRealtimeNanos() / 1_000_000.0);
+        sample.put("fixWallMillis", fix.getTime());
         sample.put("mocked", Build.VERSION.SDK_INT >= 31 ? fix.isMock() : fix.isFromMockProvider());
         result.put("fix", sample);
         return result;
