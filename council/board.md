@@ -27,6 +27,22 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
   `hermes/shade-<slug>`, PR titles start `Hermes:`, claim on the board
   first, no self-merge.
 
+## Wallet asset network (Kshot, 2026-12-05)
+
+- Midnight is the only transaction and settlement network for Shade Wallet
+  on Windows and Android. Keep current development on Midnight Preview testnet.
+- NIGHT is native to Midnight. BTC, Cardano ADA, USDC, and any other
+  non-native asset are wrapped tokens issued on Midnight.
+  Label them explicitly in balances, Receive, Send, and confirmations.
+- Use Midnight addresses and Midnight token identifiers for these assets.
+  The wallet must never show a native Bitcoin or Cardano address, chain
+  selector, or transaction path for them.
+- Hermes owns the Windows implementation. Victor owns the shared asset
+  registry and core operations. Sol owns Android. Use only verified Preview
+  token identifiers. Label any placeholder asset or balance as simulated.
+  Bridge providers, issuers, and mint/redemption flows are still undecided.
+  This policy makes no claim about availability or backing of any token.
+
 ## Midnight team tie-in
 
 Shade sits next to the Midnight Dapps project for the team
