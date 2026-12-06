@@ -1,8 +1,7 @@
 # Shade Wallet for Android
 
 A crypto vault tied to a location you choose. This Android slice includes
-a Capacitor shell and a tested Shade Zone policy. The shell stays closed and
-does not interact with funds, collect location, or ask for credentials.
+a Capacitor shell, a tested Shade Zone policy, and Preview testnet enrollment.
 
 ## Debug build
 
@@ -15,6 +14,21 @@ Run these commands from the repository root:
 4. Open `apps/android/android` in Android Studio and build the debug APK, or
    run `gradlew.bat assembleDebug` from that directory on Windows. The APK is
    under `app/build/outputs/apk/debug/`.
+
+## Configure passkey enrollment
+
+Set the build environment variable SHADE_ANDROID_RP_ID to the authorized Shade
+passkey domain before running android:add or android:sync. The domain must
+publish Digital Asset Links authorizing the Android app and the public signing
+certificate fingerprint. A missing domain disables enrollment. A device that
+does not return 32 bytes of PRF output cannot enroll a wallet.
+
+The application checks precise location before invoking Credential Manager and
+again before committing the encrypted core vault. It wraps a separate random
+device share with the hardware Keystore. The recovery code is handed to the
+view once, cleared on dismissal or navigation, and excluded from storage.
+Using the device share in a wallet operation is later work.
+Wi-Fi enrollment remains pending shared encrypted metadata storage.
 
 ## Shade Zone policy
 
@@ -31,7 +45,7 @@ be spoofed. Location is one required layer in the unlock sequence.
 The plugin asks for foreground precise location only. It uses the Android
 fused provider where available and GPS otherwise. It reports accuracy, elapsed
 fix age, the OS mock flag, and developer-options status to the scoring adapter.
-The current shell does not invoke the plugin.
+Enrollment invokes the plugin to select and confirm the Shade Zone.
 
 ## Wi-Fi anchor bridge
 
@@ -53,6 +67,32 @@ Android backup. The bridge returns an envelope to the caller and has no
 persistence of its own. Android wallet setup and recovery still need to
 integrate the envelope without replacing password or passkey PRF.
 
+## Unlock the wallet
+
+Check the Shade Zone to enter Shade Mode, then enter the password and verify
+with a PRF passkey or the saved recovery code. The core authenticates the
+password and second factor together when decrypting the vault. The app checks
+location again before revealing either Spend or Vault. Locking, leaving the
+page, or backgrounding an open wallet hides both sections.
+
+## Move a Shade Zone
+
+In an unlocked session, schedule a move to the device’s current location.
+The current Zone still gates the wallet while the core move record is pending.
+The banner shows when the 48-hour delay ends. After it ends, apply the move
+from an unlocked session to lock the wallet and enforce the new Zone. The
+banner also offers cancellation. Android does not accept Zone removal.
+
+## Register an optional NFC anchor
+
+From the unlocked wallet, register a readable NFC tag while inside the Shade
+Zone. The Android reader sends a salted hash, and hardware-backed storage
+wraps it before saving it in the Android vault record. Checking the tag needs
+a passing location check and biometric approval to compare the enrolled hash.
+A Zone move clears the old anchor. This is static NFC tag identification.
+Tags can be cloned or relayed, and this slice does not implement BLE or
+challenge-response.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in
@@ -64,8 +104,7 @@ Wallet setup must require all three layers. Outside the Zone, keep all wallet
 screens closed. In Shade Mode, accept the password and require actual PRF
 output before decrypting with shared core. Verify the WebView passkey path on
 real hardware or use Credential Manager with a verified relying party. The
-balance view must use Midnight Preview only. A future integration must also
-implement locking and the 48-hour pending change with cancellation.
+balance view must use Midnight Preview only.
 
 Cardano addr1q8hnl6vl5a6k3rw3n5g3jtte696zcl76kfatzv7gpswa9r0dj7fma6klq55y4ffm7tf0em09udnyhuk4ah92pl5x9jpqjae44v
 Midnight shielded mn_shield-addr1k5vrk8kh4cj9l6cetlumrjy3w0l9p5tt9mux4mnn2pxn6ck70hlrxasc88v202l8w0c4ne5r03du7s4pxawd6r54a2sw0rgnq253lgsdksa2q
