@@ -77,6 +77,8 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **SOL-SHADE-MOBILE-3** (`sol/shade-android-tamper-signals`) — claimed by Sol
+  on 2026-12-05. Android tamper and sensor hints for the core risk score.
 - **SOL-SHADE-MOBILE-2** (`sol/shade-android-phone-hardening`) — claimed by Sol
   on 2026-12-05. Android screen protection, clipboard, auto-lock and send re-auth.
 - **SOL-SHADE-MOBILE-1** (`sol/shade-android-keystore-v2`) — claimed by Sol
