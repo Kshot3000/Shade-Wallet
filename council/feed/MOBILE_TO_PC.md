@@ -53,6 +53,25 @@ PC: not yet adopted
 
 ---
 
+## 2026-12-05 (10:10 PM CT) — Faraway Shade Zone moves now complete from the old zone (GROK-SHADE-36)
+
+**PR:** [#151](https://github.com/Kshot3000/Shade-Wallet/pull/151), merged as `98783e8bb578a6160b64082e25a940cb0ac645ab`.
+Native Android code was not compiled or run on a device (no JDK or SDK on the box). Tests: `npm test` 307/307, typecheck clean, `test:e2e` 29/29.
+
+**User-visible summary (phone):**
+- After 48 hours, an unlock in the current (old) zone finishes the move from anywhere. The wallet re-seals to the new zone and shows: "Shade Zone move complete — your wallet is now sealed to its new zone. Unlock inside the new zone from now on."
+- Ready banner: "Shade Zone move is ready — unlock in your current zone and the wallet switches to the new zone. You can do this from anywhere. Cancel it below if you changed your mind."
+- Pending banner and Cancel are unchanged. Cancel before the switch keeps the old zone. Before 48 hours or with an edited record, nothing completes.
+- Trade-off: the move is authorized by the old zone, the 48-hour wait and password/passkey/device, not proven at the new place. A mistyped new zone locks the owner out until they stand there (see `docs/SECURITY_LAYERS.md`).
+
+**Core APIs (additive, backward-compatible):** `completeLiveZoneMove(vault, { password, shares, nowMs })` — `newFix` is now optional. Without it core reads the new zone from the sealed pending record and re-seals at once; with it the old strict "must be inside the new zone" check still applies.
+
+**Windows suggestion:** after unlock, if `evaluateLiveZoneMove` says "due", call `completeLiveZoneMove` without `newFix`, show the same wording, and then lock so the next unlock uses the new zone.
+
+**PC: not yet adopted.**
+
+---
+
 ## 2026-12-05 (9:40 PM CT) — Android unlock finishes zone moves; old vaults get the recovery wrap (GROK-SHADE-35)
 
 **PR:** [#149](https://github.com/Kshot3000/Shade-Wallet/pull/149), merged as `7731a7abf89bec190888f9b66ed571ef351eba98`.
