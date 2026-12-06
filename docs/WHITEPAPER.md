@@ -166,6 +166,8 @@ What a wallet cannot fix: Bitcoin, Cardano, and Midnight authorize spends on tod
 
 Human-readable transaction review, origin binding, allowlists, and delays remain essential defenses against phishing and hostile dApps. They are complementary. They are not what “AI-resistant” means in this paper.
 
+Per-primitive quantum exposure and the real strength of each key share (including that the Shade Zone is a policy gate, not key material, today) are in [PQ-AUDIT.md](PQ-AUDIT.md).
+
 **Shade never claims to be unbreakable.**
 
 ---
