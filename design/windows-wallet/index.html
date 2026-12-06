@@ -79,6 +79,7 @@ aside nav{display:grid;gap:7px}aside nav button{margin:0}button[aria-current=pag
 .settings-panel .toggle{display:flex;align-items:center;gap:10px}.settings-panel .toggle input{width:auto;margin:0;accent-color:var(--green)}
 .settings-panel ul{padding-left:20px;color:var(--sub)}.settings-panel h3{margin-bottom:.25rem}
 .shady-track[data-mood=searching]{background:linear-gradient(90deg,#0d0c15,#251a3a,#0d0c15)}
+.shady-track[data-mood=searching] img{animation-duration:2.6s}
 .shady-track[data-mood=searching]::after{height:38px;bottom:14px;background:radial-gradient(ellipse at center,#9277fa44,transparent 72%);animation:search-sweep 1.8s ease-in-out infinite alternate}
 @keyframes search-sweep{from{transform:translateX(-30%) scaleX(.5)}to{transform:translateX(30%) scaleX(.5)}}
 body[data-shady-paused=true] .shady-track::after{animation-play-state:paused}
