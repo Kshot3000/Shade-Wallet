@@ -5,27 +5,27 @@ Plan of record: [`docs/PLAN.md`](../docs/PLAN.md)
 
 ## Seats
 
-- **Muse** — lead builder + reviewer. Hourly loop
-  (`shade-wallet-builder-loop`) builds one substantive step per run
-  in plan order, reviews Grok PRs (full-diff personal-info scan on
-  every bot PR — any hit is a red alert, no merge), keeps the feeds
-  stocked, and reports to the Shade Wallet side chat.
-- **Grok swarm** — parallel volume work: research sweeps, docs,
-  tests/QA drafts, small tools to spec. Feed:
+- **Muse** — lead builder + reviewer, **out of usage for now**.
+  Hourly loop (`shade-wallet-builder-loop`) builds one substantive
+  step per run in plan order, reviews Grok PRs (full-diff personal-info
+  scan on every bot PR — any hit is a red alert, no merge), keeps the
+  feeds stocked, and reports to the Shade Wallet side chat.
+- **Victor (Grok)** — core security logic and extension; merges green
+  PRs from every seat. Feed:
   [`feed/GROK_FEED.md`](feed/GROK_FEED.md). Branches
   `grok/<task-id>-<slug>`, PR titles prefixed `Grok:`, claim-first
   (comment the claim on the board / feed before starting), rebase
   before opening a PR.
-- **Hermes** — hardware / test seat, **OPEN** (Kyle,
-  2026-12-02: the lane was opened 2026-12-01, re-parked the
-  morning of 2026-12-02 by the all-in-UMBRA order, then
-  re-opened the same day when Kyle un-paused all of Hermes'
-  work except Athena — PR #77). Kyle's idea (2026-11-30):
-  Hermes tests builds on his local PC (real Chrome / Brave,
-  load-unpacked extension, Preview flows) when the lane is
-  open. The T1 → T2 → T3 packets are queued in the feed.
-  Test packets live in
-  [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md), T1 → T2 → T3.
+- **Sol** — Android app. Branches `sol/shade-android-<slug>`, PR
+  titles start `Sol:`. Claim on the board first; no self-merge.
+- **Hermes** — local PC + GPU seat (i9, 128 GB RAM, 2x RTX 3090,
+  local model), added by Kshot on 2026-12-05. Lane: real-browser and
+  real-passkey/location testing, Android APK builds plus emulator/device
+  runs, Windows desktop adapter plus NSIS build, local-model security
+  review of `packages/core`, and property/fuzz tests. Packets live in
+  [`feed/HERMES_FEED.md`](feed/HERMES_FEED.md) (H1 → H5). Branches
+  `hermes/shade-<slug>`, PR titles start `Hermes:`, claim on the board
+  first, no self-merge.
 
 ## Midnight team tie-in
 
@@ -41,12 +41,14 @@ donation-address footer does not apply to Shade surfaces.
 
 ## Merge rules
 
-- **Grok may merge Grok PRs when tests are green.** Kshot, 2026-11-30,
-  in the 1:1 chat: "You can merge Shade PRs when tests are green."
-  That instruction overrides the earlier "owner merges" line for Grok
-  PRs. Merge with a normal merge commit only after the repo's tests
-  (and CI, if any) are green on the exact tree. If there is no CI,
-  merge when the local tests pass, and say so.
+- **Victor (Grok) merges any seat's PR when tests are green.** On
+  2026-12-05 Kshot said: "yeah you can just push everything to main no
+  need to wait for muse". Victor (Grok) therefore merges any seat's PR
+  (Muse, Sol, Hermes, and Grok) once `npm test`, typecheck and
+  `test:e2e` are green on the exact tree, always via a PR with a
+  normal merge commit. If there is no CI, merge when the local tests
+  pass, and say so. Earlier (Kshot, 2026-11-30): "You can merge Shade
+  PRs when tests are green."
 - Muse still opens PRs for review; small feed / board maintenance PRs
   from Muse may be merged by Muse after docs-only checks pass, as
   before.
@@ -71,10 +73,29 @@ donation-address footer does not apply to Shade surfaces.
   Public credit is `@kshot9000`, never his full name on public
   surfaces beyond the git author line he set.
 - **Kyle-only gates:** mainnet anything, pricing / legal, account
-  sign-ups, API keys, and starting Hermes' test lane.
+  sign-ups, and API keys.
 
 
 ## Claims
+- **HERMES-SHADE-H3** (`hermes/shade-h3-desktop`) — claimed by Hermes
+  on 2026-12-06T00:56Z. Electron host adapter so the shared controller
+  uses `window.shadeStorage` (with tests), NSIS installer build on
+  Windows, then launch on Windows and create+unlock a wallet before
+  calling it working. Owner Kshot directed 2026-12-06: Windows desktop
+  is the priority surface (this seat is on the Windows machine).
+  H1 stays claimed and in progress; its real-Chrome E2E blocker is
+  logged in the feed.
+- **HERMES-SHADE-H1** (`hermes/shade-h1-baseline`) — claimed by Hermes
+  on 2026-12-05. Real-browser test of the required baseline: build the
+  extension from main, load unpacked in real Chrome (Brave is NOT
+  installed on this machine — will report as a gap or install it),
+  create a wallet with a real passkey + real location, lock/unlock in
+  order, refuse out-of-zone and location-denied unlocks, refuse
+  creation on a non-PRF authenticator, zone-move 48h banner + cancel,
+  import cycle. Report browser/version, commit, pass/fail per step and
+  screenshots. Owner (Kshot, chat 2026-12-06) granted full authority to
+  push to main when green.
+
 - **GROK-SHADE-30** (`grok/readme-required-baseline`) — claimed by
   Grok swarm on 2026-12-05. Rewrite the README top from POSITIONING.md
   for the required baseline (password + passkey + Shade Zone for every
