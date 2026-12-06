@@ -111,6 +111,9 @@ donation-address footer does not apply to Shade surfaces.
   share, HKDF over the share outputs), v1 still opens, migrate-v1-to-v2 on
   next unlock, Android Keystore provider wired into unlock, tests, and
   PQ-AUDIT / SECURITY_LAYERS docs. Mobile only; no `apps/desktop` edits.
+  **Done:** merged as PR #143 (`f08c90a`) on 2026-12-05 after `npm test`
+  261/261, typecheck and `test:e2e` 29/29. Left: new wallets as v2, sealing
+  the zone record under the v2 key, Argon2id field, PC device-share provider.
 - **GROK-SHADE-31** (`grok/shade-pq-audit`) — claimed by Grok swarm on
   2026-12-06T01:25Z. Quantum+AI track (a)/(b), phone first:
   `docs/PQ-AUDIT.md` mapping every primitive to quantum exposure and
