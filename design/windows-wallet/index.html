@@ -22,8 +22,6 @@ main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arriv
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 .shady-track{position:relative;overflow:hidden;min-height:100px;margin-top:24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,#171c27,#1e2943 55%,#171c27)}
 .shady-track::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;border-bottom:1px dashed #8fa7df55}
-.shady-track img{--size:76px;position:absolute;z-index:1;left:12px;bottom:10px;width:var(--size);pointer-events:none;animation:patrol 10s ease-in-out infinite alternate;filter:drop-shadow(0 4px 7px #03050b)}
-@keyframes patrol{0%{left:12px;transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-6px) rotate(3deg)}55%{transform:translateY(0) rotate(-3deg)}78%{transform:translateY(-6px) rotate(4deg)}100%{left:calc(100% - var(--size) - 12px);transform:translateY(0) rotate(5deg)}}
 .shady-track[data-mood=blocked]{background:linear-gradient(90deg,#241c27,#3b2637,#241c27)}
 .shady-track[data-mood=checking]{background:linear-gradient(90deg,#171c27,#283958,#171c27)}
 .shady-track[data-mood=open]{background:linear-gradient(90deg,#171c27,#263c39,#171c27)}
@@ -81,11 +79,38 @@ aside nav{display:grid;gap:7px}aside nav button{margin:0}button[aria-current=pag
 .settings-panel .toggle{display:flex;align-items:center;gap:10px}.settings-panel .toggle input{width:auto;margin:0;accent-color:var(--green)}
 .settings-panel ul{padding-left:20px;color:var(--sub)}.settings-panel h3{margin-bottom:.25rem}
 .shady-track[data-mood=searching]{background:linear-gradient(90deg,#0d0c15,#251a3a,#0d0c15)}
-.shady-track[data-mood=searching] img{animation-duration:2.6s}
 .shady-track[data-mood=searching]::after{height:38px;bottom:14px;background:radial-gradient(ellipse at center,#9277fa44,transparent 72%);animation:search-sweep 1.8s ease-in-out infinite alternate}
 @keyframes search-sweep{from{transform:translateX(-30%) scaleX(.5)}to{transform:translateX(30%) scaleX(.5)}}
 body[data-shady-paused=true] .shady-track::after{animation-play-state:paused}
 @media(max-width:680px){aside{display:block;border-right:0;border-bottom:1px solid var(--line);padding:10px 18px}aside>img{display:none}aside nav{display:flex;flex-wrap:wrap}aside nav button{width:auto}}
+
+.shady-track{min-height:124px}
+.shady-intent{position:absolute;top:9px;left:14px;z-index:2;font-size:.78rem;color:var(--sub);pointer-events:none}
+.shady-character{--size:78px;position:absolute;bottom:9px;left:calc(50% - var(--size)/2);z-index:1;padding:0;width:var(--size);height:var(--size);display:grid;place-items:center;background:transparent;border-color:transparent}
+.shady-character img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 5px 8px #000)}
+.shady-character:hover{border-color:transparent!important}.shady-character:hover img{filter:drop-shadow(0 0 10px #a087ff90)}
+.shady-track[data-action=patrol] .shady-character{animation:shady-patrol 15s ease-in-out infinite alternate}
+.shady-track[data-action=patrol] img{animation:shady-idle 3.6s ease-in-out infinite}
+.shady-track[data-action=search] .shady-character{animation:shady-patrol 2.6s ease-in-out infinite alternate}
+.shady-track[data-action=search] img{animation:shady-search .65s ease-in-out infinite alternate}
+.shady-track[data-action=blocked] img{animation:shady-shake .48s ease-in-out}
+.shady-track[data-action=unavailable] img{animation:shady-listen 1.25s ease-in-out}
+.shady-track[data-action=found] img{animation:shady-hop .72s cubic-bezier(.28,.7,.42,1);filter:drop-shadow(0 0 12px #acbfff9e)}
+.shady-track[data-action=verify] img{animation:shady-listen 2s ease-in-out infinite}
+.shady-track[data-action=celebrate] img{animation:shady-cheer .94s ease-in-out;filter:drop-shadow(0 0 14px #c4f895a6)}
+.shady-track[data-action=lock] img{animation:shady-vanish .65s ease-in-out}
+.shady-track[data-action=hello] img{animation:shady-bow .75s ease-out;filter:drop-shadow(0 0 10px #a087ff90)}
+@keyframes shady-patrol{from{left:12px}to{left:calc(100% - var(--size) - 12px)}}
+@keyframes shady-idle{50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes shady-search{from{transform:translateY(1px) rotate(-9deg)}to{transform:translateY(-8px) rotate(8deg)}}
+@keyframes shady-shake{25%,75%{transform:translateX(-8px) rotate(-9deg)}50%{transform:translateX(8px) rotate(9deg)}}
+@keyframes shady-listen{33%{transform:rotate(14deg)}66%{transform:rotate(-10deg)}}
+@keyframes shady-hop{45%{transform:translateY(-22px) rotate(-9deg)}80%{transform:translateY(3px) scaleY(.94)}}
+@keyframes shady-cheer{27%{transform:translateY(-26px) rotate(-14deg) scale(1.08)}65%{transform:translateY(-13px) rotate(12deg)}88%{transform:scaleY(.93)}}
+@keyframes shady-vanish{46%{transform:scale(.76) translateY(5px);opacity:.2}}
+@keyframes shady-bow{40%{transform:translateY(5px) rotate(18deg) scaleY(.89)}72%{transform:translateY(-7px) rotate(-8deg)}}
+.shady-track .shady-character:hover,.shady-track .shady-character:focus-visible,body[data-shady-paused=true] .shady-track .shady-character,body[data-shady-paused=true] .shady-track .shady-character img{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.shady-character,.shady-character img{animation:none!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -137,7 +162,11 @@ body[data-shady-paused=true] .shady-track::after{animation-play-state:paused}
   <p id="change-status" role="status"></p>
   <div class="row"><button id="schedule">Simulate scheduling a move</button><button id="cancel" hidden>Cancel move</button></div>
 </section>
-<div class="shady-track" id="shady-track" data-mood="idle" aria-hidden="true"><img src="../shady.png" alt=""></div>
+
+<div class="shady-track" id="shady-track" data-mood="idle" data-action="patrol">
+  <span class="shady-intent" id="shady-intent" aria-hidden="true">Shady is keeping watch</span>
+  <button class="shady-character" id="shady-character" type="button" aria-label="Say hello to Shady"><img src="../shady.png" alt=""></button>
+</div>
 </main>
 </div>
 <footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label><button id="shady-motion" type="button" aria-pressed="false">Pause animation</button></footer>
@@ -157,8 +186,30 @@ let zone = 'idle';
 let searchTimer;
 let idleTimer;
 let movePending = false;
+let reaction = '';
+let reactionTimer;
+const shadyCopy = {
+  patrol: 'Shady is keeping watch', search: 'Shady is searching',
+  blocked: 'Shady hit a dead end', unavailable: 'Shady is listening for location',
+  found: 'Shady found the Zone', verify: 'Shady is standing by',
+  celebrate: 'Shady celebrates', lock: 'Shady slips into the shadows',
+  hello: 'Shady says hello'
+};
+function renderShady() {
+  const action = reaction || (zone === 'searching' ? 'search' : stage === 'passkey' ? 'verify' : 'patrol');
+  get('shady-track').dataset.action = action;
+  get('shady-intent').textContent = shadyCopy[action];
+}
+function react(action, duration) {
+  clearTimeout(reactionTimer);
+  reaction = action;
+  renderShady();
+  reactionTimer = setTimeout(() => { reaction = ''; renderShady(); }, duration);
+}
+get('shady-character').onclick = () => react('hello', 900);
 
 function render(message) {
+  renderShady();
   const open = stage === 'open';
   const shade = panel === 'shade';
   const zoneCopy = {
@@ -200,12 +251,16 @@ function render(message) {
 }
 
 function lock(message) {
+  const wasOpen = stage === 'open';
+  clearTimeout(reactionTimer);
+  reaction = '';
   clearTimeout(searchTimer);
   clearTimeout(idleTimer);
   stage = 'gate';
   panel = 'shade';
   zone = 'idle';
   render(message);
+  if (wasOpen) react('lock', 950);
 }
 function armIdle() {
   clearTimeout(idleTimer);
@@ -217,6 +272,8 @@ document.addEventListener('visibilitychange', () => {
 });
 get('check').onclick = () => {
   if (zone === 'searching') return;
+  clearTimeout(reactionTimer);
+  reaction = '';
   zone = 'searching';
   render();
   searchTimer = setTimeout(() => {
@@ -228,11 +285,12 @@ get('check').onclick = () => {
       zone = scenario.value;
     }
     render();
+    react(zone === 'found' ? 'found' : zone === 'outside' ? 'blocked' : 'unavailable', 1500);
     (stage === 'password' ? get('continue') : get('check')).focus();
   }, 1300);
 };
 get('continue').onclick = () => { stage = 'passkey'; render(); get('verify').focus(); };
-get('verify').onclick = () => { stage = 'open'; panel = 'overview'; armIdle(); render(); get('title').focus(); };
+get('verify').onclick = () => { stage = 'open'; panel = 'overview'; armIdle(); render(); react('celebrate', 1500); get('title').focus(); };
 get('lock').onclick = () => { lock(); get('check').focus(); };
 for (const [id, view] of Object.entries(navigation)) get(id).onclick = () => {
   if (view !== 'shade' && stage !== 'open') return;
