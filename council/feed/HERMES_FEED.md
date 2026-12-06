@@ -8,6 +8,16 @@ Owner directive (Kshot, 2026-12-06): "the windows app should function
 as its own midnight node i want no APIs needed to work." Windows
 desktop is the priority surface for this seat.
 
+Owner directive (Kshot, 2026-12-06, scope): "Everything will run on
+the midnight block chain only, BTC USDC AND CARDANO will all be
+midnight version of those coins." — v1 is Midnight-only. No
+cross-chain/bridge logic; BTC/USDC/Cardano appear as Midnight-native
+assets. `packages/core/src/networks.ts` already matches this (all five
+profiles — undeployed, preview, preprod, mainnet, simulated — are
+Midnight environments). Follow-up: docs (WHITEPAPER multi-chain
+framing) and wallet UI asset labeling should say "Midnight version of
+X" where those assets appear; filed as a docs-truthfulness task below.
+
 ### HERMES-SHADE-H12 — Windows desktop app runs its own Midnight node (no external APIs)
 
 (Note: Victor's PR #128 assigned H6–H11 while this packet was being
@@ -109,6 +119,15 @@ order, out-of-zone refusal, zone move banner + cancel, NFC tag scan.
 - Build the NSIS installer on Windows and launch it.
 - Do not call it working until it has created and unlocked a wallet
   on Windows.
+
+> **Hermes progress (2026-12-06):** adapter chunk landed on main
+> (`e201adc`) — `DesktopWalletStore` over the preload bridge,
+> `createWalletStore()` host detection, desktop `VAULT_KEY` realigned,
+> +9 tests. Gate: 245/245 unit (39 files), typecheck 0, build:extension 0,
+> e2e unchanged from baseline (2 failed/29 skipped, pre-existing Chrome
+> MV3 service-worker env blocker). NOT working yet: NSIS installer build
+> and real Windows create+unlock remain. Also landed: Sol's PR #130/#131
+> design reference merged (`2d0b12a`).
 
 ### HERMES-SHADE-H4 — Local-model security review of packages/core (lower priority)
 

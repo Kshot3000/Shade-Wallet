@@ -18,7 +18,9 @@ import { dirname } from "node:path";
 
 type StoreShape = Record<string, unknown>;
 
-const VAULT_KEY = "vaultRecord";
+// Must match the extension's STORAGE_KEY (apps/extension/src/storage.ts)
+// so the real vault record — not a dead key — gets DPAPI-wrapped at rest.
+const VAULT_KEY = "shade-wallet/v1";
 
 export class DesktopStore {
   private cache: StoreShape | null = null;

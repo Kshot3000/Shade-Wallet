@@ -54,9 +54,9 @@ export class MemoryWalletStore implements WalletStore {
   }
 }
 
-const STORAGE_KEY = "shade-wallet/v1";
-const BALANCES_KEY = "shade-wallet/v1/preview-balances";
-const APPROVALS_KEY = "shade-wallet/v1/connector-approvals";
+export const STORAGE_KEY = "shade-wallet/v1";
+export const BALANCES_KEY = "shade-wallet/v1/preview-balances";
+export const APPROVALS_KEY = "shade-wallet/v1/connector-approvals";
 
 export class ChromeWalletStore implements WalletStore {
   async read(): Promise<StoredWallet | null> {
