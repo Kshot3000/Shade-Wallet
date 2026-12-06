@@ -2,9 +2,11 @@ import { registerPlugin } from "@capacitor/core";
 
 export type DeviceShareEnvelope = { version: 1; iv: string; ciphertext: string };
 type WrappedShare = Omit<DeviceShareEnvelope, "version">;
+type ReadDeviceShare = (options: { walletId: string } & WrappedShare) => Promise<{ share: string }>;
 export type DeviceKeystore = {
   wrap(options: { walletId: string; share: string }): Promise<WrappedShare>;
-  unwrap(options: { walletId: string } & WrappedShare): Promise<{ share: string }>;
+  unwrap: ReadDeviceShare;
+  getDeviceShare: ReadDeviceShare;
 };
 
 const keystore = registerPlugin<DeviceKeystore>("ShadeKeystore");
@@ -29,7 +31,7 @@ function validateEnvelope(envelope: WrappedShare): void {
 export async function wrapDeviceShare(
   walletId: string,
   share: Uint8Array,
-  plugin: DeviceKeystore = keystore,
+  plugin: Pick<DeviceKeystore, "wrap"> = keystore,
 ): Promise<DeviceShareEnvelope> {
   assertWalletId(walletId);
   if (share.length !== 32) throw new Error("Invalid device share.");
@@ -38,14 +40,31 @@ export async function wrapDeviceShare(
   return { version: 1, iv: result.iv, ciphertext: result.ciphertext };
 }
 
-export async function unwrapDeviceShare(
+async function readDeviceShare(
   walletId: string,
   envelope: DeviceShareEnvelope,
-  plugin: DeviceKeystore = keystore,
+  read: ReadDeviceShare,
 ): Promise<Uint8Array> {
   assertWalletId(walletId);
   if (envelope.version !== 1) throw new Error("Unsupported device share envelope.");
   validateEnvelope(envelope);
-  const { share } = await plugin.unwrap({ walletId, iv: envelope.iv, ciphertext: envelope.ciphertext });
+  const { share } = await read({ walletId, iv: envelope.iv, ciphertext: envelope.ciphertext });
   return decode(share, 32);
+}
+
+export function unwrapDeviceShare(
+  walletId: string,
+  envelope: DeviceShareEnvelope,
+  plugin: Pick<DeviceKeystore, "unwrap"> = keystore,
+): Promise<Uint8Array> {
+  return readDeviceShare(walletId, envelope, options => plugin.unwrap(options));
+}
+
+/** Reads an enrolled device share after native per-operation authentication. */
+export function getDeviceShare(
+  walletId: string,
+  envelope: DeviceShareEnvelope,
+  plugin: Pick<DeviceKeystore, "getDeviceShare"> = keystore,
+): Promise<Uint8Array> {
+  return readDeviceShare(walletId, envelope, options => plugin.getDeviceShare(options));
 }

@@ -67,6 +67,16 @@ Android backup. The bridge returns an envelope to the caller and has no
 persistence of its own. Android wallet setup and recovery still need to
 integrate the envelope without replacing password or passkey PRF.
 
+### Vault v2 integration contract
+
+The native bridge exposes wrap, unwrap, and getDeviceShare. On enrollment,
+core supplies a 32-byte device share and the app stores only the returned
+versioned envelope. For unlock, getDeviceShare takes the same wallet ID and
+envelope and returns the existing share after biometric authentication.
+Reading a share never creates a key. Return the derived bytes to core in
+memory and wipe them after use. Keystore missing or invalidated errors must
+go to the recovery flow. Keep the existing envelope format for v1 migration.
+
 ## Unlock the wallet
 
 Check the Shade Zone to enter Shade Mode, then enter the password and verify
