@@ -118,6 +118,17 @@ The Send UI is pending. Its final submit handler must call
 withAndroidSendBiometric after showing the human-readable confirmation. The
 native bridge requires Android 11 or newer and a strong biometric each time.
 
+## Native risk signals
+
+The Android bridge returns hints for a future core risk score. It reports
+visible su paths, test keys, emulator indicators, visible hook classes and
+libraries, developer options, the OS mock flag, clock anomalies, and
+accuracy-adjusted location jumps alongside a short motion sample. Missing
+data stays unknown. Device models, coordinates and process maps are excluded
+from the risk result. A stationary phone can be traveling in a vehicle.
+The optional hints do not change the existing location gate. Play Integrity
+is outside this slice and needs Kshot to authorize the required setup.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in
