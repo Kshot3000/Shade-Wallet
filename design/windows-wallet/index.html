@@ -15,25 +15,16 @@ body{background:radial-gradient(ellipse at 90% 16%,#1c2943,transparent 43%),#101
 header{background:#10131be8}.workspace{min-height:650px}aside{background:#121722b5}
 main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arrive .3s ease-out}
 @keyframes arrive{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.hero-shady{position:absolute;top:86px;right:30px;width:clamp(135px,27%,260px);aspect-ratio:1;z-index:-1;display:grid;place-items:center;border:1px solid #758dcf4d;border-radius:50%;background:radial-gradient(circle,#5471ad66,transparent 68%)}
-.hero-shady::before,.hero-shady::after{content:"";position:absolute;border:1px solid #7f9add42;border-radius:50%;inset:13%}.hero-shady::after{inset:25%}
-.hero-shady img{width:82%;z-index:1;filter:drop-shadow(0 14px 19px #070b15);animation:float 5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-7px)}}
 .zone-state{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:.82rem}
 .zone-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
 .zone-state[data-tone=blocked]{color:#ffb4a9}.zone-state[data-tone=ready]{color:#a9c2ff}
 #status{max-width:50ch}button:not(:disabled):hover{border-color:#a1b1d6}button.primary:hover{filter:brightness(1.07)}
-@media(max-width:1100px){.hero-shady{opacity:.26;right:10px}}
-@media(max-width:680px){.hero-shady{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 .shady-track{position:relative;overflow:hidden;min-height:100px;margin-top:24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,#171c27,#1e2943 55%,#171c27)}
 .shady-track::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;border-bottom:1px dashed #8fa7df55}
-.shady-track img{--size:76px;position:absolute;z-index:1;left:12px;bottom:10px;width:var(--size);pointer-events:none;animation:patrol 10s ease-in-out infinite alternate;filter:drop-shadow(0 4px 7px #03050b)}
-@keyframes patrol{0%{left:12px;transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-6px) rotate(3deg)}55%{transform:translateY(0) rotate(-3deg)}78%{transform:translateY(-6px) rotate(4deg)}100%{left:calc(100% - var(--size) - 12px);transform:translateY(0) rotate(5deg)}}
 .shady-track[data-mood=blocked]{background:linear-gradient(90deg,#241c27,#3b2637,#241c27)}
 .shady-track[data-mood=checking]{background:linear-gradient(90deg,#171c27,#283958,#171c27)}
 .shady-track[data-mood=open]{background:linear-gradient(90deg,#171c27,#263c39,#171c27)}
-.shady-track[data-paused=true] img,body[data-shady-paused=true] .hero-shady img{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#shady-motion{display:none}.shady-track img{left:calc(50% - var(--size) / 2);transform:none}}
 :root{--line:#262533;--sub:#b3b0c0;--green:#c4f895;background:#07070a}
 body{background:radial-gradient(ellipse at 78% 11%,#171323 0,transparent 37%),#07070a}
@@ -41,8 +32,6 @@ header,footer{background:#0a090e}aside{background:#0b0a10}
 .card{background:#100f17;box-shadow:0 20px 50px #0007}
 button,input,select{background:#15141e}
 button.primary{background:var(--green)}
-.hero-shady{background:radial-gradient(circle,#392c55b3,transparent 70%);border-color:#7968a54a}
-.hero-shady::before,.hero-shady::after{border-color:#7968a53b}
 .shady-track{background:linear-gradient(100deg,#0d0c13,#171121 55%,#0d0c13)}
 .shady-track[data-mood=blocked]{background:linear-gradient(100deg,#120b12,#31171f,#120b12)}
 .shady-track[data-mood=checking]{background:linear-gradient(100deg,#0d0c15,#1d1935,#0d0c15)}
@@ -59,81 +48,280 @@ button.primary{background:var(--green)}
 @keyframes flap{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
 body[data-shady-paused=true] .atmosphere::before,body[data-shady-paused=true] .flight,body[data-shady-paused=true] .flight::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.atmosphere::before,.flight,.flight::before{animation:none!important}}
+.vault-scene{position:absolute;inset:0;overflow:hidden;z-index:-3;pointer-events:none;background:#07060a}
+.vault-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:66% center;transform:scale(1.012);animation:vault-drift 28s ease-in-out infinite alternate}
+.vault-scene::before,.vault-scene::after{content:"";position:absolute;inset:0}
+.vault-scene::before{z-index:1;background:
+  radial-gradient(ellipse 24% 31% at 74% 51%,#91bcff37 0,transparent 78%),
+  radial-gradient(circle at 79% 44%,#ccc5ff88 0 1px,transparent 2px),
+  radial-gradient(circle at 66% 57%,#a3bcff88 0 1px,transparent 2px),
+  radial-gradient(circle at 81% 63%,#d8bdff88 0 1px,transparent 2px);
+  animation:vault-light 7s ease-in-out infinite alternate}
+.vault-scene::after{z-index:2;background:linear-gradient(90deg,#07060af5 0%,#07060acc 34%,#07060a3b 60%,#07060a08 84%),linear-gradient(0deg,#07060acc,transparent 23%)}
+@keyframes vault-drift{to{transform:scale(1.045) translate(-.35%,.25%)}}
+@keyframes vault-light{from{opacity:.4;transform:translateY(4px)}to{opacity:.92;transform:translateY(-4px)}}
+.shady-track[data-paused=true] img,body[data-shady-paused=true] .vault-scene img,body[data-shady-paused=true] .vault-scene::before{animation-play-state:paused}
+@media(max-width:680px){.vault-scene img{object-position:72% center}.vault-scene::after{background:linear-gradient(90deg,#07060ad9,#07060a66),linear-gradient(0deg,#07060ac9,transparent 32%)}}
+@media(prefers-reduced-motion:reduce){.vault-scene img,.vault-scene::before{animation:none!important}}
+main{min-width:0}
+@media(max-width:680px){.workspace{grid-template-columns:minmax(0,1fr)}}
+.vault-mist{position:absolute;z-index:1;bottom:-14%;left:-26%;width:150%;height:55%;opacity:.62;filter:blur(22px);mix-blend-mode:screen;
+  background:radial-gradient(ellipse 24% 14% at 27% 51%,#8370b272,transparent 78%),radial-gradient(ellipse 33% 20% at 55% 69%,#473b734f,transparent 83%),radial-gradient(ellipse 19% 17% at 75% 54%,#7799db50,transparent 81%);
+  animation:drift-mist 17s ease-in-out infinite alternate}
+.vault-mist.second{opacity:.43;bottom:-3%;left:-8%;transform:scaleY(.8);animation:drift-mist 26s ease-in-out -13s infinite alternate-reverse}
+@keyframes drift-mist{0%{transform:translate(-7%,9%) scale(.96,.83)}55%{transform:translate(3%,-4%) scale(1.06,.95)}100%{transform:translate(10%,-13%) scale(1.12,1.2)}}
+body[data-shady-paused=true] .vault-mist{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.vault-mist{animation:none!important}}
+
+aside nav{display:grid;gap:7px}aside nav button{margin:0}button[aria-current=page]{border-color:var(--green);color:var(--green)}
+.settings-panel{max-width:560px}.settings-panel form{display:grid;gap:14px;margin-top:16px}
+.settings-panel label{margin:0}.settings-panel input:not([type=checkbox]),.settings-panel select{display:block;width:100%;margin-top:6px}
+.settings-panel .toggle{display:flex;align-items:center;gap:10px}.settings-panel .toggle input{width:auto;margin:0;accent-color:var(--green)}
+.settings-panel ul{padding-left:20px;color:var(--sub)}.settings-panel h3{margin-bottom:.25rem}
+.shady-track[data-mood=searching]{background:linear-gradient(90deg,#0d0c15,#251a3a,#0d0c15)}
+.shady-track[data-mood=searching]::after{height:38px;bottom:14px;background:radial-gradient(ellipse at center,#9277fa44,transparent 72%);animation:search-sweep 1.8s ease-in-out infinite alternate}
+@keyframes search-sweep{from{transform:translateX(-30%) scaleX(.5)}to{transform:translateX(30%) scaleX(.5)}}
+body[data-shady-paused=true] .shady-track::after{animation-play-state:paused}
+@media(max-width:680px){aside{display:block;border-right:0;border-bottom:1px solid var(--line);padding:10px 18px}aside>img{display:none}aside nav{display:flex;flex-wrap:wrap}aside nav button{width:auto}}
+
+.shady-track{min-height:124px}
+.shady-intent{position:absolute;top:9px;left:14px;z-index:2;font-size:.78rem;color:var(--sub);pointer-events:none}
+.shady-character{--size:78px;position:absolute;bottom:9px;left:calc(50% - var(--size)/2);z-index:1;padding:0;width:var(--size);height:var(--size);display:grid;place-items:center;background:transparent;border-color:transparent}
+.shady-character img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 5px 8px #000)}
+.shady-character:hover{border-color:transparent!important}.shady-character:hover img{filter:drop-shadow(0 0 10px #a087ff90)}
+.shady-track[data-action=patrol] .shady-character{animation:shady-patrol 15s ease-in-out infinite alternate}
+.shady-track[data-action=patrol] img{animation:shady-idle 3.6s ease-in-out infinite}
+.shady-track[data-action=search] .shady-character{animation:shady-patrol 2.6s ease-in-out infinite alternate}
+.shady-track[data-action=search] img{animation:shady-search .65s ease-in-out infinite alternate}
+.shady-track[data-action=blocked] img{animation:shady-shake .48s ease-in-out}
+.shady-track[data-action=unavailable] img{animation:shady-listen 1.25s ease-in-out}
+.shady-track[data-action=found] img{animation:shady-hop .72s cubic-bezier(.28,.7,.42,1);filter:drop-shadow(0 0 12px #acbfff9e)}
+.shady-track[data-action=verify] img{animation:shady-listen 2s ease-in-out infinite}
+.shady-track[data-action=celebrate] img{animation:shady-cheer .94s ease-in-out;filter:drop-shadow(0 0 14px #c4f895a6)}
+.shady-track[data-action=lock] img{animation:shady-vanish .65s ease-in-out}
+.shady-track[data-action=hello] img{animation:shady-bow .75s ease-out;filter:drop-shadow(0 0 10px #a087ff90)}
+@keyframes shady-patrol{from{left:12px}to{left:calc(100% - var(--size) - 12px)}}
+@keyframes shady-idle{50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes shady-search{from{transform:translateY(1px) rotate(-9deg)}to{transform:translateY(-8px) rotate(8deg)}}
+@keyframes shady-shake{25%,75%{transform:translateX(-8px) rotate(-9deg)}50%{transform:translateX(8px) rotate(9deg)}}
+@keyframes shady-listen{33%{transform:rotate(14deg)}66%{transform:rotate(-10deg)}}
+@keyframes shady-hop{45%{transform:translateY(-22px) rotate(-9deg)}80%{transform:translateY(3px) scaleY(.94)}}
+@keyframes shady-cheer{27%{transform:translateY(-26px) rotate(-14deg) scale(1.08)}65%{transform:translateY(-13px) rotate(12deg)}88%{transform:scaleY(.93)}}
+@keyframes shady-vanish{46%{transform:scale(.76) translateY(5px);opacity:.2}}
+@keyframes shady-bow{40%{transform:translateY(5px) rotate(18deg) scaleY(.89)}72%{transform:translateY(-7px) rotate(-8deg)}}
+.shady-track .shady-character:hover,.shady-track .shady-character:focus-visible,body[data-shady-paused=true] .shady-track .shady-character,body[data-shady-paused=true] .shady-track .shady-character img{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.shady-character,.shady-character img{animation:none!important;transform:none!important}}
 </style>
 </head>
 <body>
 <header><strong>Shade Wallet</strong><span>Windows design preview · Midnight Preview testnet</span></header>
 <div class="workspace">
-<aside aria-label="Wallet navigation"><img src="../shady.png" alt="Shady"><button id="overview" hidden>Overview</button><button id="settings" hidden>Shade Zone settings</button><button id="lock" hidden>Lock wallet</button></aside>
+<aside><img src="../shady.png" alt="Shady">
+<nav aria-label="Wallet views">
+  <button type="button" id="overview" hidden>Overview</button>
+  <button type="button" id="shade-mode" aria-current="page">Shade Mode</button>
+  <button type="button" id="wallet-tab" hidden>Wallet settings</button>
+  <button type="button" id="security-tab" hidden>Security</button>
+  <button type="button" id="lock" hidden>Lock wallet</button>
+</nav></aside>
 <main>
+<div class="vault-scene" aria-hidden="true"><img src="vault-background.png" alt=""><i class="vault-mist"></i><i class="vault-mist second"></i></div>
 <div class="atmosphere" aria-hidden="true">
   <i class="flight crow" style="--x:72%;--y:4%;--w:46px;--speed:23s;--delay:-5s;--wing:.52s"></i>
   <i class="flight crow" style="--x:86%;--y:12%;--w:32px;--speed:27s;--delay:-12s;--wing:.68s"></i>
   <i class="flight bat" style="--x:63%;--y:22%;--w:31px;--speed:17s;--delay:-3s;--wing:.25s"></i>
   <i class="flight bat" style="--x:93%;--y:32%;--w:23px;--speed:19s;--delay:-7s;--wing:.31s"></i>
 </div>
-<div class="hero-shady" aria-hidden="true"><img src="../shady.png" alt=""></div>
 <div class="label">Location Vault</div>
 <h1 id="title" tabindex="-1">Your wallet is locked</h1>
 <p id="status" role="status">Check your location to enter Shade Mode. Your Spend wallet and Vault open together.</p>
 <section class="card gate" id="gate"><span class="zone-state" id="zone-state" data-tone="ready">Location check required</span><h2>Shade Zone</h2><p>Only a passing location check reveals the password screen.</p><button class="primary" id="check">Check location</button></section>
 <section class="card gate" id="password" hidden><h2>Password</h2><p>Continue to passkey verification. This preview does not collect credentials.</p><button class="primary" id="continue">Simulate password entry</button></section>
 <section class="card gate" id="passkey" hidden><h2>Passkey</h2><p>Verify with a PRF-capable passkey or your recovery code.</p><button class="primary" id="verify">Simulate verification</button></section>
-<div id="accounts" class="accounts" hidden><section class="card"><h2>Spend</h2><p class="amount">24.50 tNIGHT</p><small>Simulated balance</small></section><section class="card"><h2>Location Vault</h2><p class="amount">850 tNIGHT</p><small>Simulated balance</small></section></div>
-<section class="card notice" id="zone-settings" hidden><h2>Shade Zone settings</h2><p id="change-status" role="status">A move takes effect after 48 hours. Your current Shade Zone stays active during the delay.</p><div class="row"><button id="schedule">Simulate scheduling a move</button><button id="cancel" hidden>Cancel move</button></div></section>
-<div class="row notice" id="unlocked-controls" hidden><button id="toggle-settings">Shade Zone settings</button><button id="lock-inline">Lock wallet</button></div>
-<div class="shady-track" id="shady-track" data-mood="idle" aria-hidden="true"><img src="../shady.png" alt=""></div>
+<div id="accounts" class="accounts" hidden><section class="card"><h2>Spend</h2><p id="spend-balance" class="amount">24.50 tNIGHT</p><small>Simulated balance</small></section><section class="card"><h2>Location Vault</h2><p id="vault-balance" class="amount">850 tNIGHT</p><small>Simulated balance</small></section></div>
+
+<section class="card notice settings-panel" id="wallet-settings" hidden>
+  <h2>Wallet preferences</h2>
+  <form id="wallet-form">
+    <label>Wallet name <input name="walletName" maxlength="32" value="Shade Wallet" required></label>
+    <label class="toggle"><input name="hideBalances" type="checkbox"> Hide balances on the overview</label>
+    <button class="primary" type="submit">Save wallet preferences</button>
+  </form>
+</section>
+<section class="card notice settings-panel" id="security-settings" hidden>
+  <h2>Unlock requirements</h2>
+  <ul><li>Shade Zone</li><li>Wallet password</li><li>PRF passkey or recovery code</li></ul>
+  <form id="security-form">
+    <label>Auto-lock after inactivity <select name="idleMinutes"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="15">15 minutes</option></select></label>
+    <label class="toggle"><input name="lockOnHide" type="checkbox" checked> Lock when the wallet is hidden</label>
+    <button class="primary" type="submit">Save security preferences</button>
+  </form>
+</section>
+<section class="card notice settings-panel" id="zone-settings" hidden>
+  <h2>Move Shade Zone</h2>
+  <p id="change-status" role="status"></p>
+  <div class="row"><button id="schedule">Simulate scheduling a move</button><button id="cancel" hidden>Cancel move</button></div>
+</section>
+
+<div class="shady-track" id="shady-track" data-mood="idle" data-action="patrol">
+  <span class="shady-intent" id="shady-intent" aria-hidden="true">Shady is keeping watch</span>
+  <button class="shady-character" id="shady-character" type="button" aria-label="Say hello to Shady"><img src="../shady.png" alt=""></button>
+</div>
 </main>
 </div>
-<footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label><button id="shady-motion" type="button" aria-pressed="false">Pause Shady</button></footer>
+<footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label><button id="shady-motion" type="button" aria-pressed="false">Pause animation</button></footer>
 <script>
 const get = id => document.getElementById(id);
 const scenario = get('scenario');
-let stage = 'gate';
-let panel = 'overview';
-let movePending = false;
+const navigation = { overview: 'overview', 'shade-mode': 'shade', 'wallet-tab': 'wallet', 'security-tab': 'security' };
 const copy = {
-  gate: ['Your wallet is locked', 'Check your location to enter Shade Mode. Your Spend wallet and Vault open together.'],
-  password: ['Shade Mode', 'Location check passed. Enter your password to continue.'],
-  passkey: ['Shade Mode', 'Password submitted. Complete passkey verification to open the wallet.'],
-  open: ['Wallet overview', 'Spend and Location Vault are open in this simulation.']
+  overview: ['Wallet overview', 'Your Spend wallet and Location Vault.'],
+  wallet: ['Wallet settings', 'Personalize this demo wallet.'],
+  security: ['Security settings', 'Manage automatic locking and view the required security layers.']
 };
+const preferences = { name: 'Shade Wallet', hideBalances: false, idleMinutes: 5, lockOnHide: true };
+let stage = 'gate';
+let panel = 'shade';
+let zone = 'idle';
+let searchTimer;
+let idleTimer;
+let movePending = false;
+let reaction = '';
+let reactionTimer;
+const shadyCopy = {
+  patrol: 'Shady is keeping watch', search: 'Shady is searching',
+  blocked: 'Shady hit a dead end', unavailable: 'Shady is listening for location',
+  found: 'Shady found the Zone', verify: 'Shady is standing by',
+  celebrate: 'Shady celebrates', lock: 'Shady slips into the shadows',
+  hello: 'Shady says hello'
+};
+function renderShady() {
+  const action = reaction || (zone === 'searching' ? 'search' : stage === 'passkey' ? 'verify' : 'patrol');
+  get('shady-track').dataset.action = action;
+  get('shady-intent').textContent = shadyCopy[action];
+}
+function react(action, duration) {
+  clearTimeout(reactionTimer);
+  reaction = action;
+  renderShady();
+  reactionTimer = setTimeout(() => { reaction = ''; renderShady(); }, duration);
+}
+get('shady-character').onclick = () => react('hello', 900);
+
 function render(message) {
-  get('zone-state').dataset.tone = message ? 'blocked' : 'ready';
-  get('zone-state').textContent = message
-    ? (scenario.value === 'outside' ? 'Outside Shade Zone' : 'Location unavailable')
-    : 'Location check required';
-  get('shady-track').dataset.mood = message ? 'blocked' : stage === 'gate' ? 'idle' : stage === 'open' ? 'open' : 'checking';
+  renderShady();
   const open = stage === 'open';
-  const settings = open && panel === 'settings';
-  get('title').textContent = settings ? 'Shade Zone settings' : copy[stage][0];
-  get('status').textContent = message ?? copy[stage][1];
-  for (const id of ['gate', 'password', 'passkey']) get(id).hidden = id !== stage;
-  for (const id of ['overview', 'settings', 'lock', 'unlocked-controls']) get(id).hidden = !open;
-  get('accounts').hidden = !open || settings;
-  get('zone-settings').hidden = !settings;
+  const shade = panel === 'shade';
+  const zoneCopy = {
+    idle: ['Location check required', 'Check your location to enter Shade Mode.'],
+    searching: ['Searching for your Shade Zone', 'Shady is checking the simulated location.'],
+    outside: ['Outside Shade Zone', 'Return to your Shade Zone to unlock.'],
+    unavailable: ['Location unavailable', 'Allow precise location access and check again.'],
+    found: ['Shade Zone found', 'Location check passed.']
+  };
+  const [zoneTitle, zoneDetail] = zoneCopy[zone];
+  const [title, detail] = shade ? ['Shade Mode', zoneDetail] : copy[panel];
+  get('title').textContent = title;
+  get('status').textContent = message ?? (shade && stage === 'password' ? 'Shade Zone found. Continue with your password.' :
+    shade && stage === 'passkey' ? 'Password submitted. Verify your passkey to unlock.' : detail);
+  get('zone-state').dataset.tone = zone === 'outside' || zone === 'unavailable' ? 'blocked' : 'ready';
+  get('zone-state').textContent = zoneTitle;
+  get('shady-track').dataset.mood = zone === 'searching' ? 'searching' : zone === 'outside' || zone === 'unavailable' ? 'blocked' : open ? 'open' : zone === 'found' ? 'checking' : 'idle';
+  get('check').disabled = zone === 'searching';
+  get('check').textContent = zone === 'searching' ? 'Searching…' : open ? 'Check again' : 'Check location';
+  get('gate').hidden = !shade || stage === 'password' || stage === 'passkey';
+  for (const id of ['password', 'passkey']) get(id).hidden = !shade || id !== stage;
+  for (const [id, view] of Object.entries(navigation)) {
+    const button = get(id);
+    button.hidden = !open && view !== 'shade';
+    if (view === panel) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  get('lock').hidden = !open;
+  get('accounts').hidden = !open || panel !== 'overview';
+  get('wallet-settings').hidden = !open || panel !== 'wallet';
+  get('security-settings').hidden = !open || panel !== 'security';
+  get('zone-settings').hidden = !open || panel !== 'security';
   get('schedule').hidden = movePending;
   get('cancel').hidden = !movePending;
-  get('change-status').textContent = movePending ? 'Simulated move pending · 48 hours remaining. Your current Zone still applies.' : 'A move takes effect after 48 hours. Your current Shade Zone stays active during the delay.';
+  get('change-status').textContent = movePending ? 'Demo move pending · 48 hours remaining. Your current Zone still applies.' : 'A Zone move waits 48 hours. The current Zone remains active during the delay.';
+  get('spend-balance').textContent = preferences.hideBalances ? 'Hidden' : '24.50 tNIGHT';
+  get('vault-balance').textContent = preferences.hideBalances ? 'Hidden' : '850 tNIGHT';
+  document.querySelector('header strong').textContent = preferences.name;
 }
-function show(next) { stage = next; render(); get('title').focus(); }
+
+function lock(message) {
+  const wasOpen = stage === 'open';
+  clearTimeout(reactionTimer);
+  reaction = '';
+  clearTimeout(searchTimer);
+  clearTimeout(idleTimer);
+  stage = 'gate';
+  panel = 'shade';
+  zone = 'idle';
+  render(message);
+  if (wasOpen) react('lock', 950);
+}
+function armIdle() {
+  clearTimeout(idleTimer);
+  if (stage === 'open') idleTimer = setTimeout(() => lock('Wallet locked after inactivity.'), preferences.idleMinutes * 60_000);
+}
+for (const event of ['pointerdown', 'keydown']) document.addEventListener(event, armIdle);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stage === 'open' && preferences.lockOnHide) lock('Wallet locked when hidden.');
+});
 get('check').onclick = () => {
-  if (scenario.value === 'inside') show('password');
-  else render(scenario.value === 'outside' ? 'You’re outside your Shade Zone. Return to it to unlock.' : 'Location is unavailable. Enable precise location and check again.');
+  if (zone === 'searching') return;
+  clearTimeout(reactionTimer);
+  reaction = '';
+  zone = 'searching';
+  render();
+  searchTimer = setTimeout(() => {
+    if (scenario.value === 'inside') {
+      zone = 'found';
+      if (stage !== 'open') stage = 'password';
+    } else {
+      lock();
+      zone = scenario.value;
+    }
+    render();
+    react(zone === 'found' ? 'found' : zone === 'outside' ? 'blocked' : 'unavailable', 1500);
+    (stage === 'password' ? get('continue') : get('check')).focus();
+  }, 1300);
 };
-get('continue').onclick = () => show('passkey');
-get('verify').onclick = () => show('open');
-for (const id of ['lock', 'lock-inline']) get(id).onclick = () => { panel = 'overview'; show('gate'); };
-get('overview').onclick = () => { panel = 'overview'; show('open'); };
-for (const id of ['settings', 'toggle-settings']) get(id).onclick = () => { panel = 'settings'; show('open'); };
+get('continue').onclick = () => { stage = 'passkey'; render(); get('verify').focus(); };
+get('verify').onclick = () => { stage = 'open'; panel = 'overview'; armIdle(); render(); react('celebrate', 1500); get('title').focus(); };
+get('lock').onclick = () => { lock(); get('check').focus(); };
+for (const [id, view] of Object.entries(navigation)) get(id).onclick = () => {
+  if (view !== 'shade' && stage !== 'open') return;
+  if (zone === 'searching' && view !== 'shade') { clearTimeout(searchTimer); zone = 'idle'; }
+  panel = view;
+  render();
+  get('title').focus();
+};
+get('wallet-form').onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(event.currentTarget);
+  preferences.name = String(fields.get('walletName')).trim() || 'Shade Wallet';
+  preferences.hideBalances = fields.has('hideBalances');
+  render('Wallet preferences saved for this preview session.');
+};
+get('security-form').onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(event.currentTarget);
+  preferences.idleMinutes = Number(fields.get('idleMinutes'));
+  preferences.lockOnHide = fields.has('lockOnHide');
+  armIdle();
+  render('Security preferences saved for this preview session.');
+};
 get('schedule').onclick = () => { movePending = true; render(); get('cancel').focus(); };
 get('cancel').onclick = () => { movePending = false; render(); get('schedule').focus(); };
-scenario.onchange = () => { panel = 'overview'; stage = 'gate'; render(); };
+scenario.onchange = () => lock();
 get('shady-motion').onclick = () => {
   const button = get('shady-motion');
   const paused = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(paused));
-  button.textContent = paused ? 'Resume Shady' : 'Pause Shady';
+  button.textContent = paused ? 'Resume animation' : 'Pause animation';
   get('shady-track').dataset.paused = String(paused);
   document.body.dataset.shadyPaused = String(paused);
 };
