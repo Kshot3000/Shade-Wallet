@@ -3,6 +3,7 @@ import {
   attachShadeZone, decryptShadeZone, deriveZoneChangeKey, generateWalletMnemonic, readEncryptedShadeZone,
   requestZoneChange, SHADE_ZONE_CHANGE_DELAY_MS, wipeBytes, type EncryptedVaultV1,
 } from "@shade-wallet/core";
+import { encryptVaultV2 } from "@shade-wallet/core";
 import { androidZoneSettings } from "../src/zone-settings.js";
 
 const oldZone = { latitude: 0, longitude: 0, radiusMeters: 100 };
@@ -70,5 +71,18 @@ describe("Android zone settings", () => {
     expect(settings.status().status).toBe("invalid");
     expect(settings.applyDue()).toBe(false);
     expect(await current()).toEqual(oldZone);
+  });
+});
+
+describe("zone move on a live-zone vault", () => {
+  it("is refused until a re-seal exists, leaving the vault untouched", async () => {
+    const vault = await encryptVaultV2(generateWalletMnemonic(), "wallet-test-password", {
+      testOnlyKdf: { N: 1024 }, zone: oldZone, shares: {},
+    });
+    let saved = false;
+    const settings = androidZoneSettings(() => vault, () => { saved = true; }, async () => newZone);
+    settings.open(generateWalletMnemonic());
+    await expect(settings.move(100)).rejects.toThrow(/not available/);
+    expect(saved).toBe(false);
   });
 });

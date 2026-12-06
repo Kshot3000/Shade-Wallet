@@ -75,7 +75,11 @@ export {
   decryptVaultAny,
   decryptVaultV2,
   deriveZoneSecret,
+  deriveZoneShareForGrid,
   encryptVaultV2,
+  hasLiveZone,
+  zoneGridFor,
+  zoneSecretCandidates,
   isEncryptedVaultAny,
   isEncryptedVaultV2,
   migrateVaultV1ToV2,
@@ -88,6 +92,8 @@ export {
   type EncryptedVaultV2,
   type VaultKeySplit,
   type VaultShareName,
+  type VaultPayloadV2,
+  type ZoneGrid,
   type VaultShares,
 } from "./vault-v2.js";
 
@@ -109,6 +115,8 @@ export {
   type BaselineStatus,
   type BaselineVaultInput,
   baselineStatus,
+  encryptBaselineVaultV2,
+  type BaselineVaultV2Input,
   encryptBaselineVault,
 } from "./baseline.js";
 

@@ -63,13 +63,13 @@ Real strengths:
 | Password (scrypt) | Whatever the password has: ~30–50 bits for typical human passwords, more for long passphrases | Slowed by scrypt; GPU cost measured in H10. |
 | Passkey PRF share | 256 bits (32 random bytes from the authenticator) | The main reason a stolen vault file plus a cracked password still fails. |
 | Recovery code | Same 32 bytes as the PRF share, encoded; shown once, never stored | Losing both passkey and recovery code loses the wallet. |
-| Zone share (v2, `deriveZoneSecret`) | **~10–22 bits at most.** It is the Shade Zone centre snapped to a ~550 m grid cell, so it is only as hard to guess as the place is. **Today it adds no protection against an attacker holding the vault file**, because the zone record's own AES key is stored beside its ciphertext, so the cell can be read from the file | Honest wording: it binds the vault key to a place; it is not a secret. Real strength would need the zone record sealed under the v2 key, which is not done yet (see Planned work). |
+| Zone share (v2) | **~10–22 bits at most.** A location cell is as hard to guess as the place is. Legacy v2 (`deriveZoneSecret`, #143) added nothing against a file holder because the zone record's AES key sat beside its ciphertext. **Live zone** (`zoneGridFor`, `zoneSecretCandidates`; new wallets and Android migration) stores no zone record and no key: only a public grid (cell size, radius). The share comes from a real fix's grid cell at unlock; the exact zone lives only inside the ciphertext | Honest wording: it multiplies an attacker's guessing work by ~10–22 bits and binds the key to a place; it is not a secret against someone who knows the place, and GPS can be spoofed. A file holder gets no separate zone oracle, so the place must be guessed together with the password. |
 | Device share (v2 slot) | 256 bits when filled by hardware: Android Keystore wraps a random 32-byte share that does not leave the phone; with per-operation auth it releases only on this device | Pluggable (`DeviceShareProvider`); the PC side can fill it later (for example DPAPI/TPM through Electron safeStorage). Without a provider the slot is simply absent. Native code was not compiled or run on a device in this change. |
 
 Consequence: an offline attacker needs the password **and** the PRF share
 (or recovery code), and on a v2 vault with a device share also the phone's
-Keystore share. Breaking any one share gives nothing, but the zone share adds
-almost nothing on its own. A quantum computer does not change that, because
+Keystore share. Breaking any one share gives nothing. The zone share adds only its
+~10–22 bits. A quantum computer does not change that, because
 all shares go through symmetric primitives only.
 
 ## AI-resistance notes
@@ -85,9 +85,10 @@ all shares go through symmetric primitives only.
 
 1. Vault format v2 follow-ups. **Done:** key-share split, versioned format,
    migration on next unlock, device-share slot. **Left:** a versioned KDF
-   field for Argon2id, sealing the Shade Zone record under the v2 key so the
-   zone stops being readable from the file, new wallets created as v2 (today
-   only the migration produces v2), and a PC device-share provider.
+   field for Argon2id, a PC device-share provider, moving the zone of a live-zone
+   vault (needs a re-seal), and v2 create for the extension/desktop (Hermes).
+   **Done in GROK-SHADE-33:** the zone share is derived from a live fix
+   (no stored zone key) and new Android/phone-core wallets are v2.
 2. Hybrid ML-KEM-768 + X25519 (`@noble/post-quantum`, MIT) for backup
    wrapping and phone-to-PC pairing only, never for chain signatures
    (Hermes H11 prepares test vectors).

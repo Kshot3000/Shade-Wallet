@@ -5,7 +5,7 @@ import { scryptAsync } from "@noble/hashes/scrypt.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { VaultError } from "./errors.js";
 import { normalizeMnemonic, wipeBytes } from "./mnemonic.js";
-import type { ShadeZone } from "./shade-zone.js";
+import { assertShadeZone, type ShadeZone } from "./shade-zone.js";
 import {
   DEFAULT_SCRYPT_PARAMS,
   MIN_PASSWORD_LENGTH,
@@ -59,9 +59,19 @@ export type DeviceShareProvider = {
   read(envelope: DeviceShareEnvelope): Promise<Uint8Array>;
 };
 
+/**
+ * Public grid for a "live zone" vault (see deriveZoneShare*). It holds the cell
+ * size and the radius only, never a location. Cells are at least as large as
+ * the radius, so any fix inside the zone falls in the centre cell or one of its
+ * eight neighbours.
+ */
+export type ZoneGrid = { version: 1; cellLat: number; cellLon: number; radiusMeters: number };
+
 export type VaultKeySplit = {
   version: 1;
   kdf: "hkdf-sha256";
+  /** Present when the zone share comes from the live location (no zone record is stored). */
+  zoneGrid?: ZoneGrid;
   /** base64, 16 bytes */
   salt: string;
   /** Names of the shares needed to open the vault, in canonical order. Always starts with "password". */
@@ -83,14 +93,19 @@ export type EncryptedVaultV2 = {
   pendingZoneChange?: unknown;
 };
 
+/** Payload of a live-zone vault: v1 payload plus the exact zone (only ever inside the ciphertext). */
+export type VaultPayloadV2 = VaultPayloadV1 & { shadeZone?: ShadeZone };
+
 /** Any stored vault format this build can open. */
 export type EncryptedVaultAny = EncryptedVaultV1 | EncryptedVaultV2;
 
 export type VaultShares = {
   /** PRF output or decoded recovery code. */
   passkey?: Uint8Array;
-  /** From deriveZoneSecret(zone). */
+  /** From deriveZoneSecret(zone) (legacy zone vaults only). */
   zone?: Uint8Array;
+  /** Live-zone vaults: candidate shares from zoneSecretCandidates(fix, grid). Each is tried in turn. */
+  zoneCandidates?: Uint8Array[];
   device?: Uint8Array;
 };
 
@@ -99,6 +114,12 @@ export type EncryptVaultV2Options = {
   createdAt?: Date;
   testOnlyKdf?: { N: number };
   shares: VaultShares;
+  /**
+   * Live zone: the zone share is derived from this zone's grid cell and the
+   * exact zone is stored only INSIDE the encrypted payload. No zone record
+   * with a stored key is written. Do not combine with shares.zone.
+   */
+  zone?: ShadeZone;
   /** Required with shares.passkey (credential id + PRF salt). */
   secondFactor?: Omit<VaultSecondFactor, "hkdfSalt">;
 };
@@ -128,12 +149,17 @@ function checkShare(share: Uint8Array | undefined): share is Uint8Array {
   return true;
 }
 
+function gridInfo(grid: ZoneGrid | undefined): string {
+  return grid ? `|grid:${grid.cellLat},${grid.cellLon},${grid.radiusMeters}` : "";
+}
+
 /** Combine the password key with the present shares. Exported for tests and the PC port. */
 export function combineVaultShares(
   passwordKey: Uint8Array,
   shares: VaultShares,
   names: readonly VaultShareName[],
   salt: Uint8Array,
+  zoneGrid?: ZoneGrid,
 ): Uint8Array {
   if (passwordKey.length !== SHARE_LENGTH || salt.length !== SALT_LENGTH) {
     throw new VaultError("A key share is invalid.");
@@ -147,7 +173,7 @@ export function combineVaultShares(
   const ikm = new Uint8Array(parts.length * SHARE_LENGTH);
   parts.forEach((part, i) => ikm.set(part, i * SHARE_LENGTH));
   try {
-    return hkdf(sha256, ikm, salt, utf8ToBytes(INFO_PREFIX + names.join("+")), 32);
+    return hkdf(sha256, ikm, salt, utf8ToBytes(INFO_PREFIX + names.join("+") + gridInfo(zoneGrid)), 32);
   } finally {
     wipeBytes(ikm);
   }
@@ -172,8 +198,21 @@ export function isEncryptedVaultV2(value: unknown): value is EncryptedVaultV2 {
     split.version === 1 &&
     split.kdf === "hkdf-sha256" &&
     typeof split.salt === "string" &&
-    validShareList(split.shares)
+    validShareList(split.shares) &&
+    (split.zoneGrid === undefined || (split.shares.includes("zone") && validZoneGrid(split.zoneGrid)))
   );
+}
+
+function validZoneGrid(grid: unknown): grid is ZoneGrid {
+  if (typeof grid !== "object" || grid === null) return false;
+  const g = grid as Partial<ZoneGrid>;
+  return g.version === 1 && Number.isFinite(g.cellLat) && Number.isFinite(g.cellLon) &&
+    (g.cellLat as number) > 0 && (g.cellLon as number) > 0 && Number.isFinite(g.radiusMeters);
+}
+
+/** True for a vault whose zone share comes from the live location (no zone record). */
+export function hasLiveZone(vault: EncryptedVaultAny): vault is EncryptedVaultV2 & { keySplit: { zoneGrid: ZoneGrid } } {
+  return vault.version === 2 && vault.keySplit.zoneGrid !== undefined;
 }
 
 function validShareList(list: unknown): list is VaultShareName[] {
@@ -217,6 +256,62 @@ export function deriveZoneSecret(zone: ShadeZone, cellDegrees = 0.005): Uint8Arr
   );
 }
 
+const METERS_PER_DEGREE = 111_320;
+
+/** Build the public grid for a zone. Cells are 1.1x the radius (at least 0.005 deg of latitude). */
+export function zoneGridFor(zone: ShadeZone): ZoneGrid {
+  if (!Number.isFinite(zone.latitude) || !Number.isFinite(zone.longitude) || !Number.isFinite(zone.radiusMeters) ||
+      zone.radiusMeters <= 0 || Math.abs(zone.latitude) > 90 || Math.abs(zone.longitude) > 180) {
+    throw new VaultError("Shade Zone is invalid.");
+  }
+  const cellLat = Math.max(0.005, (zone.radiusMeters * 1.1) / METERS_PER_DEGREE);
+  const cos = Math.max(Math.cos((zone.latitude * Math.PI) / 180), 0.05);
+  const round = (n: number) => Math.round(n * 1e7) / 1e7;
+  return { version: 1, cellLat: round(cellLat), cellLon: round(cellLat / cos), radiusMeters: Math.round(zone.radiusMeters) };
+}
+
+function cellSecret(row: number, col: number, grid: ZoneGrid): Uint8Array {
+  return hkdf(
+    sha256,
+    utf8ToBytes(`${row},${col}@${grid.cellLat},${grid.cellLon}`),
+    utf8ToBytes("shade-zone-secret-v2"),
+    utf8ToBytes("shade-wallet-vault-v2|zone"),
+    32,
+  );
+}
+
+function cellOf(point: { latitude: number; longitude: number }, grid: ZoneGrid): [number, number] {
+  if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) throw new VaultError("Shade Zone is invalid.");
+  return [Math.round(point.latitude / grid.cellLat), Math.round(point.longitude / grid.cellLon)];
+}
+
+/**
+ * Zone share for a live-zone vault, from the zone centre. Used at creation and
+ * migration. The share is never stored; to open the vault again the device
+ * must produce a real location fix in the zone (zoneSecretCandidates).
+ */
+export function deriveZoneShareForGrid(zone: ShadeZone, grid: ZoneGrid = zoneGridFor(zone)): Uint8Array {
+  const [row, col] = cellOf(zone, grid);
+  return cellSecret(row, col, grid);
+}
+
+/**
+ * Candidate zone shares for a live fix: its own cell first, then the eight
+ * neighbours. Callers should have passed the fix through the zone gate
+ * (provider, mock, age, accuracy) first. Wipe the returned arrays after use.
+ */
+export function zoneSecretCandidates(fix: { latitude: number; longitude: number }, grid: ZoneGrid): Uint8Array[] {
+  if (!validZoneGrid(grid)) throw new VaultError("Shade Zone is invalid.");
+  const [row, col] = cellOf(fix, grid);
+  const out = [cellSecret(row, col, grid)];
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr !== 0 || dc !== 0) out.push(cellSecret(row + dr, col + dc, grid));
+    }
+  }
+  return out;
+}
+
 async function derivePasswordKey(password: string, salt: Uint8Array, params: ScryptParams): Promise<Uint8Array> {
   return scryptAsync(password, salt, { N: params.N, r: params.r, p: params.p, dkLen: params.dkLen });
 }
@@ -236,7 +331,15 @@ export async function encryptVaultV2(
   if (!Number.isInteger(params.N) || params.N < minN || (params.N & (params.N - 1)) !== 0) {
     throw new VaultError("Unsupported scrypt N.");
   }
-  const { shares } = options;
+  let { shares } = options;
+  let zoneGrid: ZoneGrid | undefined;
+  let liveZoneShare: Uint8Array | undefined;
+  if (options.zone) {
+    if (shares.zone || shares.zoneCandidates) throw new VaultError("A key share is invalid.");
+    zoneGrid = zoneGridFor(options.zone);
+    liveZoneShare = deriveZoneShareForGrid(options.zone, zoneGrid);
+    shares = { ...shares, zone: liveZoneShare };
+  }
   const names: VaultShareName[] = ["password"];
   for (const name of ["passkey", "zone", "device"] as const) {
     if (checkShare(shares[name])) names.push(name);
@@ -244,11 +347,12 @@ export async function encryptVaultV2(
   if (names.includes("passkey") !== Boolean(options.secondFactor)) {
     throw new VaultError("A key share is invalid.");
   }
-  const payload: VaultPayloadV1 = {
+  const payload: VaultPayloadV2 = {
     version: 1,
     mnemonic: phrase,
     createdAt: (options.createdAt ?? new Date()).toISOString(),
     accountIndex: options.accountIndex ?? 0,
+    ...(options.zone ? { shadeZone: assertShadeZone(options.zone) } : {}),
   };
   const salt = randomBytes(SALT_LENGTH);
   const splitSalt = randomBytes(SALT_LENGTH);
@@ -256,7 +360,7 @@ export async function encryptVaultV2(
   const passwordKey = await derivePasswordKey(password, salt, params);
   let key: Uint8Array | undefined;
   try {
-    key = combineVaultShares(passwordKey, shares, names, splitSalt);
+    key = combineVaultShares(passwordKey, shares, names, splitSalt, zoneGrid);
     const plaintext = utf8ToBytes(JSON.stringify(payload));
     const ciphertext = gcm(key, nonce).encrypt(plaintext);
     wipeBytes(plaintext);
@@ -268,7 +372,10 @@ export async function encryptVaultV2(
       cipher: "aes-256-gcm",
       nonce: toB64(nonce),
       ciphertext: toB64(ciphertext),
-      keySplit: { version: 1, kdf: "hkdf-sha256", salt: toB64(splitSalt), shares: names },
+      keySplit: {
+        version: 1, kdf: "hkdf-sha256", salt: toB64(splitSalt), shares: names,
+        ...(zoneGrid ? { zoneGrid } : {}),
+      },
     };
     if (options.secondFactor) {
       vault.secondFactor = { ...options.secondFactor, hkdfSalt: vault.keySplit.salt };
@@ -277,6 +384,7 @@ export async function encryptVaultV2(
   } finally {
     wipeBytes(passwordKey);
     if (key) wipeBytes(key);
+    wipeBytes(liveZoneShare);
   }
 }
 
@@ -288,7 +396,7 @@ export async function decryptVaultV2(
   vault: EncryptedVaultV2,
   password: string,
   shares: VaultShares = {},
-): Promise<VaultPayloadV1> {
+): Promise<VaultPayloadV2> {
   if (typeof password !== "string" || password.length === 0) {
     throw new VaultError("Vault could not be opened.");
   }
@@ -301,8 +409,15 @@ export async function decryptVaultV2(
     }
     const names = vault.keySplit.shares;
     if (names.includes("passkey") && !shares.passkey) throw new VaultError(PASSKEY_REQUIRED);
+    const grid = vault.keySplit.zoneGrid;
+    const zoneOptions: (Uint8Array | undefined)[] = !names.includes("zone")
+      ? [undefined]
+      : grid && shares.zoneCandidates?.length
+        ? shares.zoneCandidates
+        : shares.zone ? [shares.zone] : [];
+    if (zoneOptions.length === 0) throw new Error("missing share");
     for (const name of names) {
-      if (name !== "password" && !shares[name]) throw new Error("missing share");
+      if (name !== "password" && name !== "zone" && !shares[name]) throw new Error("missing share");
     }
     const salt = fromB64(saltB64);
     const splitSalt = fromB64(vault.keySplit.salt);
@@ -312,9 +427,19 @@ export async function decryptVaultV2(
     const passwordKey = await derivePasswordKey(password, salt, params);
     let key: Uint8Array | undefined;
     try {
-      key = combineVaultShares(passwordKey, shares, names, splitSalt);
-      const plaintext = gcm(key, nonce).decrypt(ciphertext);
-      const parsed = JSON.parse(bytesToUtf8(plaintext)) as VaultPayloadV1;
+      let plaintext: Uint8Array | undefined;
+      for (const zoneShare of zoneOptions) {
+        key = combineVaultShares(passwordKey, { ...shares, ...(zoneShare ? { zone: zoneShare } : {}) }, names, splitSalt, grid);
+        try {
+          plaintext = gcm(key, nonce).decrypt(ciphertext);
+          break;
+        } catch {
+          wipeBytes(key);
+          key = undefined;
+        }
+      }
+      if (!plaintext) throw new Error("auth");
+      const parsed = JSON.parse(bytesToUtf8(plaintext)) as VaultPayloadV2;
       wipeBytes(plaintext);
       if (parsed.version !== 1 || typeof parsed.mnemonic !== "string") throw new Error("format");
       normalizeMnemonic(parsed.mnemonic);
@@ -335,7 +460,7 @@ export async function decryptVaultAny(
   vault: EncryptedVaultAny,
   password: string,
   shares: VaultShares = {},
-): Promise<VaultPayloadV1> {
+): Promise<VaultPayloadV2> {
   if (vault && vault.version === 2) return decryptVaultV2(vault, password, shares);
   return decryptVault(vault as EncryptedVaultV1, password, shares.passkey ? { secondFactorShare: shares.passkey } : {});
 }
@@ -356,19 +481,29 @@ export async function migrateVaultV1ToV2(
   vault: EncryptedVaultV1,
   password: string,
   shares: VaultShares,
-  options: { testOnlyKdf?: { N: number } } = {},
+  options: {
+    testOnlyKdf?: { N: number };
+    /**
+     * Move to a live-zone vault: the zone share comes from this zone's grid
+     * cell and the v1 zone record (key stored beside it) is dropped. Do not
+     * also pass shares.zone. Refused while a zone change is pending.
+     */
+    zone?: ShadeZone;
+  } = {},
 ): Promise<EncryptedVaultV2> {
+  if (options.zone && vault.pendingZoneChange) throw new VaultError("Finish or cancel the pending Shade Zone change first.");
   const payload = await decryptVault(vault, password, shares.passkey ? { secondFactorShare: shares.passkey } : {});
   const next = await encryptVaultV2(payload.mnemonic, password, {
     createdAt: new Date(payload.createdAt),
     accountIndex: payload.accountIndex,
     ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
     shares,
+    ...(options.zone ? { zone: options.zone } : {}),
     ...(vault.secondFactor
       ? { secondFactor: { version: 1 as const, kind: vault.secondFactor.kind, credentialId: vault.secondFactor.credentialId, prfSalt: vault.secondFactor.prfSalt } }
       : {}),
   });
-  if (vault.shadeZone) next.shadeZone = vault.shadeZone;
+  if (vault.shadeZone && !options.zone) next.shadeZone = vault.shadeZone;
   if (vault.pendingZoneChange) next.pendingZoneChange = vault.pendingZoneChange;
   return next;
 }

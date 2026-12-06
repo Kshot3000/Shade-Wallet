@@ -1,5 +1,5 @@
 import { registerPlugin } from "@capacitor/core";
-import { assertShadeZone, type ShadeZone } from "@shade-wallet/core";
+import { assertShadeZone, type GeoFix, type ShadeZone } from "@shade-wallet/core";
 import { scoreZone, type ZoneDecision, type ZoneEvidence } from "./score-zone.js";
 
 import { matchesWifiAnchor, type WifiAnchor, type WifiPlugin } from "./wifi-anchor.js";
@@ -44,4 +44,36 @@ export async function checkNativeZone(
   const gate = scoreZone(zone, evidence);
   if (!gate.allowed || !anchor || !await matchesWifiAnchor(anchor, wifi)) return gate;
   return scoreZone(zone, { ...evidence, wifiMatch: true });
+}
+
+/**
+ * Live-zone vaults store no zone centre, so unlock needs the raw fix. The fix
+ * still passes the same provider, mock, age and accuracy gates (checked against
+ * a zone centred on the fix with the vault's public radius). Whether the fix is
+ * really inside the zone is then decided by the vault key itself.
+ */
+export async function locateNativeFix(
+  radiusMeters: number,
+  location: LocationPlugin = nativeLocation,
+  anchor?: WifiAnchor,
+  wifi?: WifiPlugin,
+): Promise<{ decision: ZoneDecision; fix?: GeoFix }> {
+  let sample: LocationSample;
+  try {
+    sample = await location.currentFix();
+  } catch {
+    return { decision: { allowed: false, reason: "unavailable" } };
+  }
+  const { fix } = sample;
+  if (!fix) return { decision: { allowed: false, reason: "unavailable" } };
+  let zone: ShadeZone;
+  try {
+    zone = assertShadeZone({ latitude: fix.latitude, longitude: fix.longitude, radiusMeters });
+  } catch {
+    return { decision: { allowed: false, reason: "unavailable" } };
+  }
+  const decision = await checkNativeZone(zone, { currentFix: async () => sample }, anchor, wifi);
+  return decision.allowed
+    ? { decision, fix: { latitude: fix.latitude, longitude: fix.longitude, accuracyMeters: fix.accuracyMeters } }
+    : { decision };
 }

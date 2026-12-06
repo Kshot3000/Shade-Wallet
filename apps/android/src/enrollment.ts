@@ -1,5 +1,5 @@
 import {
-  encryptBaselineVault, generateWalletMnemonic, MIN_PASSWORD_LENGTH, normalizeMnemonic, wipeBytes,
+  encryptBaselineVaultV2, generateWalletMnemonic, MIN_PASSWORD_LENGTH, normalizeMnemonic, wipeBytes,
   type EncryptedVaultAny, type PrfProvider, type ShadeZone,
 } from "@shade-wallet/core";
 import { wrapDeviceShare, type DeviceShareEnvelope } from "./device-keystore.js";
@@ -32,14 +32,14 @@ type Dependencies = {
   capture: typeof captureNativeZone;
   check: typeof checkNativeZone;
   wrap: typeof wrapDeviceShare;
-  encrypt: typeof encryptBaselineVault;
+  encrypt: typeof encryptBaselineVaultV2;
 };
 
 const defaults: Dependencies = {
   capture: captureNativeZone,
   check: checkNativeZone,
   wrap: wrapDeviceShare,
-  encrypt: encryptBaselineVault,
+  encrypt: encryptBaselineVaultV2,
 };
 
 export function androidEnrollment(storage: EnrollmentStorage, prf: PrfProvider, impl = defaults) {
@@ -57,11 +57,14 @@ export function androidEnrollment(storage: EnrollmentStorage, prf: PrfProvider, 
       enrolling = true;
       try {
         const zone: ShadeZone = await impl.capture(request.radiusMeters);
-        const { vault, recoveryCode } = await impl.encrypt(mnemonic, request.password, { shadeZone: zone, prf });
         const walletId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+        // New wallets are vault v2: password + passkey + live zone + Keystore device share.
         const share = crypto.getRandomValues(new Uint8Array(32));
+        let vault: EncryptedVaultAny;
+        let recoveryCode: string;
         let deviceShare: DeviceShareEnvelope;
         try {
+          ({ vault, recoveryCode } = await impl.encrypt(mnemonic, request.password, { shadeZone: zone, prf, deviceShare: share }));
           deviceShare = await impl.wrap(walletId, share);
         } finally {
           wipeBytes(share);

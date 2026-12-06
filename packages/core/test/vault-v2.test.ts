@@ -19,6 +19,10 @@ import {
   attachShadeZone,
   readEncryptedShadeZone,
   decryptShadeZone,
+  encryptBaselineVaultV2,
+  hasLiveZone,
+  zoneGridFor,
+  zoneSecretCandidates,
 } from "../src/index.js";
 import { TEST_KDF, TEST_ONLY_MNEMONIC_24, TEST_PASSWORD } from "./helpers.js";
 
@@ -172,5 +176,109 @@ describe("device share slot", () => {
     const foreign = (await other.enroll()).share;
     await expect(decryptVaultV2(vault, TEST_PASSWORD, { device: foreign })).rejects.toThrow();
     await expect(decryptVaultV2(vault, TEST_PASSWORD, {})).rejects.toThrow();
+  });
+});
+
+describe("live zone (zone share from the location, no stored zone key)", () => {
+  const fix = (dLat = 0, dLon = 0) => ({ latitude: zone.latitude + dLat, longitude: zone.longitude + dLon });
+  const make = () => encryptVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, {
+    testOnlyKdf: TEST_KDF, zone, shares: { passkey: passkey() }, secondFactor: factor,
+  });
+  const open = (vault: Awaited<ReturnType<typeof make>>, at: { latitude: number; longitude: number }, extra = {}) =>
+    decryptVaultV2(vault, TEST_PASSWORD, { passkey: passkey(), zoneCandidates: zoneSecretCandidates(at, vault.keySplit.zoneGrid!), ...extra });
+
+  it("stores no zone record and no coordinates outside the ciphertext", async () => {
+    const vault = await make();
+    expect(vault.keySplit.shares).toEqual(["password", "passkey", "zone"]);
+    expect(hasLiveZone(vault)).toBe(true);
+    expect(vault.shadeZone).toBeUndefined();
+    expect(JSON.stringify(vault)).not.toMatch(/41\.87|87\.62|latitude/);
+    expect(baselineStatus(vault).complete).toBe(true);
+    expect(vault.keySplit.zoneGrid!.radiusMeters).toBe(100);
+  });
+
+  it("opens from fixes inside the zone (any edge) and returns the exact zone from the ciphertext", async () => {
+    const vault = await make();
+    for (const at of [fix(), fix(0.0009, 0), fix(-0.0009, 0), fix(0, 0.0012), fix(0, -0.0012)]) {
+      const payload = await open(vault, at);
+      expect(payload.mnemonic).toBe(TEST_ONLY_MNEMONIC_24);
+      expect(payload.shadeZone).toEqual(zone);
+    }
+  });
+
+  it("fails from a far location, with no zone share, and with a wrong password or passkey", async () => {
+    const vault = await make();
+    await expect(open(vault, fix(0.2, 0.2))).rejects.toThrow("Vault could not be opened.");
+    await expect(decryptVaultV2(vault, TEST_PASSWORD, { passkey: passkey() })).rejects.toThrow("Vault could not be opened.");
+    await expect(open(vault, fix(), { passkey: new Uint8Array(32) })).rejects.toThrow("Vault could not be opened.");
+    await expect(decryptVaultV2(vault, "wrong password!!", { passkey: passkey(), zoneCandidates: zoneSecretCandidates(fix(), vault.keySplit.zoneGrid!) }))
+      .rejects.toThrow("Vault could not be opened.");
+  });
+
+  it("fails if the grid or share list is tampered with", async () => {
+    const vault = await make();
+    const regrid = { ...vault, keySplit: { ...vault.keySplit, zoneGrid: { ...vault.keySplit.zoneGrid!, radiusMeters: 200 } } };
+    await expect(decryptVaultV2(regrid, TEST_PASSWORD, { passkey: passkey(), zoneCandidates: zoneSecretCandidates(fix(), regrid.keySplit.zoneGrid) }))
+      .rejects.toThrow();
+    const noZone = { ...vault, keySplit: { ...vault.keySplit, shares: ["password", "passkey"] as ("password" | "passkey")[] } };
+    await expect(decryptVaultV2(noZone, TEST_PASSWORD, { passkey: passkey() })).rejects.toThrow();
+    const bad = { ...vault, ciphertext: Buffer.from(Buffer.from(vault.ciphertext, "base64").map((b, i) => (i === 3 ? b ^ 1 : b))).toString("base64") };
+    await expect(open(bad, fix())).rejects.toThrow();
+  });
+
+  it("refuses shares.zone together with a live zone", async () => {
+    await expect(encryptVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, {
+      testOnlyKdf: TEST_KDF, zone, shares: { zone: deriveZoneSecret(zone) },
+    })).rejects.toThrow();
+  });
+
+  it("zone grid is public metadata only (cells at least as wide as the radius)", () => {
+    const g = zoneGridFor({ latitude: 60, longitude: 10, radiusMeters: 5000 });
+    expect(g.cellLat * 111_320).toBeGreaterThanOrEqual(5000);
+    expect(g.cellLon * 111_320 * Math.cos((60 * Math.PI) / 180)).toBeGreaterThanOrEqual(4990);
+  });
+
+  it("migrates v1 to a live-zone v2 vault, dropping the zone record whose key sat beside it", async () => {
+    const v1 = await attachShadeZone(
+      await encryptVault(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { testOnlyKdf: TEST_KDF }), zone);
+    expect(readEncryptedShadeZone(v1)).not.toBeNull();
+    const v2 = await migrateVaultV1ToV2(v1, TEST_PASSWORD, { device: new Uint8Array(32).fill(9) }, { testOnlyKdf: TEST_KDF, zone });
+    expect(v2.shadeZone).toBeUndefined();
+    expect(v2.keySplit.shares).toEqual(["password", "zone", "device"]);
+    const device = new Uint8Array(32).fill(9);
+    expect((await decryptVaultV2(v2, TEST_PASSWORD, { device, zoneCandidates: zoneSecretCandidates(fix(), v2.keySplit.zoneGrid!) })).mnemonic)
+      .toBe(TEST_ONLY_MNEMONIC_24);
+    // v1 still opens as before, and the legacy migration (record kept) still works.
+    expect((await decryptVaultAny(v1, TEST_PASSWORD)).mnemonic).toBe(TEST_ONLY_MNEMONIC_24);
+    const legacy = await migrateVaultV1ToV2(v1, TEST_PASSWORD, { zone: deriveZoneSecret(zone) }, { testOnlyKdf: TEST_KDF });
+    expect(readEncryptedShadeZone(legacy)).not.toBeNull();
+  });
+});
+
+describe("create as v2 (encryptBaselineVaultV2)", () => {
+  const prf = (share = passkey()) => ({
+    create: async () => ({ credentialId: new Uint8Array([1, 2, 3]), share: new Uint8Array(share) }),
+    evaluate: async () => new Uint8Array(share),
+  });
+
+  it("creates a v2 vault with passkey, live zone and device share, and the recovery code opens it", async () => {
+    const device = new Uint8Array(32).fill(9);
+    const { vault, recoveryCode } = await encryptBaselineVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, {
+      shadeZone: zone, prf: prf(), deviceShare: device,
+    }, { testOnlyKdf: TEST_KDF });
+    expect(vault.version).toBe(2);
+    expect(vault.keySplit.shares).toEqual(["password", "passkey", "zone", "device"]);
+    expect(baselineStatus(vault).complete).toBe(true);
+    expect(vault.shadeZone).toBeUndefined();
+    const shares = { passkey: decodeRecoveryCode(recoveryCode), device, zoneCandidates: zoneSecretCandidates(zone, vault.keySplit.zoneGrid!) };
+    expect((await decryptVaultAny(vault, TEST_PASSWORD, shares)).mnemonic).toBe(TEST_ONLY_MNEMONIC_24);
+    await expect(decryptVaultAny(vault, TEST_PASSWORD, { ...shares, device: new Uint8Array(32) })).rejects.toThrow();
+    await expect(decryptVaultAny(vault, TEST_PASSWORD, { passkey: shares.passkey, device })).rejects.toThrow();
+  });
+
+  it("refuses without a zone, without PRF, or with a short password", async () => {
+    await expect(encryptBaselineVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shadeZone: undefined, prf: prf() })).rejects.toThrow(/Shade Zone/);
+    await expect(encryptBaselineVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shadeZone: zone, prf: undefined })).rejects.toThrow(/PRF/);
+    await expect(encryptBaselineVaultV2(TEST_ONLY_MNEMONIC_24, "short", { shadeZone: zone, prf: prf() })).rejects.toThrow(/Password/);
   });
 });
