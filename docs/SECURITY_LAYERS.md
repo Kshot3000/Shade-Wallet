@@ -141,6 +141,8 @@ depend on that gate alone.
 
 ## Layered model (honest)
 
+Quantum exposure of every primitive and the real per-share strengths are mapped in [PQ-AUDIT.md](PQ-AUDIT.md).
+
 ### (a) What a wallet cannot fix
 
 Bitcoin, Cardano, and Midnight spend-authorization on today's ledgers
