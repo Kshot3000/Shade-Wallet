@@ -1,3 +1,4 @@
+import { androidInactivityLock, watchAndroidBackground } from "./phone-security.js";
 import { decryptShadeZone, isEncryptedVault, readEncryptedShadeZone } from "@shade-wallet/core";
 import { androidNfcAnchor } from "./nfc-anchor.js";
 import type { PrfProvider } from "@shade-wallet/core";
@@ -40,6 +41,7 @@ export function showUnlock(
   const passkey = factor.querySelector<HTMLButtonElement>("#use-passkey")!;
   const recoveryButton = factor.querySelector<HTMLButtonElement>("#use-recovery")!;
   let working = false;
+  const idle = androidInactivityLock(lock);
 
   function render(): void {
     heading.textContent = unlock.stage === "closed" ? "Wallet closed" : unlock.stage === "open" ? "Wallet unlocked" : "Shade Mode";
@@ -70,6 +72,10 @@ export function showUnlock(
     render();
     try {
       await action();
+      if (unlock.stage === "open") {
+        if (document.hidden) lock();
+        else idle.touch();
+      }
       if (unlock.stage !== "closed") status.textContent = success;
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : "The wallet stayed locked.";
@@ -104,6 +110,7 @@ export function showUnlock(
   });
 
   function lock(): void {
+    idle.stop();
     settings.close();
     unlock.lock();
     password.reset();
@@ -150,9 +157,14 @@ export function showUnlock(
   });
   document.querySelector("#lock-wallet")!.addEventListener("click", lock);
   window.setInterval(() => { if (!working && unlock.stage === "open") render(); }, 30_000);
+  function background(): void {
+    if (unlock.stage === "open" || (!working && unlock.stage !== "closed")) lock();
+  }
   window.addEventListener("pagehide", lock);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && unlock.stage === "open") lock();
-  });
+  watchAndroidBackground(background);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) background(); });
+  for (const event of ["pointerdown", "keydown"]) {
+    document.addEventListener(event, () => { if (unlock.stage === "open") idle.touch(); });
+  }
   lock();
 }

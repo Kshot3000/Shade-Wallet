@@ -93,6 +93,15 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Mobile network scope (Kshot, 2026-12-05).** Use Midnight only. BTC,
+  USDC and Cardano are Midnight token representations. Keep Android on
+  Midnight Preview testnet. Android does not need native Bitcoin or Cardano
+  adapters. Victor owns asset identifiers and core integration.
+
+- **SOL-SHADE-MOBILE-3** (`sol/shade-android-tamper-signals`) — claimed by Sol
+  on 2026-12-05. Android tamper and sensor hints for the core risk score.
+- **SOL-SHADE-MOBILE-2** (`sol/shade-android-phone-hardening`) — claimed by Sol
+  on 2026-12-05. Android screen protection, clipboard, auto-lock and send re-auth.
 - **SOL-SHADE-MOBILE-1** (`sol/shade-android-keystore-v2`) — claimed by Sol
   on 2026-12-05. Android native device share interface for vault v2.
   Victor owns vault format, migration and share composition in core.
