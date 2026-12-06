@@ -134,8 +134,14 @@ order, out-of-zone refusal, zone move banner + cancel, NFC tag scan.
 > `.gitignore` for release/. Workaround for winCodeSign symlink privilege
 > issue: extracted manually with `tar --exclude='darwin/*'` (macOS dylibs
 > never used on Windows). Gate: 245/245 unit, typecheck 0, build:extension 0,
-> dist:win 0. NOT working yet: real Windows launch + create+unlock flow
-> remain.
+> dist:win 0.
+>
+> **Hermes progress (2026-12-06, Windows launch):** VERIFIED — app launched
+> from `win-unpacked`, window "Shade Wallet" (384x631) rendered the extension
+> popup (AX tree: title + "Preview (testnet)" badge), 4 Electron processes
+> healthy, asar contains `dist/{main,preload,storage}.js` + `ui/popup.*`,
+> closed cleanly. Remaining for H3 sign-off: interactive create+unlock by
+> Kyle (create flow shows a recovery phrase — agent must never capture it).
 
 ### HERMES-SHADE-H4 — Local-model security review of packages/core (lower priority)
 
