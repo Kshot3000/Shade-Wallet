@@ -77,6 +77,12 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **HERMES-SHADE-H6** (`hermes/shade-h6-local-node`) — claimed by Hermes
+  on 2026-12-06T01:10Z. Windows desktop app runs its own Midnight node
+  stack (official midnight-local-dev Docker stack, `undeployed` profile)
+  per owner directive — no external APIs. Gating step: Docker Desktop
+  install on this machine (WSL2 present, Docker absent; install attempt
+  may need Kshot at the machine for UAC/reboot).
 - **HERMES-SHADE-H3** (`hermes/shade-h3-desktop`) — claimed by Hermes
   on 2026-12-06T00:56Z. Electron host adapter so the shared controller
   uses `window.shadeStorage` (with tests), NSIS installer build on

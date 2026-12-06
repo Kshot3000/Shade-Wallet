@@ -55,16 +55,33 @@ export type PreviewSyncConfig = {
  * and RPC (no account, no token), proof server on :6301, never :6300.
  */
 export type PreviewConfigOptions = {
+  connection?: "local-node";
   proofServerUrl?: string;
   skipLedgerV8DustHistory?: boolean;
 };
 
+function previewEndpoints(connection: PreviewConfigOptions["connection"]): PreparedEndpoints {
+  const preview = prepareEndpoints(DEFAULT_NETWORK_ID);
+  if (connection !== "local-node") return preview;
+  return {
+    ...preview,
+    nodeRpc: "http://127.0.0.1:9944",
+    nodeWs: "ws://127.0.0.1:9944",
+    indexerHttp: "http://127.0.0.1:8088/api/v4/graphql",
+    indexerWs: "ws://127.0.0.1:8088/api/v4/graphql/ws",
+  };
+}
+
 export function buildPreviewSyncConfig(
   options: PreviewConfigOptions = {},
 ): PreviewSyncConfig {
-  const endpoints = prepareEndpoints(DEFAULT_NETWORK_ID);
+  const endpoints = previewEndpoints(options.connection);
   if (endpoints.networkId !== "preview") {
     throw new NetworkError("Preview sync is only available on Preview (testnet).");
+  }
+  if (options.connection === "local-node" && options.proofServerUrl !== undefined
+    && options.proofServerUrl !== SHADE_LOCAL_PROOF_SERVER_URL) {
+    throw new NetworkError("Local-node mode requires Shade’s loopback proof server.");
   }
   const proof = resolveProofServerUrl(options.proofServerUrl ?? SHADE_LOCAL_PROOF_SERVER_URL);
   return {
@@ -128,9 +145,9 @@ type FetchLike = (url: string, init?: { method?: string; headers?: Record<string
  * RPC. No account, no token, no secrets.
  */
 export async function readPreviewChainHead(
-  options: { fetch?: FetchLike } = {},
+  options: Pick<PreviewConfigOptions, "connection"> & { fetch?: FetchLike } = {},
 ): Promise<PreviewChainHead> {
-  const endpoints = prepareEndpoints("preview");
+  const endpoints = previewEndpoints(options.connection);
   const fetchFn = options.fetch ?? globalThis.fetch;
   if (!fetchFn) {
     throw new NetworkError("fetch is not available to reach Preview (testnet).");
