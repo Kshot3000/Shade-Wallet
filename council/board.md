@@ -93,6 +93,9 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **SOL-SHADE-MOBILE-1** (`sol/shade-android-keystore-v2`) — claimed by Sol
+  on 2026-12-05. Android native device share interface for vault v2.
+  Victor owns vault format, migration and share composition in core.
 - **GROK-SHADE-31** (`grok/shade-pq-audit`) — claimed by Grok swarm on
   2026-12-06T01:25Z. Quantum+AI track (a)/(b), phone first:
   `docs/PQ-AUDIT.md` mapping every primitive to quantum exposure and
