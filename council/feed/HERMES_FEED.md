@@ -6,7 +6,12 @@ Owner directive (Kshot, 2026-12-06): "the windows app should function
 as its own midnight node i want no APIs needed to work." Windows
 desktop is the priority surface for this seat.
 
-### HERMES-SHADE-H6 — Windows desktop app runs its own Midnight node (no external APIs)
+### HERMES-SHADE-H12 — Windows desktop app runs its own Midnight node (no external APIs)
+
+(Note: Victor's PR #128 assigned H6–H11 while this packet was being
+filed; renamed H6 → H12 to avoid the ID collision. Kshot's directive
+spans the whole Windows track H3/H6–H9: the desktop must ultimately
+run against its own local node, not remote endpoints.)
 
 - Design: `apps/desktop` (Electron) embeds/manages the official local
   Midnight stack — node + indexer + proof server — via
