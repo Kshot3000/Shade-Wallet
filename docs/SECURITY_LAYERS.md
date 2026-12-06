@@ -232,15 +232,31 @@ claim that the wallet cannot be broken.
 - **Device share.** Android Keystore fills the slot through
   `createAndroidDeviceShareProvider`. A Windows equivalent can implement the
   same `DeviceShareProvider` interface (DPAPI/TPM via Electron safeStorage).
-- **Zone share.** Honest strength is ~10–22 bits (a place is guessable), and
-  the zone record's key is still stored beside its ciphertext, so today the
-  zone share does not slow an attacker with the vault file. The Zone remains
-  mainly an on-device policy gate. This is not the Shamir 2-of-3 scheme
-  described above: v2 is all-shares-required, so losing the passkey needs the
-  recovery code, and losing the device share (new phone) needs a recovery
-  path that is not built yet.
-- **Migration.** v1 vaults still open; `migrateVaultV1ToV2` runs at the next
-  unlock and keeps the zone record, pending zone change and passkey metadata.
+- **Zone share (live zone, Android and phone-core wallets).** Honest
+  strength is ~10–22 bits (a place is guessable). Any secret kept in the
+  vault file, sealed or not, would let an attacker with the file read the
+  cell offline, so a live-zone vault stores **no zone record and no zone
+  key**. It stores only a public grid (cell size and radius). The zone share
+  is derived from the grid cell of a **real location fix** at unlock (the
+  fix's cell and its eight neighbours are tried, since cells are at least as
+  wide as the radius). The exact zone sits only inside the AES-GCM
+  ciphertext. Effect: an attacker with the file must guess the password,
+  the 256-bit passkey share (and device share) **and** the place, so the
+  zone multiplies the guessing work by its ~10–22 bits and no more. It is
+  not a secret against someone who knows where the owner lives. Whether the
+  owner is really there is still a spoofable GPS policy gate. Old v2 vaults
+  from #143 keep the legacy zone record (key beside it) until they are
+  migrated again; wallets made by v1 or #143 migrate to live zone at the
+  next unlock on Android. Still open: moving the zone of a live-zone vault
+  needs a re-seal (refused for now), and v2 is all-shares-required (not
+  Shamir 2-of-3), so losing the passkey needs the recovery code and losing
+  the device share (new phone) needs a recovery path that is not built yet.
+- **New wallets are v2.** `encryptBaselineVaultV2` (core) and the Android
+  create flow make a v2 vault with password, PRF passkey, live zone and a
+  Keystore device share. The extension and desktop still create v1.
+- **Migration.** v1 vaults still open. On Android, `migrateVaultV1ToV2`
+  runs at the next unlock with `zone` set: it drops the v1 zone record,
+  keeps the passkey metadata, and refuses while a zone change is pending.
 
 ### Factor table
 

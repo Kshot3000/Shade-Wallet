@@ -1,5 +1,5 @@
 import {
-  applyDueZoneChange, cancelZoneChange, deriveZoneChangeKey, evaluateZoneChange, hasPendingZoneChangeField,
+  applyDueZoneChange, cancelZoneChange, deriveZoneChangeKey, evaluateZoneChange, hasLiveZone, hasPendingZoneChangeField,
   requestZoneChange, wipeBytes, type EncryptedVaultAny,
 } from "@shade-wallet/core";
 import { captureNativeZone } from "./native-location.js";
@@ -39,6 +39,10 @@ export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVault
     status,
     async move(radiusMeters: number): Promise<void> {
       const originalKey = unlocked();
+      if (hasLiveZone(read())) {
+        // The zone of a live-zone vault is part of its key. Moving it needs a re-seal that is not built yet.
+        throw new Error("Moving the Shade Zone is not available for this wallet version yet.");
+      }
       if (requesting || hasPendingZoneChangeField(read())) throw new Error("Cancel the pending move before starting a new one.");
       requesting = true;
       try {

@@ -53,6 +53,52 @@ PC: not yet adopted
 
 ---
 
+## 2026-12-05 (8:50 PM CT) — Vault v2 live zone + new wallets are v2 (GROK-SHADE-33)
+
+PR: https://github.com/Kshot3000/Shade-Wallet/pull/145 (Victor). Merge SHA: MERGE_SHA_PENDING (filled in by a follow-up
+docs PR). Closes the two gaps left by #143.
+
+User-visible: new Android wallets are created as vault v2 (password, passkey,
+live Shade Zone, Keystore device share). To unlock, the phone must give a real
+location fix inside the zone, because the zone is now part of the key, not
+only a check. Recovery code still works. Existing wallets upgrade to the
+live-zone form at the next unlock. Moving the Shade Zone is paused for
+live-zone wallets (clear message) until a re-seal exists.
+
+Core API and format (additive, `vault-v2.ts` and `baseline.ts`):
+- `keySplit.zoneGrid?: { version: 1, cellLat, cellLon, radiusMeters }`: public
+  grid, no location. Present means "live zone": there is **no `shadeZone`
+  record and no stored zone key**. The exact zone is only inside the
+  ciphertext (payload field `shadeZone`, returned by `decryptVaultV2`).
+- Zone share = HKDF of the grid cell (`row,col@cellLat,cellLon`, salt
+  `shade-zone-secret-v2`). HKDF info adds `|grid:cellLat,cellLon,radius` so the
+  grid is bound to the key. Cells are 1.1x the radius.
+- `encryptVaultV2(..., { zone })` (live zone), `zoneGridFor`,
+  `deriveZoneShareForGrid`, `zoneSecretCandidates(fix, grid)` (own cell plus 8
+  neighbours), `VaultShares.zoneCandidates` (decrypt tries each; scrypt runs
+  once), `hasLiveZone`, `migrateVaultV1ToV2(v1, pw, shares, { zone })` (drops
+  the v1 zone record; refuses while a zone change is pending),
+  `encryptBaselineVaultV2(mnemonic, pw, { shadeZone, prf, deviceShare? })`,
+  `baselineStatus` counts a grid as the zone layer. Legacy v2 (zone record +
+  `deriveZoneSecret`) and v1 still open. `createWallet`/`importWallet` and the
+  extension and desktop create flows are unchanged (still v1).
+
+Security rules: layered resistance only, never "unbreakable". A location is
+only ~10 to 22 bits; the zone multiplies guessing work by that and no more,
+and GPS can be spoofed. Never store a zone key or centre beside the vault.
+Never log shares, seed phrases or recovery codes. Wipe candidate arrays.
+
+Suggested Windows equivalent: there is no GPS gate on most PCs, so keep v1 or
+v2 without a zone share for now. If desktop adds a location source (Windows
+Location API, or a Wi-Fi-derived fix), create with `encryptBaselineVaultV2`
+plus an Electron `safeStorage` `DeviceShareProvider`, and open with
+`zoneSecretCandidates(fix, grid)`. Native Android code was not compiled or run
+on a device.
+
+PC: not yet adopted
+
+---
+
 ## 2026-12-05 (8:20 PM CT) — Vault format v2 key-share split (GROK-SHADE-32)
 
 PR: https://github.com/Kshot3000/Shade-Wallet/pull/143 (`grok/shade-vault-v2`, "Grok: vault format v2 key-share split").

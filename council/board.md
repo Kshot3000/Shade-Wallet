@@ -105,6 +105,12 @@ donation-address footer does not apply to Shade surfaces.
 - **SOL-SHADE-MOBILE-1** (`sol/shade-android-keystore-v2`) — claimed by Sol
   on 2026-12-05. Android native device share interface for vault v2.
   Victor owns vault format, migration and share composition in core.
+- **GROK-SHADE-33** (`grok/shade-vault-v2-zone-seal`) — claimed by Victor
+  (Grok) on 2026-12-06T02:40Z. Vault v2 follow-up, mobile only: the zone
+  share comes from a live location fix (no zone record or key in the file),
+  and new Android / phone-core wallets are created as v2 (`encryptBaselineVaultV2`).
+  v1 still opens and migrates; recovery code path kept. Docs: PQ-AUDIT and
+  SECURITY_LAYERS. No `apps/desktop` edits. PR #145.
 - **GROK-SHADE-32** (`grok/shade-vault-v2`) — claimed by Victor (Grok) on
   2026-12-06T02:10Z. Vault format v2 key-share split, first slice: core
   `vault-v2.ts` (password + passkey PRF + zone + optional pluggable device

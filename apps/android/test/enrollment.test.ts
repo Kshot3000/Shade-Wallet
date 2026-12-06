@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { baselineStatus, encryptBaselineVault, generateWalletMnemonic, PRF_REQUIRED_FOR_NEW_WALLET_MESSAGE } from "@shade-wallet/core";
+import { baselineStatus, encryptBaselineVaultV2, generateWalletMnemonic, isEncryptedVaultV2, hasLiveZone, PRF_REQUIRED_FOR_NEW_WALLET_MESSAGE } from "@shade-wallet/core";
 import { androidPrfProvider } from "../src/credential-manager.js";
 import { androidEnrollment, type AndroidWalletRecord } from "../src/enrollment.js";
 
@@ -20,8 +20,8 @@ function fixture(prf = androidPrfProvider("shade.example", {
   const wrap = vi.fn(async () => ({ version: 1 as const, iv: "test-iv", ciphertext: "test-ciphertext" }));
   const capture = vi.fn(async () => zone);
   const check = vi.fn(async () => ({ allowed: true as const, confidence: "weak" as const, developerOptionsEnabled: false }));
-  const encrypt: typeof encryptBaselineVault = (phrase, password, input) =>
-    encryptBaselineVault(phrase, password, input, { testOnlyKdf: { N: 1024 } });
+  const encrypt: typeof encryptBaselineVaultV2 = (phrase, password, input) =>
+    encryptBaselineVaultV2(phrase, password, input, { testOnlyKdf: { N: 1024 } });
   return { storage, wrap, capture, check, enrollment: androidEnrollment(storage, prf, { capture, check, wrap, encrypt }) };
 }
 
@@ -32,6 +32,12 @@ describe("Android enrollment", () => {
     const record = storage.create.mock.calls[0][0];
     expect(record.network).toBe("preview");
     expect(baselineStatus(record.vault).complete).toBe(true);
+    // New wallets are vault v2 with a live zone, a passkey and a device share, and no zone record.
+    expect(isEncryptedVaultV2(record.vault)).toBe(true);
+    expect(hasLiveZone(record.vault)).toBe(true);
+    expect((record.vault as { keySplit: { shares: string[] } }).keySplit.shares).toEqual(["password", "passkey", "zone", "device"]);
+    expect("shadeZone" in record.vault).toBe(false);
+    expect(JSON.stringify(record.vault).includes("latitude")).toBe(false);
     expect(wrap).toHaveBeenCalledOnce();
     const recovery = enrollment.takeRecoveryCode();
     expect(Boolean(recovery)).toBe(true);

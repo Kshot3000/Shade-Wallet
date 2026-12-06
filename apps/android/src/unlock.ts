@@ -1,9 +1,11 @@
 import {
-  baselineStatus, decodeRecoveryCode, decryptShadeZone, decryptVaultAny, deriveZoneSecret,
+  baselineStatus, decodeRecoveryCode, decryptShadeZone, decryptVaultAny, deriveZoneSecret, hasLiveZone,
   evaluatePrfShare, migrateVaultV1ToV2, needsVaultMigration, readEncryptedShadeZone, requiredVaultShares,
-  wipeBytes, type DeviceShareProvider, type EncryptedVaultV2, type PrfProvider, type ShadeZone, type VaultShares,
+  wipeBytes, zoneSecretCandidates, type DeviceShareProvider, type EncryptedVaultV2, type GeoFix, type PrfProvider,
+  type ShadeZone, type VaultShares,
 } from "@shade-wallet/core";
-import { checkNativeZone } from "./native-location.js";
+import { checkNativeZone, locateNativeFix } from "./native-location.js";
+import type { ZoneDecision } from "./score-zone.js";
 import type { AndroidWalletRecord } from "./enrollment.js";
 
 export type UnlockStage = "closed" | "password" | "second-factor" | "open";
@@ -13,6 +15,8 @@ export type AndroidUnlockOptions = {
   device?: Pick<DeviceShareProvider, "read">;
   /** Called with the migrated v2 vault after a successful unlock so the caller can persist it. */
   onVaultUpgraded?: (vault: EncryptedVaultV2) => void;
+  /** Live-zone vaults (no zone record): returns a gated raw fix. Defaults to the native location plugin. */
+  locate?: (radiusMeters: number) => Promise<{ decision: ZoneDecision; fix?: GeoFix }>;
   /** Tests only. */
   testOnlyKdf?: { N: number };
 };
@@ -29,14 +33,28 @@ export function androidUnlock(
   let busy = false;
   let generation = 0;
 
-  async function requireZone(): Promise<ShadeZone> {
-    const zone = readEncryptedShadeZone(record.vault);
-    if (!zone || !baselineStatus(record.vault).complete) {
+  let openedZone: ShadeZone | undefined;
+  const locate = options.locate ?? locateNativeFix;
+
+  async function requireZone(): Promise<{ zone?: ShadeZone; fix?: GeoFix }> {
+    if (!baselineStatus(record.vault).complete) {
       throw new Error("This wallet is missing a required Shade baseline layer.");
     }
+    if (hasLiveZone(record.vault)) {
+      // Live-zone vault: there is no stored centre. The vault key must match the cell of a real fix.
+      const located = await locate(record.vault.keySplit.zoneGrid.radiusMeters);
+      if (located.decision.allowed && located.fix) return { fix: located.fix };
+      refuse(located.decision.allowed ? { allowed: false, reason: "unavailable" } : located.decision);
+    }
+    const zone = readEncryptedShadeZone(record.vault);
+    if (!zone) throw new Error("This wallet is missing a required Shade baseline layer.");
     const shadeZone = await decryptShadeZone(zone);
     const decision = await check(shadeZone);
-    if (decision.allowed) return shadeZone;
+    if (decision.allowed) return { zone: shadeZone };
+    return refuse(decision);
+  }
+
+  function refuse(decision: Extract<ZoneDecision, { allowed: false }>): never {
     switch (decision.reason) {
       case "mock-location":
         throw new Error("Mock location detected. The wallet stays locked.");
@@ -51,10 +69,13 @@ export function androidUnlock(
     generation++;
     stage = "closed";
     password = undefined;
+    openedZone = undefined;
   }
 
   return {
     get stage(): UnlockStage { return stage; },
+    /** Exact Shade Zone, available only while the wallet is open (live-zone vaults keep it inside the ciphertext). */
+    get zone(): ShadeZone | undefined { return stage === "open" ? openedZone : undefined; },
     lock,
     async checkLocation(): Promise<void> {
       if (busy || stage !== "closed") throw new Error("The wallet cannot check location right now.");
@@ -81,8 +102,9 @@ export function androidUnlock(
       let share: Uint8Array | undefined;
       let zoneSecret: Uint8Array | undefined;
       let deviceShare: Uint8Array | undefined;
+      let candidates: Uint8Array[] | undefined;
       try {
-        const zone = await requireZone();
+        const { zone, fix } = await requireZone();
         if (ticket !== generation) return;
         share = recoveryCode === undefined
           ? await evaluatePrfShare(record.vault, prf)
@@ -90,9 +112,14 @@ export function androidUnlock(
         if (ticket !== generation) return;
         const shares: VaultShares = { passkey: share };
         const needs = requiredVaultShares(record.vault);
-        if (needs.includes("zone") || (options.device && needsVaultMigration(record.vault))) {
-          zoneSecret = deriveZoneSecret(zone);
-          shares.zone = zoneSecret;
+        if (needs.includes("zone")) {
+          if (hasLiveZone(record.vault) && fix) {
+            candidates = zoneSecretCandidates(fix, record.vault.keySplit.zoneGrid);
+            shares.zoneCandidates = candidates;
+          } else if (zone) {
+            zoneSecret = deriveZoneSecret(zone);
+            shares.zone = zoneSecret;
+          }
         }
         if (options.device && (needs.includes("device") || needsVaultMigration(record.vault))) {
           deviceShare = await options.device.read(record.deviceShare);
@@ -105,9 +132,11 @@ export function androidUnlock(
           submittedPassword,
           needsVaultMigration(record.vault) ? { passkey: share } : shares,
         );
-        if (options.device && options.onVaultUpgraded && needsVaultMigration(record.vault)) {
+        if (options.device && options.onVaultUpgraded && needsVaultMigration(record.vault) && zone) {
           try {
+            // Upgrade to a live-zone v2 vault: the v1 zone record (key stored beside it) is dropped.
             const upgraded = await migrateVaultV1ToV2(record.vault, submittedPassword, shares, {
+              zone,
               ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
             });
             if (ticket === generation) options.onVaultUpgraded(upgraded);
@@ -117,6 +146,7 @@ export function androidUnlock(
         }
         await requireZone();
         if (ticket === generation) {
+          openedZone = payload.shadeZone ?? zone;
           onUnlocked(payload.mnemonic);
           stage = "open";
         }
@@ -126,6 +156,7 @@ export function androidUnlock(
       } finally {
         wipeBytes(share);
         wipeBytes(zoneSecret);
+        candidates?.forEach(wipeBytes);
         wipeBytes(deviceShare);
         busy = false;
       }

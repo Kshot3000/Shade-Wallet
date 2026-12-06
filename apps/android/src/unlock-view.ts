@@ -139,6 +139,7 @@ export function showUnlock(
   });
   async function currentZone() {
     if (unlock.stage !== "open") throw new Error("Unlock your wallet first.");
+    if (unlock.zone) return unlock.zone;
     const zone = readEncryptedShadeZone(record.vault);
     if (!zone) throw new Error("This wallet is missing a Shade Zone.");
     return decryptShadeZone(zone);
