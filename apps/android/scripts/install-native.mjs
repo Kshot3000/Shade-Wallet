@@ -6,11 +6,14 @@ const manifest = new URL("AndroidManifest.xml", main);
 const activitySource = `package dev.kshot.shade;
 
 import android.os.Bundle;
+import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
 public final class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        registerPlugin(ShadePhoneSecurityPlugin.class);
         registerPlugin(ShadeLocationPlugin.class);
         registerPlugin(ShadeWifiPlugin.class);
         registerPlugin(ShadeKeystorePlugin.class);
@@ -40,3 +43,4 @@ if (!build.includes("androidx.credentials:credentials:")) {
 }
 await writeFile(gradle, build);
 await copyFile(new URL("../native/ShadePasskeysPlugin.java", import.meta.url), new URL("ShadePasskeysPlugin.java", activity));await copyFile(new URL("../native/ShadeNfcPlugin.java", import.meta.url), new URL("ShadeNfcPlugin.java", activity));
+await copyFile(new URL("../native/ShadePhoneSecurityPlugin.java", import.meta.url), new URL("ShadePhoneSecurityPlugin.java", activity));

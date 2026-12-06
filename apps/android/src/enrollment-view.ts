@@ -1,3 +1,4 @@
+import { watchAndroidBackground } from "./phone-security.js";
 import { Capacitor } from "@capacitor/core";
 import { androidPrfProvider } from "./credential-manager.js";
 import { androidEnrollment, type EnrollmentStorage } from "./enrollment.js";
@@ -61,6 +62,7 @@ function configure(): void {
       status.textContent = "Your Preview testnet wallet is enrolled and locked.";
       recoveryOutput.textContent = enrollment.takeRecoveryCode() ?? "";
       recoveryPanel.hidden = false;
+      if (document.hidden) hideRecovery();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : "Wallet enrollment failed.";
     } finally {
@@ -74,8 +76,20 @@ document.querySelector("#dismiss-recovery")!.addEventListener("click", () => {
   recoveryPanel.hidden = true;
   configure();
 });
+function hideRecovery(): void {
+  if (recoveryPanel.hidden) return;
+  recoveryOutput.textContent = "";
+  recoveryPanel.hidden = true;
+  configure();
+}
 addEventListener("pagehide", () => {
   recoveryOutput.textContent = "";
   recoveryPanel.hidden = true;
 });
+watchAndroidBackground(hideRecovery);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hideRecovery();
+});
+recoveryPanel.addEventListener("copy", event => event.preventDefault());
+recoveryPanel.addEventListener("cut", event => event.preventDefault());
 configure();

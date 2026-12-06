@@ -103,6 +103,21 @@ A Zone move clears the old anchor. This is static NFC tag identification.
 Tags can be cloned or relayed, and this slice does not implement BLE or
 challenge-response.
 
+## Phone protections
+
+The Android activity applies FLAG_SECURE to the whole wallet. The open session
+locks when backgrounded and after five minutes without pointer or keyboard
+activity. The one-time recovery display clears when the app is hidden.
+
+Future wallet copy actions can use the expiring clipboard bridge. It marks
+the entry sensitive and attempts to clear only its own copy after 45 seconds.
+Android can deny access to the background clipboard. The bridge retries on
+resume if that happens. The recovery display does not support clipboard copy.
+
+The Send UI is pending. Its final submit handler must call
+withAndroidSendBiometric after showing the human-readable confirmation. The
+native bridge requires Android 11 or newer and a strong biometric each time.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in
