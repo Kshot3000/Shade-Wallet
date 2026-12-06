@@ -11,6 +11,8 @@ import {
   SHADE_ZONE_MIN_RADIUS_M,
   SHADE_ZONE_CHANGE_DELAY_MS,
   SHADE_ZONE_SPOOF_NOTICE,
+  PRF_REQUIRED_FOR_NEW_WALLET_MESSAGE,
+  SHADE_ZONE_REQUIRED_MESSAGE,
   type GeoFix,
   type PreviewActivityEntry,
   type PreviewChainHead,
@@ -20,7 +22,8 @@ import {
 import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
 import { copyAddress, qrDataUrl } from "./qr.js";
 import { ChromeWalletStore } from "../storage.js";
-import { browserPrfProvider } from "../webauthn-prf.js";
+import { browserPrfProvider, browserPrfSupport } from "../webauthn-prf.js";
+import { geoGateOf, readBrowserFix } from "../geo.js";
 
 const AUTO_LOCK_CHECK_MS = 1_000;
 
@@ -49,26 +52,29 @@ function field(id: string): string {
 let setupFix: GeoFix | null = null;
 let autoZoneCheckStarted = false;
 
-function zoneSetupMarkup(): string {
+/**
+ * Required baseline at create and import (white paper v0.2): a Shade Zone,
+ * the password, and a passkey with the WebAuthn PRF extension. No opt-out,
+ * no Basic/Standard tier, no TOTP fallback.
+ */
+function baselineSetupMarkup(): string {
   return `
-        <label class="check" for="opt-shade-zone">
-          <input id="opt-shade-zone" type="checkbox" />
-          Protect this wallet with a Shade Zone (opt-in, Preview testnet)
-        </label>
-        <div id="shade-zone-setup" hidden>
-          <p class="note">Your Shade Zone is a spot plus a radius. Shade will not open this wallet unless the device is inside it. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)} Minimum radius ${SHADE_ZONE_MIN_RADIUS_M} m, default ${SHADE_ZONE_DEFAULT_RADIUS_M} m.</p>
+        <h2>Shade Zone (required)</h2>
+        <div id="shade-zone-setup">
+          <p class="note">Every Shade wallet has a Shade Zone: a spot plus a radius. Shade will not open this wallet unless the device is inside it. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)} Minimum radius ${SHADE_ZONE_MIN_RADIUS_M} m, default ${SHADE_ZONE_DEFAULT_RADIUS_M} m.</p>
           <label for="shade-zone-radius">Radius (meters)</label>
           <input id="shade-zone-radius" type="number" min="${SHADE_ZONE_MIN_RADIUS_M}" value="${SHADE_ZONE_DEFAULT_RADIUS_M}" />
           <button id="use-location" class="secondary" type="button">Use my current location</button>
           <p id="zone-fix-status" class="note"></p>
-        </div>`;
+        </div>
+        <h2>Passkey (required)</h2>
+        <p id="passkey-requirement" class="note">Every Shade wallet also needs a passkey that supports the WebAuthn PRF extension. The passkey adds real key material to your password. Your browser will ask for it when you continue. A device without passkey PRF support cannot create a Shade wallet. There is no TOTP or password-only option.</p>
+        <p id="prf-unsupported" class="note" role="alert" hidden>${escapeHtml(PRF_REQUIRED_FOR_NEW_WALLET_MESSAGE)}</p>`;
 }
 
-function readOptionalShadeZone(): ShadeZone | undefined {
-  const opted = (document.getElementById("opt-shade-zone") as HTMLInputElement | null)?.checked;
-  if (!opted) return undefined;
+function readRequiredShadeZone(): ShadeZone {
   if (!setupFix) {
-    throw new Error("Use your current location to set the Shade Zone, or turn the option off.");
+    throw new Error(SHADE_ZONE_REQUIRED_MESSAGE);
   }
   const raw = Number((document.getElementById("shade-zone-radius") as HTMLInputElement).value);
   return {
@@ -78,30 +84,14 @@ function readOptionalShadeZone(): ShadeZone | undefined {
   };
 }
 
-function readBrowserFix(): Promise<GeoFix> {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) {
-      const err = new Error("unavailable") as Error & { gate: "unavailable" };
-      err.gate = "unavailable";
-      reject(err);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracyMeters: typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : null,
-        });
-      },
-      (err) => {
-        const gate = err.code === err.PERMISSION_DENIED ? "permission-denied" : "unavailable";
-        const wrapped = new Error(gate) as Error & { gate: "permission-denied" | "unavailable" };
-        wrapped.gate = gate;
-        reject(wrapped);
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 15_000 },
-    );
+/** If the browser plainly reports no PRF support, say so and disable create/import. */
+function checkPrfSupport(buttonId: "do-create" | "do-import"): void {
+  void browserPrfSupport().then((support) => {
+    if (support !== "unsupported") return;
+    const note = document.getElementById("prf-unsupported");
+    const button = document.getElementById(buttonId) as HTMLButtonElement | null;
+    if (note) note.hidden = false;
+    if (button) button.disabled = true;
   });
 }
 
@@ -113,7 +103,7 @@ async function confirmShadeZone(): Promise<void> {
       throw new Error(result.message);
     }
   } catch (err) {
-    const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
+    const gate = geoGateOf(err);
     if (gate) {
       const result = wallet.failShadeZone(gate);
       render(); // show the gate's reason on the Shade Zone screen, not only in the error line
@@ -145,6 +135,7 @@ function renderScreen(screen: PopupScreen): string {
         <div class="shade-welcome-copy">
           <h2>Get started</h2>
           <p class="note">Midnight, made simple. Create a new testnet wallet, or import a 24-word phrase. Do not use a seed that holds real funds.</p>
+          <p class="note">Every Shade wallet needs a Shade Zone, a password and a passkey with WebAuthn PRF support.</p>
         </div>
         <div class="shade-welcome-actions">
           <button id="go-create" type="button">Create wallet</button>
@@ -160,10 +151,13 @@ function renderScreen(screen: PopupScreen): string {
         <input id="password" type="password" autocomplete="new-password" />
         <label for="password2">Confirm password</label>
         <input id="password2" type="password" autocomplete="new-password" />
-        ${zoneSetupMarkup()}
-        <button id="do-create" type="button">Create testnet wallet</button>
+        ${baselineSetupMarkup()}
+        <button id="do-create" type="button">Create testnet wallet with passkey</button>
         <button id="back-welcome" class="secondary" type="button">Back</button>
       </div>`;
+  }
+  if (screen === "show-recovery") {
+    return recoveryCodeMarkup(snap.pendingRecoveryCode ?? "");
   }
   if (screen === "show-backup") {
     return `
@@ -191,8 +185,8 @@ function renderScreen(screen: PopupScreen): string {
         <textarea id="import-phrase" spellcheck="false"></textarea>
         <label for="password">Password (at least 8 characters)</label>
         <input id="password" type="password" autocomplete="new-password" />
-        ${zoneSetupMarkup()}
-        <button id="do-import" type="button">Import</button>
+        ${baselineSetupMarkup()}
+        <button id="do-import" type="button">Import with passkey</button>
         <button id="back-welcome" class="secondary" type="button">Back</button>
       </div>`;
   }
@@ -212,10 +206,12 @@ function renderScreen(screen: PopupScreen): string {
     const mode = snap.hasShadeZone && snap.shadeMode
       ? `<p class="note">${escapeHtml(snap.shadeZoneGate?.message ?? "Shade Mode — you are inside your Shade Zone.")}</p>`
       : "";
+    const missing = renderMissingBaseline(snap);
     return `
       <div class="stack">
         <h2>Unlock</h2>
         ${mode}
+        ${missing}
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" />
         ${snap.hasSecondFactor ? `
@@ -304,18 +300,13 @@ function renderScreen(screen: PopupScreen): string {
       </div>`;
   }
   if (snap.pendingRecoveryCode) {
-    return `
-      <div class="stack">
-        <h2>Save your recovery code</h2>
-        <p class="note">Shown once. This is an offline backup share for passkey 2FA. Store it offline. Shade does not keep a copy. If you close this popup now, you will need the passkey to unlock.</p>
-        <pre class="mnemonic">${escapeHtml(snap.pendingRecoveryCode)}</pre>
-        <button id="confirm-recovery" type="button">I have saved the recovery code</button>
-      </div>`;
+    return recoveryCodeMarkup(snap.pendingRecoveryCode);
   }
   const a = snap.addresses;
   return `
     <div class="stack" data-shade-enter>
       ${renderZoneChangeBanner(snap)}
+      ${renderMissingBaseline(snap)}
       <div class="shade-section-head">
         <h2>Balances</h2>
         <button id="do-sync" type="button"${snap.syncing ? " disabled" : ""}>${snap.syncing ? "Syncing…" : "Sync Preview balances"}</button>
@@ -340,7 +331,7 @@ function renderScreen(screen: PopupScreen): string {
       <h2>Passkey 2FA</h2>
       ${snap.hasSecondFactor
         ? `<p class="note">Passkey 2FA is on. Opening this wallet needs the password and the passkey (or your recovery code). Shade does not offer TOTP.</p>`
-        : `<p class="note">Optional. A WebAuthn passkey with the PRF extension becomes real key material, combined with your password. If your authenticator does not support PRF, Shade will refuse to enable 2FA and will not offer TOTP.</p>
+        : `<p class="note">This older wallet has no passkey yet. New Shade wallets require one. A WebAuthn passkey with the PRF extension becomes real key material, combined with your password. If your authenticator does not support PRF, Shade will refuse and will not offer TOTP.</p>
       <label for="enable-passkey-password">Password (required to re-encrypt)</label>
       <input id="enable-passkey-password" type="password" autocomplete="current-password" />
       <button id="enable-passkey" class="secondary" type="button">Enable passkey 2FA</button>`}
@@ -348,6 +339,23 @@ function renderScreen(screen: PopupScreen): string {
     </div>`;
 }
 
+
+function recoveryCodeMarkup(code: string): string {
+  return `
+      <div class="stack">
+        <h2>Save your recovery code</h2>
+        <p class="note">Shown once. This is an offline backup share for your passkey: with your password (inside your Shade Zone) it opens the wallet if the passkey is lost. Store it offline. Shade does not keep a copy. If you close this popup now, you will need the passkey to unlock.</p>
+        <pre class="mnemonic">${escapeHtml(code)}</pre>
+        <button id="confirm-recovery" type="button">I have saved the recovery code</button>
+      </div>`;
+}
+
+/** Older wallets made before the baseline was required still open; say what they lack. */
+function renderMissingBaseline(snap: ShellSnapshot): string {
+  if (snap.missingBaseline.length === 0) return "";
+  const names = snap.missingBaseline.map((layer) => (layer === "shade-zone" ? "a Shade Zone" : "a passkey")).join(" or ");
+  return `<p id="baseline-missing" class="note" role="status">This wallet was made before every Shade wallet needed a Shade Zone, a password and a passkey. It does not have ${names} yet. It still opens as before so you are not locked out; a step to add the missing layers is coming.</p>`;
+}
 
 function formatZoneTime(ms: number): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -380,10 +388,9 @@ function renderZoneSection(snap: ShellSnapshot): string {
     ? `<p class="note">A change is already pending. Cancel it above to start a different one.</p>`
     : `<label for="zone-change-radius">New radius (meters)</label>
       <input id="zone-change-radius" type="number" min="${SHADE_ZONE_MIN_RADIUS_M}" value="${SHADE_ZONE_DEFAULT_RADIUS_M}" />
-      <button id="start-zone-change" class="secondary" type="button">Move zone to my current location</button>
-      <button id="start-zone-remove" class="secondary" type="button">Remove zone</button>`;
+      <button id="start-zone-change" class="secondary" type="button">Move zone to my current location</button>`;
   return `<h2>Shade Zone</h2>
-      <p class="note">Changing or removing your zone takes ${hours} hours to take effect, and you can cancel during that time. This slows down someone who gets into an unlocked wallet; it does not stop an attacker who has your password, passkey and location and simply waits. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)}</p>
+      <p class="note">Your Shade Zone is part of the required baseline: you can move it, but not remove it. Moving it takes ${hours} hours to take effect, and you can cancel during that time. This slows down someone who gets into an unlocked wallet; it does not stop an attacker who has your password, passkey and location and simply waits. ${escapeHtml(SHADE_ZONE_SPOOF_NOTICE)}</p>
       ${actions}`;
 }
 
@@ -585,15 +592,19 @@ function bind(screen: PopupScreen): void {
   const on = (id: string, handler: () => void) => {
     document.getElementById(id)?.addEventListener("click", handler);
   };
+  if (screen === "create-password") checkPrfSupport("do-create");
+  if (screen === "import") checkPrfSupport("do-import");
   on("go-create", () => {
     overrideScreen = "create-password";
     showError("");
+    setupFix = null;
     screens.innerHTML = renderScreen("create-password");
     bind("create-password");
   });
   on("go-import", () => {
     overrideScreen = "import";
     showError("");
+    setupFix = null;
     screens.innerHTML = renderScreen("import");
     bind("import");
   });
@@ -607,8 +618,8 @@ function bind(screen: PopupScreen): void {
       if (password !== field("password2")) {
         throw new Error("Passwords do not match.");
       }
-      const shadeZone = readOptionalShadeZone();
-      await wallet.create(password, shadeZone ? { shadeZone } : {});
+      const shadeZone = readRequiredShadeZone();
+      await wallet.create(password, { shadeZone, prf: browserPrfProvider });
       setupFix = null;
       overrideScreen = null;
     }),
@@ -624,8 +635,8 @@ function bind(screen: PopupScreen): void {
   on("do-confirm", () => void run(async () => wallet.confirmBackup(field("confirm-phrase"))));
   on("do-import", () =>
     void run(async () => {
-      const shadeZone = readOptionalShadeZone();
-      await wallet.importFromMnemonic(field("import-phrase"), field("password"), shadeZone ? { shadeZone } : {});
+      const shadeZone = readRequiredShadeZone();
+      await wallet.importFromMnemonic(field("import-phrase"), field("password"), { shadeZone, prf: browserPrfProvider });
       setupFix = null;
       overrideScreen = null;
     }),
@@ -654,17 +665,9 @@ function bind(screen: PopupScreen): void {
       await wallet.requestZoneChange({ latitude: fix.latitude, longitude: fix.longitude, radiusMeters });
     }),
   );
-  on("start-zone-remove", () => void run(async () => void (await wallet.requestZoneChange(null))));
   on("check-shade-zone", () => void run(async () => confirmShadeZone()));
-  const opt = document.getElementById("opt-shade-zone") as HTMLInputElement | null;
-  const setup = document.getElementById("shade-zone-setup");
-  opt?.addEventListener("change", () => {
-    if (setup) setup.hidden = !opt.checked;
-    if (!opt.checked) setupFix = null;
-  });
   // Not via run(): run() re-renders the form, which would wipe the typed
-  // password, the opt-in checkbox and the captured-position status, and the
-  // zone would silently not be enabled (found by the real-browser e2e).
+  // password and the captured-position status (found by the real-browser e2e).
   on("use-location", () =>
     void (async () => {
       showError("");
@@ -677,7 +680,7 @@ function bind(screen: PopupScreen): void {
           status.textContent = `Current position captured (${accuracy}). Coordinates are stored encrypted on this device only, never sent anywhere. ${SHADE_ZONE_SPOOF_NOTICE}`;
         }
       } catch (err) {
-        const gate = err && typeof err === "object" && "gate" in err ? (err as { gate: "permission-denied" | "unavailable" }).gate : null;
+        const gate = geoGateOf(err);
         showError(gate ? shadeZoneGateMessage(gate) : err instanceof Error ? err.message : "Could not read your location.");
       }
     })(),

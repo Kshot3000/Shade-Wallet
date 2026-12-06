@@ -1,5 +1,6 @@
 /**
- * Real-browser e2e: Shade Zone gate + passkey PRF 2FA in the PACKED extension
+ * Real-browser e2e: required baseline (Shade Zone + password + passkey PRF)
+ * at create, the Shade Zone gate, and passkey PRF 2FA in the PACKED extension
  * (apps/extension/dist) under headless Chromium (--headless=new).
  *
  * - Geolocation: Playwright emulation (inside / outside / near the edge) and
@@ -23,6 +24,7 @@ import {
   ZONE_CENTER,
   addPrfAuthenticator,
   launch,
+  readExtensionStorage,
   removeAuthenticator,
   type Harness,
   type VirtualAuthenticator,
@@ -97,15 +99,55 @@ describe("packed extension in a real browser", () => {
     expect(worker).not.toMatch(/\.wasm|WebAssembly/);
   });
 
-  test("create a wallet with a Shade Zone at the emulated location", async () => {
-    await h.setLocation(ZONE_CENTER);
+  test("the create screen requires a Shade Zone and a PRF passkey, with no opt-out", async () => {
     await page.locator("#go-create").click();
+    await page.locator("#do-create").waitFor(WAIT);
+    await gone(page.locator("#opt-shade-zone")); // no opt-in checkbox: the zone is required
+    expect(await page.locator("#shade-zone-setup").isVisible()).toBe(true);
+    const passkeyNote = await page.locator("#passkey-requirement").innerText();
+    expect(passkeyNote).toMatch(/cannot create a Shade wallet/);
+    expect(passkeyNote).toMatch(/no TOTP or password-only option/);
+    // This Chromium supports PRF, so the plain "unsupported" notice stays hidden.
+    expect(await page.locator("#prf-unsupported").isVisible()).toBe(false);
+    expect(await page.locator("#do-create").isEnabled()).toBe(true);
+  });
+
+  test("create without setting the Shade Zone is refused and stores nothing", async () => {
     await page.locator("#password").fill(PASSWORD);
     await page.locator("#password2").fill(PASSWORD);
-    await page.locator("#opt-shade-zone").check();
+    await page.locator("#do-create").click();
+    expect(await errorText(page)).toMatch(/needs a Shade Zone/);
+    expect(await readExtensionStorage(page)).not.toContain("shade-wallet-vault");
+  });
+
+  test("a device without passkey PRF cannot create a wallet: plain message, nothing stored", async () => {
+    await removeAuthenticator(authenticator);
+    const noPrf = await addPrfAuthenticator(h.context, page, { prf: false });
+    await h.setLocation(ZONE_CENTER);
     await page.locator("#use-location").click();
     await has(page.locator("#zone-fix-status"), "Current position captured");
     await page.locator("#do-create").click();
+    const message = await errorText(page);
+    expect(message).toMatch(/does not support the WebAuthn PRF extension, so it cannot create a Shade wallet/);
+    expect(message).toMatch(/no TOTP or password-only option/);
+    expect(await readExtensionStorage(page)).not.toContain("shade-wallet-vault");
+    await gone(page.locator("#go-confirm"));
+    await removeAuthenticator(noPrf);
+    authenticator = await addPrfAuthenticator(h.context, page);
+  });
+
+  test("create a wallet with Shade Zone + password + passkey; recovery code shown once", async () => {
+    await page.locator("#password").fill(PASSWORD);
+    await page.locator("#password2").fill(PASSWORD);
+    await page.locator("#use-location").click();
+    await has(page.locator("#zone-fix-status"), "Current position captured");
+    await page.locator("#do-create").click();
+
+    // Recovery code for the passkey first (kept in memory for later tests; never logged).
+    await page.locator("#confirm-recovery").waitFor(WAIT);
+    recoveryCode = (await page.locator("pre.mnemonic").innerText()).trim();
+    expect(recoveryCode).toMatch(/^shade-rc1:[A-Za-z0-9+/=_-]+$/);
+    await page.locator("#confirm-recovery").click();
 
     // Backup step (phrase stays in memory only; it is never logged or asserted on).
     await page.locator("#go-confirm").waitFor(WAIT);
@@ -114,25 +156,18 @@ describe("packed extension in a real browser", () => {
     await page.locator("#confirm-phrase").fill(phrase);
     await page.locator("#do-confirm").click();
 
-    // A new wallet is not left unlocked after the backup step: the gate runs
-    // again (auto check, we are inside the zone), then password-only unlock
-    // because 2FA is not enabled yet.
-    await page.locator("#do-unlock").waitFor(WAIT);
+    // A new wallet is not left unlocked: Zone check (auto, inside) -> Shade
+    // Mode -> password -> passkey. No password-only button exists.
+    await page.locator("#do-unlock-passkey").waitFor(WAIT);
     await has(page.locator("#screens"), "Shade Mode");
+    await gone(page.locator("#do-unlock"));
+    await gone(page.locator("#baseline-missing"));
     await page.locator("#password").fill(PASSWORD);
-    await page.locator("#do-unlock").click();
-    await waitHome(page);
-  });
-
-  test("enable passkey 2FA with a real PRF-capable authenticator and get a recovery code", async () => {
-    await page.locator("#enable-passkey-password").fill(PASSWORD);
-    await page.locator("#enable-passkey").click();
-    await page.locator("#confirm-recovery").waitFor(WAIT);
-    recoveryCode = (await page.locator("pre.mnemonic").innerText()).trim();
-    expect(recoveryCode).toMatch(/^shade-rc1:[A-Za-z0-9+/=_-]+$/);
-    await page.locator("#confirm-recovery").click();
+    await page.locator("#do-unlock-passkey").click();
     await waitHome(page);
     await has(page.locator("body"), "Passkey 2FA is on");
+    await gone(page.locator("#enable-passkey"));
+    await gone(page.locator("#baseline-missing"));
   });
 
   test("lock while away from the zone; the stored vault holds no plaintext zone or password", async () => {
@@ -140,15 +175,7 @@ describe("packed extension in a real browser", () => {
     await h.setLocation(OUTSIDE);
     await lock(page);
     await page.locator("#screens").getByRole("heading").first().waitFor(WAIT);
-    const stored = await page.evaluate(
-      () =>
-        new Promise<string>((resolve) => {
-          const storage = (globalThis as unknown as {
-            chrome: { storage: { local: { get(keys: null, cb: (all: unknown) => void): void } } };
-          }).chrome.storage.local;
-          storage.get(null, (all) => resolve(JSON.stringify(all)));
-        }),
-    );
+    const stored = await readExtensionStorage(page);
     // Nothing plaintext about the zone or the factor secret is stored.
     expect(stored).not.toContain(String(ZONE_CENTER.latitude));
     expect(stored).not.toContain(PASSWORD);
@@ -249,22 +276,25 @@ describe("packed extension in a real browser", () => {
     await waitHome(page);
   });
 
-  test("zone removal is delayed: the unlocked UI shows the pending banner; cancel clears it", async () => {
-    await page.locator("#start-zone-remove").click();
+  test("the Shade Zone cannot be removed (required baseline); a move is delayed and cancellable", async () => {
+    await gone(page.locator("#start-zone-remove"));
+    await has(page.locator("#screens"), "you can move it, but not remove it");
+    await page.locator("#start-zone-change").click();
     const banner = page.locator("#zone-change-banner");
     await banner.waitFor(WAIT);
     const text = await banner.innerText();
-    expect(text).toMatch(/Zone removal pending, takes effect at .*; cancel if this wasn't you/);
-    await gone(page.locator("#start-zone-remove")); // one pending change at a time
+    expect(text).toMatch(/Zone change pending, takes effect at .*; cancel if this wasn't you/);
+    await gone(page.locator("#start-zone-change")); // one pending change at a time
     await page.locator("#cancel-zone-change").click();
-    await page.locator("#start-zone-remove").waitFor(WAIT);
+    await page.locator("#start-zone-change").waitFor(WAIT);
     await gone(page.locator("#zone-change-banner"));
   });
 
-  test("a pending removal keeps the old zone gating after lock", async () => {
-    await page.locator("#start-zone-remove").click();
-    await page.locator("#zone-change-banner").waitFor(WAIT);
+  test("a pending move keeps the old zone gating after lock", async () => {
+    // Request a move to the OUTSIDE spot, then lock there: the old zone still refuses.
     await h.setLocation(OUTSIDE);
+    await page.locator("#start-zone-change").click();
+    await page.locator("#zone-change-banner").waitFor(WAIT);
     await lock(page);
     await has(page.locator("#screens"), "outside your Shade Zone");
     await gone(page.locator("#password"));
@@ -275,7 +305,7 @@ describe("packed extension in a real browser", () => {
     await page.locator("#recovery-code").fill(recoveryCode);
     await page.locator("#do-unlock-recovery").click();
     await waitHome(page);
-    await has(page.locator("#zone-change-banner"), "Zone removal pending");
+    await has(page.locator("#zone-change-banner"), "Zone change pending");
     await page.locator("#cancel-zone-change").click();
     await gone(page.locator("#zone-change-banner"));
   });

@@ -1,6 +1,8 @@
 import { connectorTxErrorFromUnknown, serializeAPIError } from "@shade-wallet/core";
 import { ExtensionWallet } from "../controller.js";
 import { ChromeWalletStore } from "../storage.js";
+import { geoGateOf, readBrowserFix } from "../geo.js";
+import { browserPrfProvider } from "../webauthn-prf.js";
 import type { ConnectRequest, PendingRequest, TransactionRequest } from "../connector/host.js";
 
 const params = new URLSearchParams(window.location.search);
@@ -24,6 +26,53 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
+/**
+ * Same unlock order as the popup: Shade Zone check -> Shade Mode ->
+ * password -> passkey (or recovery code). Older wallets without a zone or
+ * passkey skip only the layer they do not have.
+ */
+async function unlockForReview(password: string): Promise<void> {
+  const snap = wallet.snapshot();
+  if (snap.hasShadeZone) {
+    let fix;
+    try {
+      fix = await readBrowserFix();
+    } catch (err) {
+      const gate = geoGateOf(err);
+      if (gate) throw new Error(wallet.failShadeZone(gate).message);
+      throw err;
+    }
+    const result = await wallet.checkShadeZone(fix);
+    if (!result.ok) throw new Error(result.message);
+  }
+  if (!snap.hasSecondFactor) {
+    await wallet.unlock(password);
+    return;
+  }
+  const recoveryCode = (document.getElementById("recovery-code") as HTMLInputElement | null)?.value.trim() ?? "";
+  if (recoveryCode) {
+    await wallet.unlock(password, { recoveryCode });
+  } else {
+    await wallet.unlockWithPasskey(password, browserPrfProvider);
+  }
+}
+
+function unlockFields(): string {
+  const snap = wallet.snapshot();
+  const zone = snap.hasShadeZone
+    ? `<p class="note">Shade checks that you are inside your Shade Zone before it tries the password.</p>`
+    : "";
+  const passkey = snap.hasSecondFactor
+    ? `<p class="note">Your passkey is asked for after the password. If it is lost, enter your recovery code instead.</p>
+        <label for="recovery-code">Recovery code (optional)</label>
+        <input id="recovery-code" type="text" autocomplete="off" spellcheck="false" />`
+    : "";
+  return `${zone}
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        ${passkey}`;
+}
+
 async function loadRequest(): Promise<PendingRequest | null> {
   const response = (await chrome.runtime.sendMessage({
     type: "shade.connector.pending",
@@ -45,8 +94,7 @@ function renderLockedConnect(request: ConnectRequest, needsVault: boolean): void
         <h2>Connection request</h2>
         <p class="note">${escapeHtml(request.networkLabel)}. This site wants to read your addresses and cached balances. Each later transaction still needs its own approval.</p>
         <div class="origin">${escapeHtml(request.origin)}</div>
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" />
+        ${unlockFields()}
         <div class="actions">
           <button id="do-unlock" type="button">Unlock to review</button>
           <button id="do-reject" class="secondary" type="button">Reject</button>
@@ -58,7 +106,7 @@ function renderLockedConnect(request: ConnectRequest, needsVault: boolean): void
     void (async () => {
       showError("");
       try {
-        await wallet.unlock(password);
+        await unlockForReview(password);
         renderUnlockedConnect(request);
       } catch (err) {
         showError(err instanceof Error ? err.message : "Unlock failed.");
@@ -100,8 +148,7 @@ function renderLockedTx(request: TransactionRequest, needsVault: boolean): void 
     : `<div class="stack">
         <h2>Transaction request</h2>
         ${renderSummary(request)}
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" />
+        ${unlockFields()}
         <div class="actions">
           <button id="do-unlock" type="button">Unlock to review</button>
           <button id="do-reject" class="secondary" type="button">Reject</button>
@@ -113,7 +160,7 @@ function renderLockedTx(request: TransactionRequest, needsVault: boolean): void 
     void (async () => {
       showError("");
       try {
-        await wallet.unlock(password);
+        await unlockForReview(password);
         renderUnlockedTx(request);
       } catch (err) {
         showError(err instanceof Error ? err.message : "Unlock failed.");
