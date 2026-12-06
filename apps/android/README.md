@@ -1,6 +1,6 @@
 # Shade Wallet for Android
 
-A crypto vault tied to a location you choose. This first Android slice includes
+A crypto vault tied to a location you choose. This Android slice includes
 a Capacitor shell and a tested Shade Zone policy. The shell stays closed and
 does not interact with funds, collect location, or ask for credentials.
 
@@ -26,10 +26,16 @@ as an authenticated tag. Developer options downgrade confidence because
 their presence alone does not establish that a fix was mocked. GPS can still
 be spoofed. Location is one required layer in the unlock sequence.
 
+## Android location bridge
+
+The plugin asks for foreground precise location only. It uses the Android
+fused provider where available and GPS otherwise. It reports accuracy, elapsed
+fix age, the OS mock flag, and developer-options status to the scoring adapter.
+The current shell does not invoke the plugin.
+
 ## Android integration still needed
 
-The native bridge must calculate fix age from elapsed realtime and produce the
-mock flag from the OS. It must compare fresh scans against identifiers held in
+Anchor enrollment must compare fresh scans against identifiers held in
 an Android Keystore-encrypted, backup-excluded local record. Add tag
 verification only after selecting hardware that can authenticate a fresh
 challenge. No location evidence belongs in network requests or logs.
