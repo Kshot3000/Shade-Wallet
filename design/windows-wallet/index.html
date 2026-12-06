@@ -26,6 +26,15 @@ main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arriv
 @media(max-width:1100px){.hero-shady{opacity:.26;right:10px}}
 @media(max-width:680px){.hero-shady{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.shady-track{position:relative;overflow:hidden;min-height:100px;margin-top:24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,#171c27,#1e2943 55%,#171c27)}
+.shady-track::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;border-bottom:1px dashed #8fa7df55}
+.shady-track img{--size:76px;position:absolute;z-index:1;left:12px;bottom:10px;width:var(--size);pointer-events:none;animation:patrol 10s ease-in-out infinite alternate;filter:drop-shadow(0 4px 7px #03050b)}
+@keyframes patrol{0%{left:12px;transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-6px) rotate(3deg)}55%{transform:translateY(0) rotate(-3deg)}78%{transform:translateY(-6px) rotate(4deg)}100%{left:calc(100% - var(--size) - 12px);transform:translateY(0) rotate(5deg)}}
+.shady-track[data-mood=blocked]{background:linear-gradient(90deg,#241c27,#3b2637,#241c27)}
+.shady-track[data-mood=checking]{background:linear-gradient(90deg,#171c27,#283958,#171c27)}
+.shady-track[data-mood=open]{background:linear-gradient(90deg,#171c27,#263c39,#171c27)}
+.shady-track[data-paused=true] img,body[data-shady-paused=true] .hero-shady img{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#shady-motion{display:none}.shady-track img{left:calc(50% - var(--size) / 2);transform:none}}
 </style>
 </head>
 <body>
@@ -43,9 +52,10 @@ main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arriv
 <div id="accounts" class="accounts" hidden><section class="card"><h2>Spend</h2><p class="amount">24.50 tNIGHT</p><small>Simulated balance</small></section><section class="card"><h2>Location Vault</h2><p class="amount">850 tNIGHT</p><small>Simulated balance</small></section></div>
 <section class="card notice" id="zone-settings" hidden><h2>Shade Zone settings</h2><p id="change-status" role="status">A move takes effect after 48 hours. Your current Shade Zone stays active during the delay.</p><div class="row"><button id="schedule">Simulate scheduling a move</button><button id="cancel" hidden>Cancel move</button></div></section>
 <div class="row notice" id="unlocked-controls" hidden><button id="toggle-settings">Shade Zone settings</button><button id="lock-inline">Lock wallet</button></div>
+<div class="shady-track" id="shady-track" data-mood="idle" aria-hidden="true"><img src="../shady.png" alt=""></div>
 </main>
 </div>
-<footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label></footer>
+<footer><span>Simulation only · No device location or wallet data is used</span><label>Demo location <select id="scenario"><option value="inside">Inside Shade Zone</option><option value="outside">Outside Shade Zone</option><option value="unavailable">Location unavailable</option></select></label><button id="shady-motion" type="button" aria-pressed="false">Pause Shady</button></footer>
 <script>
 const get = id => document.getElementById(id);
 const scenario = get('scenario');
@@ -63,6 +73,7 @@ function render(message) {
   get('zone-state').textContent = message
     ? (scenario.value === 'outside' ? 'Outside Shade Zone' : 'Location unavailable')
     : 'Location check required';
+  get('shady-track').dataset.mood = message ? 'blocked' : stage === 'gate' ? 'idle' : stage === 'open' ? 'open' : 'checking';
   const open = stage === 'open';
   const settings = open && panel === 'settings';
   get('title').textContent = settings ? 'Shade Zone settings' : copy[stage][0];
@@ -88,6 +99,14 @@ for (const id of ['settings', 'toggle-settings']) get(id).onclick = () => { pane
 get('schedule').onclick = () => { movePending = true; render(); get('cancel').focus(); };
 get('cancel').onclick = () => { movePending = false; render(); get('schedule').focus(); };
 scenario.onchange = () => { panel = 'overview'; stage = 'gate'; render(); };
+get('shady-motion').onclick = () => {
+  const button = get('shady-motion');
+  const paused = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(paused));
+  button.textContent = paused ? 'Resume Shady' : 'Pause Shady';
+  get('shady-track').dataset.paused = String(paused);
+  document.body.dataset.shadyPaused = String(paused);
+};
 render();
 </script>
 </body>
