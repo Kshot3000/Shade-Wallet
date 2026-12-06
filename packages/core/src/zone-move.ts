@@ -33,10 +33,13 @@ import { SHADE_ZONE_CHANGE_DELAY_MS } from "./zone-change.js";
  *     so the new location is never plaintext and no key sits beside it. An
  *     HMAC under a second derived key covers every field, so storage edits
  *     cannot shorten the delay or swap the target.
- *  2. complete: after the delay, on an unlock that proves BOTH the old zone
- *     (the old vault key opens only with a fix in the old zone) and the new
- *     location (a gated fix inside the new zone). The vault key is re-sealed
- *     under the new zone share with a fresh salt and nonce.
+ *  2. complete: after the delay, on an unlock that proves the OLD zone (the old
+ *     vault key opens only with a fix in the old zone). The new zone is read from
+ *     the sealed pending record and the vault key is re-sealed under the new zone
+ *     share at once (fresh salt and nonce), so faraway moves complete. The move is
+ *     authorized by the old zone, not proven at the new place; see
+ *     docs/SECURITY_LAYERS.md. Passing `newFix` still enforces the strict
+ *     "must be inside the new zone" check.
  *  3. cancel: removes the pending record; the current zone is untouched.
  *
  * The record leaks what the live-zone grid already leaks (cell size and
@@ -191,8 +194,12 @@ export type CompleteLiveZoneMoveInput = {
   password: string;
   /** Passkey/recovery share, device share and OLD-zone candidates (zoneSecretCandidates of a fix in the old zone). */
   shares: VaultShares;
-  /** Gated fix that must lie inside the NEW zone. */
-  newFix: GeoFix;
+  /**
+   * Optional gated fix. When given it must lie inside the NEW zone (the original strict flow).
+   * When omitted (far moves), the new zone share is computed from the zone stored in the
+   * pending record and the vault is re-sealed to it immediately.
+   */
+  newFix?: GeoFix;
   nowMs: number;
   testOnlyKdf?: { N: number };
 };
@@ -227,16 +234,18 @@ export async function completeLiveZoneMove(
     wipeBytes(sealKey);
   }
   if (gridDigest(zoneGridFor(newZone)) !== gridDigest(p.newGrid)) throw fail();
-  if (!evaluateShadeZone(newZone, input.newFix).ok) {
-    throw new VaultError("You must be inside the new Shade Zone to finish the move.");
+  if (input.newFix) {
+    if (!evaluateShadeZone(newZone, input.newFix).ok) {
+      throw new VaultError("You must be inside the new Shade Zone to finish the move.");
+    }
+    // Belt and braces: the fix's grid cell must also yield the new zone share.
+    const target = deriveZoneShareForGrid(newZone, p.newGrid);
+    const cands = zoneSecretCandidates(input.newFix, p.newGrid);
+    const hit = cands.some(c => equalBytes(c, target));
+    cands.forEach(wipeBytes);
+    wipeBytes(target);
+    if (!hit) throw fail();
   }
-  // Belt and braces: the fix's grid cell must also yield the new zone share.
-  const target = deriveZoneShareForGrid(newZone, p.newGrid);
-  const cands = zoneSecretCandidates(input.newFix, p.newGrid);
-  const hit = cands.some(c => equalBytes(c, target));
-  cands.forEach(wipeBytes);
-  wipeBytes(target);
-  if (!hit) throw fail();
   const { zoneCandidates: _z, zone: _zz, ...rest } = input.shares;
   const next = await encryptVaultV2(payload.mnemonic, input.password, {
     accountIndex: payload.accountIndex,

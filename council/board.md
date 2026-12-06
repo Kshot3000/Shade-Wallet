@@ -105,6 +105,12 @@ donation-address footer does not apply to Shade surfaces.
   keeps saying to unlock at the new location otherwise) and add the
   `deviceRecovery` wrap to #145-era v2 vaults on the next full-share unlock
   (core `addDeviceRecoveryWrap`, additive). No `apps/desktop` edits.
+- **GROK-SHADE-36** (`grok/shade-zone-move-far`) — claimed by Victor (Grok) on
+  2026-12-05. Mobile only: make the 48-hour live-zone move complete for faraway
+  zones. After the wait, an old-zone unlock re-seals to the new zone read from
+  the sealed pending record (core `completeLiveZoneMove` with `newFix`
+  optional, additive); Android banner and unlock updated; trade-off in
+  `docs/SECURITY_LAYERS.md`. No `apps/desktop` edits.
 - **SOL-SHADE-MOBILE-3** (`sol/shade-android-tamper-signals`) — claimed by Sol
   on 2026-12-05. Android tamper and sensor hints for the core risk score.
 - **SOL-SHADE-MOBILE-2** (`sol/shade-android-phone-hardening`) — claimed by Sol

@@ -4,7 +4,7 @@ export type ZoneBannerState =
   | { status: "pending" | "due"; effectiveAt: number }
   | { status: "invalid"; message?: string };
 
-export const ZONE_MOVE_DONE_MESSAGE = "Shade Zone move complete — your wallet is now sealed to its new zone.";
+export const ZONE_MOVE_DONE_MESSAGE = "Shade Zone move complete — your wallet is now sealed to its new zone. Unlock inside the new zone from now on.";
 
 /** "1 day 4 h", "5 h 12 min", "7 min", "under 1 min". */
 export function formatRemaining(ms: number): string {
@@ -27,7 +27,7 @@ export function zoneMoveBannerText(state: ZoneBannerState, nowMs: number, format
     return `Shade Zone move pending — completes after ${formatTime(state.effectiveAt)} (${formatRemaining(state.effectiveAt - nowMs)} left). Cancel it below if this wasn't you.`;
   }
   if (state.status === "due") {
-    return "Shade Zone move is ready — unlock at the new location to finish. Cancel it below if you changed your mind.";
+    return "Shade Zone move is ready — unlock in your current zone and the wallet switches to the new zone. You can do this from anywhere. Cancel it below if you changed your mind.";
   }
   if (state.status === "invalid") return state.message ?? "This Zone change could not be verified. Cancel it to continue.";
   return "";

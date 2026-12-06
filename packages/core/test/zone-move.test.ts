@@ -76,6 +76,31 @@ describe("live-zone move (48h re-seal)", () => {
     await expect(decryptVaultV2(moved, TEST_PASSWORD, atOld)).rejects.toThrow();
   });
 
+  it("completes a far move from the old zone alone (no new-zone fix), cancel and tamper still hold", async () => {
+    const { vault, recoveryCode } = await make();
+    const far = { latitude: -33.8688, longitude: 151.2093, radiusMeters: 100 };
+    const pending = requestLiveZoneMove(vault, TEST_ONLY_MNEMONIC_24, far, T0);
+    const base = { password: TEST_PASSWORD, shares: sharesFor(vault, recoveryCode), testOnlyKdf: TEST_KDF };
+    await expect(completeLiveZoneMove(pending, { ...base, nowMs: T0 + SHADE_ZONE_MOVE_DELAY_MS - 1 })).rejects.toThrow(/48-hour/);
+    const { vault: moved, payload } = await completeLiveZoneMove(pending, { ...base, nowMs: T0 + SHADE_ZONE_MOVE_DELAY_MS });
+    expect(payload.shadeZone).toEqual(far);
+    expect(moved.pendingZoneMove).toBeUndefined();
+    const atNew = { passkey: decodeRecoveryCode(recoveryCode), device, zoneCandidates: zoneSecretCandidates(far, moved.keySplit.zoneGrid!) };
+    expect((await decryptVaultV2(moved, TEST_PASSWORD, atNew)).mnemonic).toBe(TEST_ONLY_MNEMONIC_24);
+    const atOld = { ...atNew, zoneCandidates: zoneSecretCandidates(oldZone, moved.keySplit.zoneGrid!) };
+    await expect(decryptVaultV2(moved, TEST_PASSWORD, atOld)).rejects.toThrow();
+    // Needs the old zone: shares from the new place cannot start it.
+    await expect(completeLiveZoneMove(pending, { ...base, shares: sharesFor(vault, recoveryCode, far), nowMs: T0 + SHADE_ZONE_MOVE_DELAY_MS })).rejects.toThrow();
+    // Cancel: the old zone keeps working, nothing completes.
+    const cancelled = cancelLiveZoneMove(pending);
+    await expect(completeLiveZoneMove(cancelled, { ...base, nowMs: T0 + SHADE_ZONE_MOVE_DELAY_MS })).rejects.toThrow(/No Shade Zone move/);
+    // Tamper: swapping the sealed target breaks the integrity check.
+    const pm = pending.pendingZoneMove as { sealed: { nonce: string; ciphertext: string } };
+    const other = requestLiveZoneMove(vault, TEST_ONLY_MNEMONIC_24, newZone, T0).pendingZoneMove as typeof pm;
+    const forged = { ...pending, pendingZoneMove: { ...pm, sealed: other.sealed } } as EncryptedVaultV2;
+    await expect(completeLiveZoneMove(forged, { ...base, nowMs: T0 + SHADE_ZONE_MOVE_DELAY_MS })).rejects.toThrow();
+  });
+
   it("requires the old zone and the new location", async () => {
     const { vault, recoveryCode } = await make();
     const pending = requestLiveZoneMove(vault, TEST_ONLY_MNEMONIC_24, newZone, T0);

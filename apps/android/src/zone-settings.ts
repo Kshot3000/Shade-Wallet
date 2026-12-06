@@ -92,9 +92,9 @@ export function androidZoneSettings<V extends EncryptedVaultAny = EncryptedVault
     /**
      * Live-zone only: after the 48-hour delay, re-seal under the new zone. Needs the
      * password, recovery/passkey share, device share and a fix in the OLD zone
-     * (as `shares.zoneCandidates`), plus a gated fix inside the NEW zone.
+     * (as `shares.zoneCandidates`), plus an optional fix inside the NEW zone (not needed for far moves).
      */
-    async completeMove(input: { password: string; shares: VaultShares; newFix: GeoFix; testOnlyKdf?: { N: number } }): Promise<boolean> {
+    async completeMove(input: { password: string; shares: VaultShares; newFix?: GeoFix; testOnlyKdf?: { N: number } }): Promise<boolean> {
       unlocked();
       const live = liveVault();
       if (!live || status().status !== "due") return false;
