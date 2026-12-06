@@ -1,5 +1,7 @@
 # Hermes Feed — Shade Wallet
 
+Mobile changes to mirror on Windows: see MOBILE_TO_PC.md (updated by Victor after every mobile merge). Latest: ALL tokens run on Midnight; BTC, USDC and ADA are wrapped Midnight tokens only.
+
 ## 2026-12-06: Windows desktop local-node direction (current)
 
 Owner directive (Kshot, 2026-12-06): "the windows app should function
