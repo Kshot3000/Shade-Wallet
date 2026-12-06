@@ -14,10 +14,16 @@
  * a ui/ folder placed next to this file at packaging time; wiring
  * the shared controller to the storage bridge is the next step.
  */
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, safeStorage } from "electron";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DesktopStore } from "./storage.js";
+import {
+  DpapiDeviceShareProvider,
+  clearEnvelope,
+  loadEnvelope,
+  saveEnvelope,
+} from "./device-share.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -31,6 +37,33 @@ function registerStorageIpc(): void {
   });
   ipcMain.handle("shade:storage:remove", (_event, key: string) => {
     store?.remove(key);
+  });
+}
+
+/**
+ * Device share IPC (H13 slice 1, Victor's GROK-SHADE-33 handoff): the
+ * renderer asks the MAIN process to enroll/read a DPAPI-wrapped device
+ * share. Only the opaque envelope is persisted (userData/device-share.json);
+ * the raw 32-byte share crosses IPC once, in memory, for key derivation,
+ * and is never logged here or written to disk.
+ */
+function registerDeviceShareIpc(): void {
+  const provider = new DpapiDeviceShareProvider(safeStorage);
+  const envelopePath = join(app.getPath("userData"), "device-share.json");
+  ipcMain.handle("shade:device-share:enroll", async () => {
+    const { share, envelope } = await provider.enroll();
+    saveEnvelope(envelopePath, envelope);
+    return { share, envelope };
+  });
+  ipcMain.handle("shade:device-share:read", async () => {
+    const envelope = loadEnvelope(envelopePath);
+    if (!envelope) {
+      throw new Error("No device share is enrolled on this machine.");
+    }
+    return provider.read(envelope);
+  });
+  ipcMain.handle("shade:device-share:clear", () => {
+    clearEnvelope(envelopePath);
   });
 }
 
@@ -68,6 +101,7 @@ if (!hasSingleInstanceLock) {
   });
   void app.whenReady().then(() => {
     registerStorageIpc();
+    registerDeviceShareIpc();
     createWindow();
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();

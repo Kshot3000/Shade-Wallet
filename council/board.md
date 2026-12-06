@@ -150,6 +150,14 @@ donation-address footer does not apply to Shade surfaces.
   is the priority surface (this seat is on the Windows machine).
   H1 stays claimed and in progress; its real-Chrome E2E blocker is
   logged in the feed.
+- **HERMES-SHADE-H13** (`hermes/shade-h13-device-share`) — claimed by Hermes
+  on 2026-12-06T03:05Z. Victor's GROK-SHADE-33 leftover ("PC device share
+  provider, v2 creation for extension/desktop (Hermes)"). Slice 1 (this
+  commit): Electron safeStorage/DPAPI `DeviceShareProvider` in apps/desktop
+  + IPC/preload bridge + tests — desktop-only infra, direct to main per the
+  branching rule. Slice 2 (next): controller v2 creation + unlock migration
+  (`decryptVaultAny`/`migrateVaultV1ToV2`) in apps/extension — touches
+  unlock order, goes through a PR for Victor.
 - **HERMES-SHADE-H1** (`hermes/shade-h1-baseline`) — claimed by Hermes
   on 2026-12-05. Real-browser test of the required baseline: build the
   extension from main, load unpacked in real Chrome (Brave is NOT

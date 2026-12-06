@@ -25,3 +25,30 @@ const bridge: ShadeStorageBridge = {
 };
 
 contextBridge.exposeInMainWorld("shadeStorage", bridge);
+
+/**
+ * Device share bridge (H13 slice 1). The renderer never sees DPAPI or
+ * the envelope file — the main process owns persistence. `enroll()`
+ * returns the fresh 32-byte share ONCE, in memory, for vault v2 key
+ * derivation; the caller must not persist it. `read()` decrypts the
+ * stored envelope. The share must never be logged.
+ */
+export type ShadeDeviceShareEnvelope = { version: 1; iv: string; ciphertext: string };
+
+export type ShadeDeviceShareBridge = {
+  enroll(): Promise<{ share: Uint8Array; envelope: ShadeDeviceShareEnvelope }>;
+  read(): Promise<Uint8Array>;
+  clear(): Promise<void>;
+};
+
+const deviceShareBridge: ShadeDeviceShareBridge = {
+  enroll: () =>
+    ipcRenderer.invoke("shade:device-share:enroll") as Promise<{
+      share: Uint8Array;
+      envelope: ShadeDeviceShareEnvelope;
+    }>,
+  read: () => ipcRenderer.invoke("shade:device-share:read") as Promise<Uint8Array>,
+  clear: () => ipcRenderer.invoke("shade:device-share:clear") as Promise<void>,
+};
+
+contextBridge.exposeInMainWorld("shadeDeviceShare", deviceShareBridge);
