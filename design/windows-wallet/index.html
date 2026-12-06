@@ -35,6 +35,30 @@ main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arriv
 .shady-track[data-mood=open]{background:linear-gradient(90deg,#171c27,#263c39,#171c27)}
 .shady-track[data-paused=true] img,body[data-shady-paused=true] .hero-shady img{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#shady-motion{display:none}.shady-track img{left:calc(50% - var(--size) / 2);transform:none}}
+:root{--line:#262533;--sub:#b3b0c0;--green:#c4f895;background:#07070a}
+body{background:radial-gradient(ellipse at 78% 11%,#171323 0,transparent 37%),#07070a}
+header,footer{background:#0a090e}aside{background:#0b0a10}
+.card{background:#100f17;box-shadow:0 20px 50px #0007}
+button,input,select{background:#15141e}
+button.primary{background:var(--green)}
+.hero-shady{background:radial-gradient(circle,#392c55b3,transparent 70%);border-color:#7968a54a}
+.hero-shady::before,.hero-shady::after{border-color:#7968a53b}
+.shady-track{background:linear-gradient(100deg,#0d0c13,#171121 55%,#0d0c13)}
+.shady-track[data-mood=blocked]{background:linear-gradient(100deg,#120b12,#31171f,#120b12)}
+.shady-track[data-mood=checking]{background:linear-gradient(100deg,#0d0c15,#1d1935,#0d0c15)}
+.shady-track[data-mood=open]{background:linear-gradient(100deg,#0d0c13,#14231d,#0d0c13)}
+.atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-2}
+.atmosphere::before{content:"";position:absolute;inset:-15% -20%;background:radial-gradient(ellipse at 63% 23%,#38294455,transparent 27%),radial-gradient(ellipse at 86% 43%,#000c,transparent 39%);animation:shift-shadow 20s ease-in-out infinite alternate}
+@keyframes shift-shadow{to{transform:translate(-9%,8%) scale(1.18)}}
+.flight{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:2;animation:crossing var(--speed) linear var(--delay) infinite}
+@keyframes crossing{from{transform:translate(25cqw,16px) rotate(-8deg)}50%{transform:translate(-22cqw,-12px) rotate(3deg)}to{transform:translate(-78cqw,32px) rotate(-7deg)}}
+.atmosphere{container-type:inline-size}
+.flight::before{content:"";display:block;width:100%;height:100%;background:#8b799f;opacity:.38;animation:flap var(--wing) ease-in-out infinite alternate}
+.crow::before{clip-path:polygon(0 6%,13% 13%,26% 24%,40% 47%,50% 52%,61% 40%,78% 19%,100% 8%,88% 31%,77% 44%,65% 63%,57% 72%,62% 81%,56% 84%,48% 78%,39% 97%,33% 94%,40% 74%,28% 59%,16% 40%)}
+.bat::before{clip-path:polygon(0 8%,16% 21%,33% 13%,42% 44%,46% 31%,49% 45%,53% 45%,56% 31%,60% 44%,69% 13%,84% 21%,100% 8%,93% 69%,81% 55%,70% 79%,60% 67%,52% 92%,44% 69%,33% 80%,21% 55%,8% 69%)}
+@keyframes flap{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
+body[data-shady-paused=true] .atmosphere::before,body[data-shady-paused=true] .flight,body[data-shady-paused=true] .flight::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.atmosphere::before,.flight,.flight::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -42,6 +66,12 @@ main{position:relative;isolation:isolate}.gate,.accounts,.notice{animation:arriv
 <div class="workspace">
 <aside aria-label="Wallet navigation"><img src="../shady.png" alt="Shady"><button id="overview" hidden>Overview</button><button id="settings" hidden>Shade Zone settings</button><button id="lock" hidden>Lock wallet</button></aside>
 <main>
+<div class="atmosphere" aria-hidden="true">
+  <i class="flight crow" style="--x:72%;--y:4%;--w:46px;--speed:23s;--delay:-5s;--wing:.52s"></i>
+  <i class="flight crow" style="--x:86%;--y:12%;--w:32px;--speed:27s;--delay:-12s;--wing:.68s"></i>
+  <i class="flight bat" style="--x:63%;--y:22%;--w:31px;--speed:17s;--delay:-3s;--wing:.25s"></i>
+  <i class="flight bat" style="--x:93%;--y:32%;--w:23px;--speed:19s;--delay:-7s;--wing:.31s"></i>
+</div>
 <div class="hero-shady" aria-hidden="true"><img src="../shady.png" alt=""></div>
 <div class="label">Location Vault</div>
 <h1 id="title" tabindex="-1">Your wallet is locked</h1>
