@@ -148,12 +148,7 @@ export async function executePreviewConnectorTransaction(
     }
   }
 
-  const config = buildPreviewSyncConfig({
-    ...(options.proofServerUrl === undefined ? {} : { proofServerUrl: options.proofServerUrl }),
-    ...(options.skipLedgerV8DustHistory === undefined
-      ? {}
-      : { skipLedgerV8DustHistory: options.skipLedgerV8DustHistory }),
-  });
+  const config = buildPreviewSyncConfig(options);
   const syncTimeoutMs = options.syncTimeoutMs ?? Math.max(DEFAULT_PREVIEW_SYNC_TIMEOUT_MS, 12 * 60 * 1000);
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const report = options.onStatus ?? (() => undefined);
