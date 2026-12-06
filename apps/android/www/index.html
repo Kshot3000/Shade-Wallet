@@ -49,6 +49,16 @@
   <section id="wallet-open" hidden>
     <h2>Spend and Vault</h2>
     <p>Midnight Preview testnet</p>
+    <h3>Shade Zone settings</h3>
+    <form id="zone-move">
+      <label>New radius (meters) <input name="radius" type="number" min="50" max="5000" value="100" required></label>
+      <button type="submit">Schedule move to current location</button>
+    </form>
+    <div id="zone-banner" hidden>
+      <p id="zone-message" role="status"></p>
+      <button type="button" id="cancel-zone">Cancel move</button>
+      <button type="button" id="apply-zone" hidden>Apply move and lock</button>
+    </div>
     <button type="button" id="lock-wallet">Lock wallet</button>
   </section>
 </main>

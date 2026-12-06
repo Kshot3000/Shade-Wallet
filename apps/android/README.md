@@ -75,6 +75,14 @@ password and second factor together when decrypting the vault. The app checks
 location again before revealing either Spend or Vault. Locking, leaving the
 page, or backgrounding an open wallet hides both sections.
 
+## Move a Shade Zone
+
+In an unlocked session, schedule a move to the device’s current location.
+The current Zone still gates the wallet while the core move record is pending.
+The banner shows when the 48-hour delay ends. After it ends, apply the move
+from an unlocked session to lock the wallet and enforce the new Zone. The
+banner also offers cancellation. Android does not accept Zone removal.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in
@@ -86,8 +94,7 @@ Wallet setup must require all three layers. Outside the Zone, keep all wallet
 screens closed. In Shade Mode, accept the password and require actual PRF
 output before decrypting with shared core. Verify the WebView passkey path on
 real hardware or use Credential Manager with a verified relying party. The
-balance view must use Midnight Preview only. A future integration must also
-implement locking and the 48-hour pending change with cancellation.
+balance view must use Midnight Preview only.
 
 Cardano addr1q8hnl6vl5a6k3rw3n5g3jtte696zcl76kfatzv7gpswa9r0dj7fma6klq55y4ffm7tf0em09udnyhuk4ah92pl5x9jpqjae44v
 Midnight shielded mn_shield-addr1k5vrk8kh4cj9l6cetlumrjy3w0l9p5tt9mux4mnn2pxn6ck70hlrxasc88v202l8w0c4ne5r03du7s4pxawd6r54a2sw0rgnq253lgsdksa2q
