@@ -33,6 +33,15 @@ fused provider where available and GPS otherwise. It reports accuracy, elapsed
 fix age, the OS mock flag, and developer-options status to the scoring adapter.
 The current shell does not invoke the plugin.
 
+## Wi-Fi anchor bridge
+
+Wi-Fi is optional corroboration after the location gate passes. Android only
+counts scan entries observed in the last 15 seconds. If the snapshot is empty,
+the plugin requests a scan for a later retry. The OS may throttle scans.
+The bridge transmits only salted BSSID hashes to the WebView. The enrollment
+record is for the encrypted vault payload once wallet enrollment is wired.
+This slice does not persist any anchor. BSSIDs can be cloned.
+
 ## Android integration still needed
 
 Anchor enrollment must compare fresh scans against identifiers held in

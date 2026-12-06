@@ -12,17 +12,19 @@ public final class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ShadeLocationPlugin.class);
+        registerPlugin(ShadeWifiPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
 `;
 await readFile(activity);
 let xml = await readFile(manifest, "utf8");
-for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]) {
+for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "ACCESS_WIFI_STATE", "CHANGE_WIFI_STATE"]) {
   if (!xml.includes(`android.permission.${permission}"`)) {
     xml = xml.replace("</manifest>", `    <uses-permission android:name="android.permission.${permission}" />\n</manifest>`);
   }
 }
 await copyFile(new URL("../native/ShadeLocationPlugin.java", import.meta.url), new URL("ShadeLocationPlugin.java", activity));
+await copyFile(new URL("../native/ShadeWifiPlugin.java", import.meta.url), new URL("ShadeWifiPlugin.java", activity));
 await writeFile(activity, activitySource);
 await writeFile(manifest, xml);
