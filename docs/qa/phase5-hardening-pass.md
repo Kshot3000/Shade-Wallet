@@ -157,6 +157,46 @@ next. No path acted while locked, so no red alert was filed.
   vault refuses with "fresh, precise location fix" until a new
   check runs, then unlocks.
 
+## GROK-SHADE-42 — stored-approval + proving-grant lifecycle tests (2026-12-08)
+
+`apps/extension/test/approval-lifecycle.test.ts` (7 tests) pins
+the lifecycle of the two connector trust records. No secret
+material was found in a persisted approval and no grant survived
+rehydration, so no red alert was filed.
+
+- **Persisted record shape:** an approval round-tripped through
+  the store (`writeApprovals(host.listApprovals())` →
+  `readApprovals()`, the service worker's persistence path)
+  carries exactly the five public keys (origin, network id,
+  network label, addresses, approval timestamp) and the
+  addresses carry exactly the six public fields. A mechanical
+  scan of the serialized record finds none of the test wallet's
+  password, mnemonic (full or any 3-word window), master seed,
+  or derived role seeds in hex or base64 — while the public
+  unshielded address is asserted present, so the scan is not
+  vacuous (official BIP39 test vector only).
+- **Proving grants are memory-only:** after a grant, a fresh
+  host rehydrated via `loadApprovals` (the service-worker
+  restart path) restores the connection — status reads
+  connected — but `hasProvingGrant` is false and
+  `dispatchProve` refuses with the proving-provider message
+  until a fresh `getProvingProvider` approval is granted in
+  the new session, after which proving works again. Calling
+  `loadApprovals` on the live host clears its existing grant
+  the same way.
+- **No grant without an approved completion:** a rejected
+  `getProvingProvider` request, and one completed with a
+  failure result, both leave the origin ungranted. A grant is
+  per-origin: a second connected origin still has no grant.
+- **Revoke is complete:** `revoke(origin)` removes the
+  approval and the proving grant together; afterwards the
+  connection status reads disconnected, reads refuse as not
+  connected, a transaction request is refused with no approval
+  screen, and proving refuses as not connected. A second
+  revoke is a no-op returning false, revoking a
+  never-connected origin changes nothing, and a second
+  connected origin is untouched throughout.
+
 ## Phase 5 exit status
 
 Not met yet. Remaining: (1) one completed dependency audit,
