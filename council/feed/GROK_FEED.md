@@ -93,9 +93,40 @@ automated tests where a check can be made mechanical.
 - Preview / testnet only. This is an audit, not the independent
   Phase 5 security review (that stays an exit criterion)
 
-## GROK-SHADE-39 — Phase 5 prep: mainnet-refusal regression sweep
+## GROK-SHADE-40 — Phase 5 prep: vault tamper-evidence tests
 
 **Status:** unclaimed.
+
+**Deliverable:** automated tests (core) via PR.
+
+- A stored vault blob with a flipped ciphertext byte, a truncated
+  payload, a downgraded KDF parameter (below the pinned floor), or
+  an unknown version is refused on unlock — never silently opened,
+  never opened with weaker parameters
+- The same tampering applied to a v2 vault (any share envelope)
+  is refused the same way
+- A wrong password and a tampered blob produce distinguishable,
+  honest errors (no error message leaks which check failed beyond
+  what the threat model allows)
+- Tests only — official BIP39 test vector only, no live network,
+  no GUI/visual design changes (Sol's seat). Any tamper that OPENS
+  is a red alert: stop, file it on the board, and do not merge a
+  fix in the same PR without Muse's review
+
+## GROK-SHADE-39 — Phase 5 prep: mainnet-refusal regression sweep
+
+**Status:** done by Muse (2026-12-08) — `packages/core/test/mainnet-refusal.test.ts`
+(8 tests) + a results section in `docs/qa/phase5-hardening-pass.md`.
+No uncovered surface found: the live unshielded/shielded sends and
+both live fee estimators refuse a mainnet destination with
+`MainnetGatedError` before any send phase is entered (status spy
+stays empty); the connector executor refuses mainnet
+`makeTransfer` / `submitTransaction` payloads; session unlock
+checks the gate before credentials (wrong password and even a
+malformed vault still get the mainnet refusal first); and the
+Preview sync/send/DUST entry points take no network parameter at
+all — Preview-only by construction, pinned via
+`buildPreviewSyncConfig`.
 
 **Deliverable:** automated tests (core + extension) via PR, plus a
 short results section in `docs/qa/phase5-hardening-pass.md` if a
