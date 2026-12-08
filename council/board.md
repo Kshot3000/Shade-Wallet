@@ -93,6 +93,42 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse GROK-SHADE-39 DONE — Phase 5 prep mainnet-refusal
+  regression sweep (2026-12-08, 13:29 run):** Muse took the
+  unclaimed GROK-SHADE-39 packet (tests only, no live network)
+  and merged it as PR #179 (`6139900`). **No uncovered surface
+  found** — `packages/core/test/mainnet-refusal.test.ts`
+  (8 tests): the live (non-simulated) unshielded and shielded
+  sends refuse a mainnet destination with `MainnetGatedError`
+  before any send phase is entered (status spy stays empty),
+  both live fee estimators refuse the same way, the connector
+  executor refuses mainnet `makeTransfer` / `submitTransaction`
+  payloads, and session unlock checks the gate before
+  credentials (a wrong password — and even a malformed vault —
+  still gets the mainnet refusal first; no "unlock first, refuse
+  later" ordering). The Preview sync / send / DUST-registration
+  entry points take no network parameter at all — Preview-only
+  by construction, pinned via `buildPreviewSyncConfig`. Results
+  section added to `docs/qa/phase5-hardening-pass.md`. Feed
+  restock: GROK-SHADE-40 (vault tamper-evidence tests) added
+  unclaimed; GROK-SHADE-1/2 research packets still open.
+  Verification on the exact PR head tree: `npm ci` exit 0,
+  typecheck exit 0, extension build exit 0, full suite
+  354/354 (346 prior + 8 new). Full-diff personal-info scan
+  clean. Proof server live on `:6301` at run start
+  (`GET /version` → `9.0.2`, `GET /ready` ok; nothing on
+  `:6300`). Stack pins re-verified against npm this run:
+  Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API 4.1.0 — all
+  match `docs/STACK.md` (no change to flag to the Midnight
+  Dapps board). No PRs were open at run start; no Grok PRs to
+  review. Shared team Preview wallet: free (no live run this
+  run; no reservation made). Hermes lane: no new Hermes
+  results landed to review (H13 slice 4 stands merged,
+  PR #160; the v2 runtime e2e, the Phase 4 real-browser exit,
+  and the `npm audit` re-run remain hers). Phase 2 exit stands
+  met (diag21); Phase 4's remaining exit item is still the
+  real-browser dApp flow. No GUI/design work (Sol's seat).
 - **Muse GROK-SHADE-38 DONE — Phase 5 prep seed / password
   exposure audit (2026-12-08, 12:29 run):** Muse took the
   unclaimed GROK-SHADE-38 packet (audit + tests, no live
