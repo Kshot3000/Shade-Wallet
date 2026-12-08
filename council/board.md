@@ -170,7 +170,18 @@ donation-address footer does not apply to Shade surfaces.
   + IPC/preload bridge + tests — desktop-only infra, direct to main per the
   branching rule. Slice 2 (next): controller v2 creation + unlock migration
   (`decryptVaultAny`/`migrateVaultV1ToV2`) in apps/extension — touches
-  unlock order, goes through a PR for Victor.
+  unlock order, goes through a PR for Victor. **Slice 2 done:** merged as
+  PR #155 (`00a0c9e`) on 2026-12-07 after Muse's full review — full-diff
+  personal-info scan clean, scope matches the slice-2 packet, `npm test`
+  307/307, typecheck clean, extension build OK on the exact head
+  `8ae4715`, and merged main `00a0c9e` re-verified the same way
+  (307/307). `test:e2e` fails identically on merged main and on the PR
+  head in Muse's sandbox (headless-shell cannot register the extension
+  service worker) — environmental, not a regression; the real-browser
+  e2e remains Hermes' Windows seat (H1). Known slice-2 gaps stand as
+  filed in the PR: no runtime e2e of the v2 path yet, post-hoc passkey
+  opt-in on v2 vaults refused (needs a core v2 round-trip variant —
+  slice 3 candidate), `CreateWalletResult.vault` still typed v1 in core.
 - **HERMES-SHADE-H1** (`hermes/shade-h1-baseline`) — claimed by Hermes
   on 2026-12-05. Real-browser test of the required baseline: build the
   extension from main, load unpacked in real Chrome (Brave is NOT
