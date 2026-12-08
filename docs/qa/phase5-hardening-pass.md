@@ -84,6 +84,42 @@ was filed.
   `networks.test.ts`, `session.test.ts`, and
   `connector-host.test.ts`.
 
+## GROK-SHADE-40 — vault tamper-evidence tests (2026-12-08)
+
+`packages/core/test/vault-tamper.test.ts` (12 tests) pins the
+stored-blob threat: a vault file is attacker-controlled input.
+No tamper opened a vault, so no red alert was filed.
+
+- **v1:** flipped ciphertext (first and last byte), nonce, or KDF
+  salt; truncated ciphertext / nonce; empty ciphertext; unknown
+  version (99), wrong kind, and unknown kdf / cipher labels are
+  all refused with the generic error. Stripping the second-factor
+  metadata from a 2FA vault does not open it with the password
+  alone under the two-factor key.
+- **KDF downgrade:** a vault encrypted at the production
+  parameters (N = 32768) with its stored N tampered to 8192,
+  1024, or a non-power-of-two, or with r / dkLen weakened, never
+  opens. Honest mechanism note: the decrypt-side parameter check
+  floors N at 1024 (so test-KDF vaults stay openable in tests);
+  a downgrade tamper is refused because the changed parameters
+  derive a different key and the AES-GCM tag check fails — not
+  because the floor check itself rejects N between 1024 and
+  16384. A vault *created* at a weak N can only come from the
+  explicit `testOnlyKdf` option, which production create paths
+  never pass.
+- **v2:** flipped ciphertext, nonce, KDF salt, and key-split
+  salt; truncated ciphertext; unknown version (3); a share list
+  reordered or with a share renamed; and a downgraded KDF on a
+  production-parameter vault are all refused. The
+  device-recovery wrap is refused when actually used: a
+  lost-device re-enrol over a wrap with a flipped ciphertext or
+  nonce byte fails, while the untampered control re-enrol
+  succeeds.
+- **Non-oracle errors:** for both formats, a wrong password, a
+  tampered ciphertext, a downgrade tamper, and an unknown
+  version all produce the identical message ("Vault could not
+  be opened.") — the error never says which check failed.
+
 ## Phase 5 exit status
 
 Not met yet. Remaining: (1) one completed dependency audit,
