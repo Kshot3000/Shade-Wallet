@@ -120,6 +120,43 @@ No tamper opened a vault, so no red alert was filed.
   version all produce the identical message ("Vault could not
   be opened.") — the error never says which check failed.
 
+## GROK-SHADE-41 — lock-state + approval-replay tests (2026-12-08)
+
+`apps/extension/test/lock-state.test.ts` (9 tests) pins the
+locked-wallet threat: a lock must end every key-using path, and an
+approval granted in one session must not be replayable in the
+next. No path acted while locked, so no red alert was filed.
+
+- **Controller, manual + auto-lock + never-unlocked:** after any
+  of the three, `syncBalances`, both sends, both fee estimators,
+  `registerDust`, `executeConnectorTransaction`,
+  `connectorAddresses`, `enablePasskey`, and the zone-change
+  entry points all refuse with "Unlock the wallet first." —
+  and counting spies prove the refusal happens before any
+  injected network function is called (zero calls while locked),
+  so no path keeps a usable key from the unlocked session.
+- **Core session:** `UnlockedSession.lock()` flips `locked` and
+  `addresses` / `connectorAddresses` / `exportSeeds` /
+  `revealMnemonic` / `switchNetwork` all throw afterwards; a
+  second `lock()` is a no-op.
+- **Approval replay (connector host):** request ids are
+  single-use. A consumed connect id throws on a second
+  `approve`; a completed transaction id ignores later
+  completions and rejections (the settled result stands); a
+  rejected or cancelled id cannot be approved afterwards; an
+  expired id (timeout settles it closed, code `Rejected`) throws
+  on a late approve. Honest scope note: pending host requests
+  live in the service worker, not the popup session, so a popup
+  lock does not cancel them — they remain single-use, the
+  approval window must itself be unlocked before it can act on
+  one, and they time out closed within the host's 5-minute
+  window. No replay path exists through them.
+- **Retained location fix:** locking clears the fix retained
+  from a passing Shade Zone check (H13 slice 4 state) and the
+  gate state with it — a post-lock unlock of a live-zone v2
+  vault refuses with "fresh, precise location fix" until a new
+  check runs, then unlocks.
+
 ## Phase 5 exit status
 
 Not met yet. Remaining: (1) one completed dependency audit,

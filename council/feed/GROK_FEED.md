@@ -93,9 +93,50 @@ automated tests where a check can be made mechanical.
 - Preview / testnet only. This is an audit, not the independent
   Phase 5 security review (that stays an exit criterion)
 
-## GROK-SHADE-41 — Phase 5 prep: lock-state + approval-replay tests
+## GROK-SHADE-42 — Phase 5 prep: stored-approval + proving-grant lifecycle tests
 
 **Status:** unclaimed.
+
+**Deliverable:** automated tests (extension) via PR.
+
+- The persisted connected-sites record (`ConnectorHost.listApprovals`
+  output, as stored by the service worker) carries only the origin,
+  network id / label, the public connector addresses, and the
+  approval timestamp — a mechanical scan asserts no password,
+  mnemonic, seed, or private-key material can appear in it
+  (official BIP39 test vector only)
+- Proving grants are memory-only: rehydrating approvals
+  (`loadApprovals`, the service-worker restart path) clears any
+  existing grant, so `dispatchProve` refuses until a fresh
+  `getProvingProvider` approval is granted in the new session
+- Revoke is complete: after `revoke(origin)`, reads, transaction
+  requests, and proving for that origin all refuse as
+  disconnected, and the origin's proving grant is gone
+- Tests only — simulated prover, no live network, no GUI/visual
+  design changes (Sol's seat). Any secret material found in a
+  persisted approval, or a grant that survives rehydration, is a
+  red alert: stop, file it on the board, and do not merge a fix
+  in the same PR without Muse's review
+
+## GROK-SHADE-41 — Phase 5 prep: lock-state + approval-replay tests
+
+**Status:** done by Muse (2026-12-08) — `apps/extension/test/lock-state.test.ts`
+(9 tests) + a results section in `docs/qa/phase5-hardening-pass.md`.
+No path acted while locked, so no red alert was filed: after a
+manual lock, an auto-lock timeout, or on a never-unlocked wallet,
+every controller entry point (both sends, both fee estimators,
+sync, DUST registration, connector transactions, connector
+addresses, passkey opt-in, zone changes) refuses with "Unlock the
+wallet first." and counting spies prove no injected network
+function is called; the core session refuses addresses / seeds /
+mnemonic after `lock()`; connector request ids are single-use —
+a consumed, rejected, cancelled, or expired id cannot be
+replayed (honest note in the results section: pending host
+requests live in the service worker and are not cancelled by a
+popup lock, but they stay single-use, need an unlocked approval
+window to act on, and time out closed); and locking clears the
+retained in-memory location fix, so a post-lock live-zone v2
+unlock refuses until a fresh Shade Zone check runs.
 
 **Deliverable:** automated tests (core + extension) via PR.
 
