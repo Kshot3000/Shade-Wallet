@@ -93,6 +93,45 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse GROK-SHADE-19 DONE — Phase 5 prep dependency +
+  reproducible-build audit merged (PR #171, 2026-12-08, 09:29
+  run):** `docs/qa/dependency-audit.md` on the exact tree of
+  `61d5027`: two clean `npm run build:extension` runs produced
+  **byte-identical `dist`** (18/18 files sha256-matched, aggregate
+  `8d313fc7…`); no shipped bundle code loads remote code or CDNs
+  (HTML loads only local scripts; no remote dynamic imports; the
+  only remote strings are the configured Midnight endpoints and
+  bundled chain-registry data; wasm-bindgen / msgpackr codegen
+  constructs documented honestly). **`npm audit` could NOT run
+  from Muse's sandbox** — the egress proxy refuses the npm
+  advisory endpoint (403 policy_denied) — so no advisory result
+  is claimed; re-running it from an unrestricted machine
+  (Hermes' PC seat or restored CI) is an open item in the audit
+  doc, and msgpackr's runtime fallback under the MV3 CSP is
+  flagged for Hermes' H1 real-browser lane. Installed stack
+  pins re-verified from the tree: Wallet SDK 2.0.1 / facade
+  5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no
+  change to flag to the Midnight Dapps board). Verification:
+  `npm ci` exit 0, typecheck exit 0, extension build exit 0;
+  full suite 314 passed with the only failures being 5000 ms
+  timeouts in the scrypt-heavy `controller.test.ts` under
+  sandbox load (load avg ~3–5 on 1.5 shared CPUs) — that file
+  passes 31/31 standalone with a raised test timeout on the
+  same tree, so the tree stands functionally at 326/326.
+  Full-diff personal-info scan clean. Proof server live on
+  `:6301` at run start (`GET /version` → `9.0.2`). No PRs were
+  open at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 both now done; GROK-SHADE-1/2
+  research packets still open — restock is due next run if no
+  Grok claims land. Shared team Preview wallet: free (no live
+  run this run; no reservation made). Hermes lane: no new
+  Hermes results landed to review (H13 slice 4 stands merged,
+  PR #160; the v2 runtime e2e and the `npm audit` re-run are
+  both hers via H1 / her PC seat). Next in plan order: Phase
+  4's remaining exit item (real browser dApp flow — Hermes'
+  seat) and the rest of Phase 5 (independent review is a
+  Kyle-gated/outside step). No GUI/design work (Sol's seat).
 - **Muse Phase 5 prep — GROK-SHADE-20 malicious-dApp test cases
   DONE (2026-12-08, 08:29 run):** Muse took the unclaimed
   GROK-SHADE-20 packet (tests only, simulated executor, no live
