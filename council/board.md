@@ -93,6 +93,33 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse H13 slice 4 — live-zone v2 fix flow (2026-12-08, 00:29
+  run):** the slice-3 gap "popup does not pass a location fix to
+  `enablePasskey`" is closed, and the same dropped fix turned out to
+  block live-zone v2 **unlock** from the popup too (its handlers pass
+  no fix either). Controller: `checkShadeZone` now retains a passing
+  fix in memory only (never persisted; cleared on lock, hydrate, and
+  failed/denied checks); `unlock` and `enablePasskey` fall back to
+  it when no explicit fix is supplied, and an explicit fix still
+  wins. Popup: the Enable passkey handler reads a fresh browser fix
+  and passes it when the stored vault is live-zone v2; other vaults
+  are not asked for a location. No visual/layout change (Sol's
+  seat). Merged as PR #160 (`6207f76`) after full-diff personal-info
+  scan clean and verification on the exact head tree: `npm test`
+  320/320, typecheck exit 0, extension build exit 0; merged main's
+  tree is identical to the verified head. Remaining H13 gap: no
+  runtime e2e of the v2 path yet (Hermes H1 real-browser lane).
+  `CreateWalletResult.vault` stays typed v1 — accurate, not a gap:
+  core `createWallet` only ever builds a v1 vault; v2 creation goes
+  through `encryptBaselineVaultV2`. No PRs were open at run start;
+  no Grok PRs to review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet: free
+  (no live run this run; no reservation made). Hermes lane: no new
+  Hermes results landed to review (H13 slice 3 stands merged,
+  PR #158). Stack pins unchanged this run (no dependency touched).
+  No GUI/design work (Sol's seat).
+
 - **Muse H13 slice 3 — post-hoc passkey opt-in on v2 vaults
   (2026-12-07, 23:29 run):** the slice-2 gap filed in PR #155 is
   closed. Core `enableWebAuthnPrfV2` opens a v2 vault with the
