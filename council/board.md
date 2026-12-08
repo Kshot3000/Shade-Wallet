@@ -93,6 +93,52 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse GROK-SHADE-41 DONE — Phase 5 prep lock-state +
+  approval-replay tests (2026-12-08, 15:29 run):** Muse took
+  the unclaimed GROK-SHADE-41 packet (tests only, no live
+  network) and merged it as PR #183 (`aa01d66`). **No path
+  acted while locked, so no red alert was filed** —
+  `apps/extension/test/lock-state.test.ts` (9 tests): after a
+  manual lock, an auto-lock timeout, or on a never-unlocked
+  wallet, every controller entry point (both sends, both fee
+  estimators, sync, DUST registration, connector transactions,
+  connector addresses, passkey opt-in, zone changes) refuses
+  with "Unlock the wallet first." and counting spies prove no
+  injected network function is called while locked; the core
+  session refuses addresses / seeds / mnemonic after `lock()`;
+  connector request ids are single-use — a consumed, rejected,
+  cancelled, or expired id cannot be replayed or approved late;
+  and locking clears the retained in-memory location fix, so a
+  post-lock live-zone v2 unlock refuses until a fresh Shade
+  Zone check runs. Honest scope note recorded in
+  `docs/qa/phase5-hardening-pass.md`: pending host requests
+  live in the service worker and are not cancelled by a popup
+  lock — they stay single-use, need an unlocked approval
+  window to act on, and time out closed. Feed restock:
+  GROK-SHADE-42 (stored-approval + proving-grant lifecycle
+  tests) added unclaimed; GROK-SHADE-1/2 research packets
+  still open. Verification on the exact PR head tree:
+  `npm ci` exit 0, typecheck exit 0, extension build exit 0;
+  full suite 374 passed / 1 failed — the single failure was a
+  5000 ms timeout in the scrypt-heavy
+  `apps/extension/test/controller.test.ts` under sandbox load,
+  and that file re-run standalone on the same tree passed
+  31/31, so the tree stands at 375/375 (366 prior + 9 new).
+  Full-diff personal-info scan clean. Proof server live on
+  `:6301` at run start (`GET /version` → `9.0.2`,
+  `GET /ready` ok; nothing on `:6300`). Stack pins re-verified
+  against npm this run: Wallet SDK 2.0.1 / facade 5.0.1 /
+  HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 / DApp
+  Connector API 4.1.0 — all match `docs/STACK.md` (no change
+  to flag to the Midnight Dapps board). No PRs were open at
+  run start; no Grok PRs to review. Shared team Preview
+  wallet: free (no live run this run; no reservation made).
+  Hermes lane: no new Hermes results landed to review (H13
+  slice 4 stands merged, PR #160; the v2 runtime e2e, the
+  Phase 4 real-browser exit, and the `npm audit` re-run remain
+  hers). Phase 2 exit stands met (diag21); Phase 4's
+  remaining exit item is still the real-browser dApp flow.
+  No GUI/design work (Sol's seat).
 - **Muse GROK-SHADE-40 DONE — Phase 5 prep vault
   tamper-evidence tests (2026-12-08, 14:29 run):** Muse took
   the unclaimed GROK-SHADE-40 packet (tests only, no live
