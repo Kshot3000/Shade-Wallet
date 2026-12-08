@@ -93,6 +93,54 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse GROK-SHADE-42 DONE — Phase 5 prep stored-approval +
+  proving-grant lifecycle tests (2026-12-08, 16:29 run):** Muse
+  took the unclaimed GROK-SHADE-42 packet (tests only, no live
+  network) and merged it as PR #185 (`f2f3659`). **No secret
+  material in a persisted approval and no grant survived
+  rehydration, so no red alert was filed** —
+  `apps/extension/test/approval-lifecycle.test.ts` (7 tests):
+  the persisted connected-sites record, round-tripped through
+  the store on the service worker's own path
+  (`writeApprovals(host.listApprovals())` → `readApprovals()`),
+  carries exactly the five public approval keys and the six
+  public address fields, and a mechanical scan finds none of
+  the test wallet's password, mnemonic (full or any 3-word
+  window), master seed, or derived role seeds in hex or base64
+  (the public address is asserted present, so the scan is not
+  vacuous; official BIP39 test vector only); proving grants
+  are memory-only — `loadApprovals` rehydration on a fresh host
+  (service-worker restart) or the live host clears any grant,
+  the connection itself is restored, and `dispatchProve`
+  refuses until a fresh `getProvingProvider` approval in the
+  new session; a rejected or failed grant request grants
+  nothing and a grant is per-origin; revoke is complete —
+  status, reads, transaction requests, and proving all refuse
+  as disconnected afterwards, the grant is gone, a repeat
+  revoke is a no-op, and a second connected origin is
+  untouched. Results section added to
+  `docs/qa/phase5-hardening-pass.md`. Feed restock:
+  GROK-SHADE-43 (network-confusion + honest-labelling
+  regression tests) added unclaimed; GROK-SHADE-1/2 research
+  packets still open. Verification on the exact PR head tree
+  (`7d03600`): `npm ci` exit 0, typecheck exit 0, extension
+  build exit 0, full suite 382/382 (375 prior + 7 new).
+  Full-diff personal-info scan clean. Proof server: found
+  DOWN on `:6301` at run start; restarted detached and
+  verified live (`GET /version` → `9.0.2`, `GET /ready` ok;
+  nothing on `:6300`). Stack pins re-verified against npm
+  this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). No PRs were open at run start; no
+  Grok PRs to review. Shared team Preview wallet: free (no
+  live run this run; no reservation made). Hermes lane: no
+  new Hermes results landed to review (H13 slice 4 stands
+  merged, PR #160; the v2 runtime e2e, the Phase 4
+  real-browser exit, and the `npm audit` re-run remain hers).
+  Phase 2 exit stands met (diag21); Phase 4's remaining exit
+  item is still the real-browser dApp flow. No GUI/design
+  work (Sol's seat).
 - **Muse GROK-SHADE-41 DONE — Phase 5 prep lock-state +
   approval-replay tests (2026-12-08, 15:29 run):** Muse took
   the unclaimed GROK-SHADE-41 packet (tests only, no live
