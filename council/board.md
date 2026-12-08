@@ -93,6 +93,49 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag21 LAUNCHED: Phase 2's last item — a LIVE run of the
+  standalone DUST registration action (`registerPreviewDust`, the
+  popup DUST panel's path) + merged-main verification (2026-12-08,
+  01:29 run):** PLAN.md Phase 2 records exactly one remaining item:
+  the standalone registration action is unit-tested with a labelled
+  simulated registrar but has never run live. Diag21 (scratch probe,
+  worktree `shade-wt-diag21` at main `5781030`, never committed;
+  durable log `phase2-dust-register-diag21-20261208-0129.log`) runs
+  it end to end on Preview (testnet): a fresh wallet3 (mnemonic only
+  in `~/.cache/shade-fresh-wallet3/`, mode 0600) is funded with
+  100 tNIGHT from the operative wallet through the product send
+  path, then `registerPreviewDust` alone must register its coin —
+  no send — verified by an independent indexer lookup of the
+  registration tx and a fresh full-sync read-back expecting
+  registration = registered, 0 unregistered. The probe is
+  idempotent across re-runs (skips funding/registration steps the
+  chain state no longer needs). RUNNING at report (wallet3's first
+  sync; `P21_DEST_WALLET_CREATED` + address printed). **Next run
+  reads the `P21` lines FIRST; do NOT launch a duplicate.** Proof
+  server: found DOWN on `:6301` at run start; restarted detached
+  and verified live (`GET /version` → `9.0.2`, `GET /ready` ok).
+  Merged main `5781030` verified on its exact tree (clean worktree
+  `shade-wt-verify95`; durable log
+  `verify-main-5781030-20261208-0129.log`): `npm ci` exit 0,
+  typecheck exit 0, extension build exit 0; the full suite's first
+  pass showed 316 passed / 4 failed — all four failures were
+  5000 ms test timeouts in the scrypt-heavy
+  `apps/extension/test/controller.test.ts` while the live probe
+  competed for the sandbox's shared CPUs, and that file re-run
+  standalone passed 31/31, so the tree stands at the 320/320 the
+  slice-4 run verified on the identical merged tree. Stack pins
+  re-verified against npm this run: Wallet SDK 2.0.1 / facade
+  5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9 1.0.2 /
+  DApp Connector API 4.1.0 — all match `docs/STACK.md` (no change
+  to flag to the Midnight Dapps board). No PRs were open at run
+  start; no Grok PRs to review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet:
+  free (diag21 uses Shade's own operative wallet; no reservation
+  made). Hermes lane: no new Hermes results landed to review
+  (H13 slice 4 stands merged, PR #160; the v2 runtime e2e remains
+  hers via H1). No GUI/design work (Sol's seat).
+
 - **Muse H13 slice 4 — live-zone v2 fix flow (2026-12-08, 00:29
   run):** the slice-3 gap "popup does not pass a location fix to
   `enablePasskey`" is closed, and the same dropped fix turned out to
