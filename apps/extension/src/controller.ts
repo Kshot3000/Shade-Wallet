@@ -233,6 +233,13 @@ export class ExtensionWallet {
   #hasShadeZone = false;
   #shadeMode = false;
   #shadeZoneGate: ShadeZoneGateResult | null = null;
+  /**
+   * H13 slice 4: the last location fix that passed checkShadeZone this
+   * session, kept in memory only (never persisted, cleared on lock) so
+   * live-zone v2 unlock / passkey opt-in can derive zone candidates
+   * without the caller re-supplying a fix the gate already consumed.
+   */
+  #zoneFix: GeoFix | null = null;
   #zoneChange: ZoneChangeState = { status: "none" };
   #hasSecondFactor = false;
   #pendingRecoveryCode: string | null = null;
@@ -277,6 +284,7 @@ export class ExtensionWallet {
     this.#hasSecondFactor = Boolean(record && hasSecondFactor(record.vault));
     this.#shadeMode = false;
     this.#shadeZoneGate = null;
+    this.#zoneFix = null;
     this.#pendingRecoveryCode = null;
     if (record && record.networkId !== "preview") {
       // A record from a future build for another network is refused here.
@@ -326,6 +334,7 @@ export class ExtensionWallet {
     this.#pendingMnemonic = null;
     this.#shadeMode = false;
     this.#shadeZoneGate = null;
+    this.#zoneFix = null;
     this.#pendingRecoveryCode = null;
   }
 
@@ -459,6 +468,10 @@ export class ExtensionWallet {
       this.#shadeZoneGate = result;
       this.#shadeMode = true;
       this.#hasShadeZone = true;
+      // H13 slice 4: retain the fix so the following unlock (and a later
+      // passkey opt-in in the same session) can derive zone candidates
+      // from it; the popup's callers do not carry the fix themselves.
+      this.#zoneFix = fix;
       return result;
     }
     if (!record || !hasShadeZone(record.vault)) {
@@ -473,6 +486,7 @@ export class ExtensionWallet {
     this.#shadeZoneGate = result;
     this.#shadeMode = result.ok;
     this.#hasShadeZone = true;
+    this.#zoneFix = result.ok ? fix : null;
     return result;
   }
 
@@ -480,6 +494,7 @@ export class ExtensionWallet {
     const result = evaluateShadeZoneError(reason);
     this.#shadeZoneGate = result;
     this.#shadeMode = false;
+    this.#zoneFix = null;
     return result;
   }
 
@@ -506,11 +521,15 @@ export class ExtensionWallet {
     const gate = this.#shadeZoneGate;
     const hasZone = hasShadeZone(record.vault);
     const twoFactor = hasSecondFactor(record.vault);
+    // H13 slice 4: an explicit fix wins; otherwise fall back to the fix
+    // retained from this session's passing Shade Zone check.
+    const effectiveFix = options.fix ?? this.#zoneFix ?? undefined;
     this.lock();
     this.#hasShadeZone = hasZone;
     this.#hasSecondFactor = twoFactor;
     this.#shadeMode = shadeMode;
     this.#shadeZoneGate = gate;
+    this.#zoneFix = effectiveFix ?? null;
 
     // H13 slice 2 (mirrors apps/android/src/unlock.ts): v2 vaults unlock with
     // their full share set — passkey plus zone and device shares. v1 vaults
@@ -529,10 +548,10 @@ export class ExtensionWallet {
     try {
       if (!migrating && needs.includes("zone")) {
         if (hasLiveZone(vault)) {
-          if (!options.fix) {
+          if (!effectiveFix) {
             throw new Error("Shade needs a fresh, precise location fix to unlock this wallet.");
           }
-          candidates = zoneSecretCandidates(options.fix, vault.keySplit.zoneGrid);
+          candidates = zoneSecretCandidates(effectiveFix, vault.keySplit.zoneGrid);
           shares.zoneCandidates = candidates;
         } else {
           const encoded = readEncryptedShadeZone(vault);
@@ -686,13 +705,16 @@ export class ExtensionWallet {
       let zoneSecret: Uint8Array | undefined;
       let candidates: Uint8Array[] | undefined;
       let deviceShare: Uint8Array | undefined;
+      // H13 slice 4: an explicit fix wins; otherwise fall back to the fix
+      // retained from this session's passing Shade Zone check.
+      const effectiveFix = fix ?? this.#zoneFix ?? undefined;
       try {
         if (needs.includes("zone")) {
           if (hasLiveZone(vault)) {
-            if (!fix) {
+            if (!effectiveFix) {
               throw new Error("Shade needs a fresh, precise location fix to add a passkey to this wallet.");
             }
-            candidates = zoneSecretCandidates(fix, vault.keySplit.zoneGrid);
+            candidates = zoneSecretCandidates(effectiveFix, vault.keySplit.zoneGrid);
             shares.zoneCandidates = candidates;
           } else {
             const encoded = readEncryptedShadeZone(vault);

@@ -655,7 +655,10 @@ function bind(screen: PopupScreen): void {
   );
   on("enable-passkey", () =>
     void run(async () => {
-      await wallet.enablePasskey(field("enable-passkey-password"), browserPrfProvider);
+      // H13 slice 4: a live-zone v2 vault needs a fresh location fix to
+      // re-seal with the passkey share; other vaults are not asked for one.
+      const fix = wallet.snapshot().liveZone ? await readBrowserFix() : undefined;
+      await wallet.enablePasskey(field("enable-passkey-password"), browserPrfProvider, fix);
     }),
   );
   on("confirm-recovery", () => {
