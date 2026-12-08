@@ -52,6 +52,38 @@ exactly as observed.
   or explicit opt-in flow — by design until the owner decides
   on mainnet; boarded here so it is not mistaken for done.
 
+## GROK-SHADE-39 — mainnet-refusal regression sweep (2026-12-08)
+
+`packages/core/test/mainnet-refusal.test.ts` (8 tests) pins the
+refusal at the entry points the earlier per-module tests did not
+reach as a group. No uncovered surface was found, so no red alert
+was filed.
+
+- The **live** (non-simulated) `sendUnshieldedPreview` and
+  `sendShieldedPreview` refuse a mainnet destination with
+  `MainnetGatedError`, and a status spy proves no send phase
+  (`starting` / `syncing` / …) was ever entered — the refusal
+  precedes any network or proving work. Both live fee estimators
+  refuse the same way.
+- The **connector executor** (`executePreviewConnectorTransaction`)
+  refuses a mainnet `makeTransfer` recipient and a mainnet address
+  inside `submitTransaction` with `MainnetGatedError`, before the
+  facade is opened.
+- **Session unlock** checks the gate before credentials:
+  `unlockWallet(..., { networkId: "mainnet" })` refuses with
+  `MainnetGatedError` even with a wrong password, and even before
+  a malformed vault is parsed — there is no "unlock first, refuse
+  later" ordering.
+- The Preview sync / send / DUST-registration entry points take
+  **no network parameter at all** — they are Preview-only by
+  construction (`buildPreviewSyncConfig` always yields the
+  Preview (testnet) config, pinned) — so their only mainnet
+  surface is the destination address, covered above. The
+  catalog-level gate (`assertActionAllowed` / `prepareEndpoints`)
+  and the connector connect gate were already pinned in
+  `networks.test.ts`, `session.test.ts`, and
+  `connector-host.test.ts`.
+
 ## Phase 5 exit status
 
 Not met yet. Remaining: (1) one completed dependency audit,
