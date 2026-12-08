@@ -8,6 +8,12 @@ import {
   encryptVault,
   hasSecondFactor,
 } from "./vault.js";
+import {
+  type EncryptedVaultV2,
+  type VaultShares,
+  decryptVaultV2,
+  encryptVaultV2,
+} from "./vault-v2.js";
 
 export const PRF_UNAVAILABLE_MESSAGE =
   "This authenticator does not support the WebAuthn PRF extension. Shade will not enable 2FA without PRF, and does not offer TOTP.";
@@ -120,6 +126,78 @@ export async function enableWebAuthnPrf(
     if (vault.pendingZoneChange) {
       encrypted.pendingZoneChange = vault.pendingZoneChange;
     }
+    return { vault: encrypted, recoveryCode: encodeRecoveryCode(created.share) };
+  } finally {
+    wipeBytes(created.share);
+    wipeBytes(prfSalt);
+    wipeBytes(created.credentialId);
+  }
+}
+
+/**
+ * H13 slice 3: post-hoc passkey opt-in for a v2 vault (the v1 path above
+ * cannot re-encrypt v2). Opens the vault with the shares it already
+ * requires (`currentShares`: zone / zoneCandidates / device, as at
+ * unlock), creates the passkey, and re-seals under the same shares plus
+ * the new passkey share. A live-zone vault is re-sealed from the exact
+ * zone inside its payload, so no candidate guessing is involved. When
+ * the vault then has passkey + zone + device, `encryptVaultV2` adds the
+ * device-recovery wrap automatically. Pending zone change / move
+ * records and a legacy zone record carry over unchanged. The recovery
+ * code is the PRF share and is returned once — it is never stored.
+ */
+export async function enableWebAuthnPrfV2(
+  vault: EncryptedVaultV2,
+  password: string,
+  currentShares: VaultShares,
+  prf: PrfProvider,
+  options: { testOnlyKdf?: { N: number } } = {},
+): Promise<{ vault: EncryptedVaultV2; recoveryCode: string }> {
+  if (hasSecondFactor(vault) || vault.keySplit.shares.includes("passkey")) {
+    throw new VaultError("Passkey 2FA is already enabled on this wallet.");
+  }
+  if (currentShares.passkey) {
+    throw new VaultError("A key share is invalid.");
+  }
+  const payload = await decryptVaultV2(vault, password, currentShares);
+  const prfSalt = randomBytes(PRF_SALT_LENGTH);
+  let created: { credentialId: Uint8Array; share: Uint8Array };
+  try {
+    created = await prf.create({ prfSalt });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : PRF_UNAVAILABLE_MESSAGE;
+    throw new VaultError(message.includes("PRF") || message.includes("TOTP") ? message : PRF_UNAVAILABLE_MESSAGE);
+  }
+  if (!created.share || created.share.length !== SHARE_LENGTH || !created.credentialId.length) {
+    wipeBytes(created.share ?? new Uint8Array());
+    throw new VaultError(PRF_UNAVAILABLE_MESSAGE);
+  }
+  try {
+    const liveZone = vault.keySplit.zoneGrid !== undefined;
+    if (liveZone && !payload.shadeZone) {
+      throw new VaultError("Vault could not be opened.");
+    }
+    const { zoneCandidates: _candidates, zone: _zone, ...rest } = currentShares;
+    const encrypted = await encryptVaultV2(payload.mnemonic, password, {
+      createdAt: new Date(payload.createdAt),
+      accountIndex: payload.accountIndex,
+      ...(options.testOnlyKdf ? { testOnlyKdf: options.testOnlyKdf } : {}),
+      shares: {
+        ...rest,
+        ...(!liveZone && currentShares.zone ? { zone: currentShares.zone } : {}),
+        passkey: created.share,
+      },
+      ...(liveZone ? { zone: payload.shadeZone } : {}),
+      secondFactor: {
+        version: 1,
+        kind: "webauthn-prf",
+        credentialId: toB64(created.credentialId),
+        prfSalt: toB64(prfSalt),
+      },
+    });
+    if (vault.shadeZone) encrypted.shadeZone = vault.shadeZone;
+    if (vault.pendingZoneChange) encrypted.pendingZoneChange = vault.pendingZoneChange;
+    if (vault.pendingZoneMove) encrypted.pendingZoneMove = vault.pendingZoneMove;
     return { vault: encrypted, recoveryCode: encodeRecoveryCode(created.share) };
   } finally {
     wipeBytes(created.share);

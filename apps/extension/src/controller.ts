@@ -36,6 +36,7 @@ import {
   evaluateShadeZone,
   evaluateShadeZoneError,
   enableWebAuthnPrf,
+  enableWebAuthnPrfV2,
   evaluatePrfShare,
   decodeRecoveryCode,
   type PrfProvider,
@@ -664,7 +665,7 @@ export class ExtensionWallet {
    * The password is needed again to re-encrypt. The recovery code is
    * shown once and is not stored.
    */
-  async enablePasskey(password: string, prf: PrfProvider): Promise<string> {
+  async enablePasskey(password: string, prf: PrfProvider, fix?: GeoFix): Promise<string> {
     this.checkAutoLock();
     if (!this.#session) {
       throw new Error("Unlock the wallet first.");
@@ -674,10 +675,52 @@ export class ExtensionWallet {
       throw new Error("No vault is stored.");
     }
     if (isEncryptedVaultV2(record.vault)) {
-      // H13 slice 2: post-hoc passkey opt-in re-encrypts via the v1 path
-      // (decryptVault/encryptVault); v2 needs a core round-trip variant that
-      // does not exist yet. Baseline 2FA at create() time is unaffected.
-      throw new Error("Passkey opt-in on a v2 vault is not supported yet.");
+      // H13 slice 3: v2 opt-in re-seals through core's v2 round-trip
+      // (enableWebAuthnPrfV2). The shares the vault already requires are
+      // gathered exactly as at unlock: live-zone candidates from a fresh
+      // fix, the legacy zone secret from its record, the device share
+      // from the host source.
+      const vault = record.vault;
+      const needs = requiredVaultShares(vault);
+      const shares: VaultShares = {};
+      let zoneSecret: Uint8Array | undefined;
+      let candidates: Uint8Array[] | undefined;
+      let deviceShare: Uint8Array | undefined;
+      try {
+        if (needs.includes("zone")) {
+          if (hasLiveZone(vault)) {
+            if (!fix) {
+              throw new Error("Shade needs a fresh, precise location fix to add a passkey to this wallet.");
+            }
+            candidates = zoneSecretCandidates(fix, vault.keySplit.zoneGrid);
+            shares.zoneCandidates = candidates;
+          } else {
+            const encoded = readEncryptedShadeZone(vault);
+            if (encoded) {
+              const zone = await decryptShadeZone(encoded);
+              zoneSecret = deriveZoneSecret(zone);
+              shares.zone = zoneSecret;
+            }
+          }
+        }
+        if (needs.includes("device")) {
+          if (!this.#deviceShare) {
+            throw new Error("This wallet needs its device share to add a passkey.");
+          }
+          deviceShare = await this.#deviceShare.read();
+          shares.device = deviceShare;
+        }
+        const enabled = await enableWebAuthnPrfV2(vault, password, shares, prf);
+        await this.#store.write({ ...record, vault: enabled.vault });
+        this.#hasSecondFactor = true;
+        this.#pendingRecoveryCode = enabled.recoveryCode;
+        this.touch();
+        return enabled.recoveryCode;
+      } finally {
+        if (zoneSecret) wipeBytes(zoneSecret);
+        for (const candidate of candidates ?? []) wipeBytes(candidate);
+        if (deviceShare) wipeBytes(deviceShare);
+      }
     }
     const enabled = await enableWebAuthnPrf(record.vault, password, prf);
     await this.#store.write({ ...record, vault: enabled.vault });
