@@ -24,12 +24,13 @@ import {
   type SimulatedPreviewSendResult,
   assertPreviewSendAllowed,
   ensureSpendableDust,
+  estimateTransferFeeSpecks,
   openFacade,
   registerDustIfNeeded,
   waitForSync,
 } from "./preview-send.js";
 import { waitForPreviewTransaction } from "./preview-tx.js";
-import type { FacadeState } from "@midnightntwrk/wallet-sdk-facade";
+import type { FacadeState, WalletFacade } from "@midnightntwrk/wallet-sdk-facade";
 
 const NIGHT_RAW = Token.night;
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
@@ -133,26 +134,27 @@ export async function sendShieldedPreview(
       ? await waitForPreviewTransaction(dustRegistrationTxId, { timeoutMs: confirmTimeoutMs })
       : undefined;
 
-    await ensureSpendableDust(facade, report, 20 * 60 * 1000, options.signal);
-
-    report("building");
     const ttl = new Date((options.now ?? Date.now)() + ttlMs);
     const receiver = previewShieldedReceiver(to);
-    let recipe = await facade.transferTransaction(
-      [
-        {
-          type: "shielded",
-          outputs: [
-            {
-              type: NIGHT_RAW,
-              receiverAddress: receiver,
-              amount,
-            },
-          ],
-        },
-      ],
-      { ttl },
-    );
+    const groups = [
+      {
+        type: "shielded",
+        outputs: [
+          {
+            type: NIGHT_RAW,
+            receiverAddress: receiver,
+            amount,
+          },
+        ],
+      },
+    ] as Parameters<WalletFacade["transferTransaction"]>[0];
+    // Same fee-aware DUST wait as the unshielded path: cover the actual
+    // fee, not merely > 0; fall back to > 0 when no estimate is available.
+    const feeSpecks = await estimateTransferFeeSpecks(facade, groups, ttl, options.now);
+    await ensureSpendableDust(facade, report, 20 * 60 * 1000, options.signal, feeSpecks ?? 0n);
+
+    report("building");
+    let recipe = await facade.transferTransaction(groups, { ttl });
     recipe = (await facade.signRecipe(recipe, (data) => keystore.signDataAsync(data))) as typeof recipe;
     report("proving");
     const finalized = await facade.finalizeRecipe(recipe);
