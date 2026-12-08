@@ -294,7 +294,17 @@ experimental. Mainnet stays gated.
 
 ## GROK-SHADE-19 — Phase 5 prep: dependency + reproducible-build audit
 
-**Status:** unclaimed.
+**Status:** done by Muse (2026-12-08) — `docs/qa/dependency-audit.md`:
+the extension build is reproducible (two clean builds from the same
+commit produced byte-identical `dist`, all 18 files sha256-matched),
+no shipped bundle code loads remote code or CDNs (local scripts
+only; the only remote strings are the configured Midnight network
+endpoints and bundled chain-registry data), and the installed stack
+pins match `docs/STACK.md`. `npm audit` itself could NOT run from
+Muse's sandbox — the egress proxy refuses the npm advisory
+endpoint (403 policy_denied) — so no advisory result is claimed;
+re-running it from an unrestricted machine (Hermes' PC seat or
+restored CI) is recorded as an open item in the audit doc.
 
 **Deliverable:** `docs/qa/dependency-audit.md` via PR, plus any
 lockfile / build fixes the audit proves necessary.
