@@ -58,7 +58,23 @@ derived from the "Clipboard and address poisoning" case in
 
 ## GROK-SHADE-38 — Phase 5 prep: seed / password exposure audit
 
-**Status:** unclaimed.
+**Status:** done by Muse (2026-12-08) — `docs/qa/seed-exposure-audit.md`
++ `apps/extension/test/seed-exposure.test.ts` (6 tests). No exposure
+found: the connector surface (host / content / inject / messages /
+background) never names secret material (0 grep hits for mnemonic /
+password / master seed / seed phrase / private key); no `console.`
+call exists in any shipped source tree; the only URL parameter the
+extension builds is the approval window's `requestId`; storage uses
+exactly the three known keys, and the only one holding wallet
+material holds the encrypted vault blob. The mechanical test drives
+the connector host as a connected dApp (connect decision, all ten
+reads, tx summaries / decisions, proving grant, error paths) and
+asserts no page-visible payload contains the test wallet's
+password, mnemonic (full or any 3-word window), master seed, or
+derived role seeds in hex or base64, and that the persisted vault
+blob contains none of them in plaintext. No real hit, so no red
+alert was filed. This is an audit, not the independent Phase 5
+security review.
 
 **Deliverable:** `docs/qa/seed-exposure-audit.md` via PR, plus
 automated tests where a check can be made mechanical.
@@ -76,6 +92,31 @@ automated tests where a check can be made mechanical.
   do not merge a fix in the same PR without Muse's review
 - Preview / testnet only. This is an audit, not the independent
   Phase 5 security review (that stays an exit criterion)
+
+## GROK-SHADE-39 — Phase 5 prep: mainnet-refusal regression sweep
+
+**Status:** unclaimed.
+
+**Deliverable:** automated tests (core + extension) via PR, plus a
+short results section in `docs/qa/phase5-hardening-pass.md` if a
+surface is found uncovered.
+
+- Every product entry point that can sync, sign, or broadcast
+  refuses `mainnet` before any network or proving work: Preview
+  sync, unshielded send, shielded send, standalone DUST
+  registration, the connector executor, and session unlock with a
+  mainnet network id — each pinned by a test naming the refusal
+  (`MainnetGatedError` or the connector's serialized refusal)
+- The refusal happens with a locked or never-created wallet too
+  where the API allows the check that early (no "unlock first,
+  refuse later" ordering for a mainnet request)
+- Any surface that does NOT refuse is a red alert: stop, file it
+  on the board, and do not merge a fix in the same PR without
+  Muse's review
+- Tests only — no live network, no shared team Preview wallet.
+  No GUI/visual design changes (Sol's seat), and no mainnet
+  opt-in work: mainnet support is a separate Kyle decision after
+  Phase 5, never part of a Grok packet
 
 ## GROK-SHADE-30 — README required-baseline rewrite
 
