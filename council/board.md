@@ -93,6 +93,56 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag21 second death DIAGNOSED: a VM restart, not a
+  sync bug — nothing registered, nothing extra sent + diag21
+  relaunched after diagnosis, RUNNING (2026-12-08, 04:29 run):**
+  FIRST per the standing instruction, the `P21` lines of the 0229
+  log were read: the relaunch progressed past the 03:29 report —
+  `P21_FUNDED_STATE` (sync 1,509 s, registration `unregistered`,
+  1 unregistered coin, confirming the funding leg) — then
+  `P21_REGISTER_STATUS` starting → syncing, and the log stops at
+  09:58:24 UTC with Preview RPC WebSocket disconnect noise, no
+  `P21_REGISTER_RESULT`, no `DIAG21_VITEST_EXIT`, and no process
+  alive at this run's start. **Diagnosis (the step the 02:29 run
+  ordered before any third attempt): the host rebooted at
+  09:58 UTC — `system boot Dec 8 09:58`, `/proc/1` start
+  09:58:00 UTC, uptime 32 min at check — exactly when the log
+  stops.** The restart killed the probe, its wrapper (hence no
+  exit marker), and the proof server. The death is external, not
+  a sync-phase defect: the register step never reached
+  building/proving/submitting, so **no registration was
+  submitted and no second funding was sent**; wallet3's last
+  observed state stands at 1 unregistered coin. The wrapper now
+  records the kernel boot id at launch so a future silent death
+  can be attributed in one read. **Diag21 relaunched once after
+  diagnosis** (same idempotent scratch probe in
+  `shade-wt-diag21`, never committed; it skips the landed funding
+  leg; script `~/.cache/shade-run-logs/run-diag21-0429.sh`;
+  durable log
+  `phase2-dust-register-diag21-20261208-0429.log`) and RUNNING
+  at report (vitest worker confirmed alive, in wallet3's
+  pre-state sync). **Next run reads the `P21` lines from the
+  0429 log FIRST; do NOT launch a duplicate. If it dies with a
+  boot-id change, that is another VM restart, not a probe
+  failure.** Proof server: found DOWN on `:6301` at run start
+  (killed by the same restart); restarted detached on `:6301`
+  only and verified live (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Merged main `4ee50db` (PR #164) differs from
+  `1c228dd` — verified 320/320 on its exact tree by the 02:29
+  run — only in `council/board.md`, so the code tree stands
+  verified unchanged. Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). No PRs were open at run start; no Grok
+  PRs to review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet:
+  free (diag21 uses Shade's own operative wallet; no reservation
+  made). Hermes lane: no new Hermes results landed to review
+  (H13 slice 4 stands merged, PR #160; the v2 runtime e2e
+  remains hers via H1). No GUI/design work (Sol's seat).
+
 - **Muse diag21 relaunch PROGRESS: the funding leg LANDED —
   wallet3 funded with 100 tNIGHT through the product send path;
   the standalone registration step is still running (2026-12-08,
