@@ -93,6 +93,47 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse Phase 5 prep — GROK-SHADE-20 malicious-dApp test cases
+  DONE (2026-12-08, 08:29 run):** Muse took the unclaimed
+  GROK-SHADE-20 packet (tests only, simulated executor, no live
+  network) and merged it as PR #169 (`bbc4ce8`). Six host-level
+  cases added to `apps/extension/test/connector-host.test.ts`:
+  connect to an unknown or non-Preview network refused with no
+  approval screen; connect from a missing, opaque (`"null"`), or
+  `file://` origin refused with no screen; a transaction request
+  from a revoked origin refused as Disconnected; connect and
+  transaction approvals time out closed (a late approval is
+  refused and nothing is granted); a `makeTransfer` summary keeps
+  the shielded label on a shielded output and always carries the
+  DUST fee line. The mainnet-connect, mainnet-destination, and
+  never-connected cases already stood covered. Verification on
+  the exact PR head tree: `npm ci` exit 0, typecheck exit 0,
+  extension build exit 0; full suite 324 passed / 2 failed — both
+  failures were 5000 ms timeouts in the scrypt-heavy
+  `apps/extension/test/controller.test.ts` under shared CPUs, and
+  that file re-run standalone on the same tree passed 31/31, so
+  the tree stands at 326/326. Full-diff personal-info scan clean.
+  Merged main differs from the verified head only in
+  `council/feed/GROK_FEED.md` (the packet's own status update).
+  Proof server: found DOWN on `:6301` at run start; restarted
+  detached and verified live (`GET /version` → `9.0.2`,
+  `GET /ready` ok). Stack pins re-verified against npm this run:
+  Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format
+  4.0.1 / ledger-v9 1.0.2 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 (Phase 5 dependency +
+  reproducible-build audit) is now the only unclaimed packet,
+  plus GROK-SHADE-1/2 research packets still open — at the
+  restock threshold; next run should add one packet in plan
+  order if GROK-SHADE-19 stays unclaimed. Shared team Preview
+  wallet: free (no live run this run; no reservation made).
+  Hermes lane: no new Hermes results landed to review (H13
+  slice 4 stands merged, PR #160; the v2 runtime e2e and the
+  Phase 4 real-browser exit remain hers via H1). Phase 2 exit
+  stands met (diag21); Phase 4's remaining exit item is still
+  the real-browser dApp flow through the extension approval
+  screen. No GUI/design work (Sol's seat).
 - **Muse diag21 COMPLETE — Phase 2 exit MET: the standalone DUST
   registration action is LIVE-VERIFIED on Preview (testnet)
   (2026-12-08, 07:29 run):** The 0429 log's `P21` lines show the
