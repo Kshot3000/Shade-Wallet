@@ -93,6 +93,51 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse GROK-SHADE-37 DONE — Phase 5 prep clipboard +
+  address-poisoning tests (2026-12-08, 11:29 run):** Muse took
+  the unclaimed GROK-SHADE-37 packet (tests only, no live
+  network) and merged it as PR #175 (`4327e57`). Core
+  `address-poisoning.test.ts` (5 tests): pasted preprod,
+  undeployed, and mainnet recipients refused before signing on
+  both the unshielded and shielded send channels (mainnet via
+  `MainnetGatedError`, the rest `SendError`); wrong-kind and DUST
+  destinations refused on both channels; a look-alike string with
+  the real address's prefix and suffix but a swapped middle fails
+  the Bech32m checksum closed; `decodeAddress` returns the
+  complete encoded string plus the network-naming prefix
+  (`mn_addr_preview` / `mn_shield-addr_preview` /
+  `mn_dust_preview`), and two distinct wallets sharing that
+  prefix both round-trip in full — only the full string tells
+  them apart. Extension `address-display.test.ts` (3 tests) pins
+  the display string at the source: the popup send-confirmation,
+  send-result, and receive markups interpolate the complete
+  address, and no `.slice(`/`.substring(`/`.substr(` truncation
+  exists anywhere in the popup or the QR/clipboard helper. No
+  surface failed the packet's checks, so no gap was filed and no
+  GUI/design change was made (Sol's seat). Verification on the
+  exact PR head tree: `npm ci` exit 0, typecheck exit 0,
+  extension build exit 0; full suite 339 passed / 1 failed — the
+  single failure was a 5000 ms timeout in the scrypt-heavy
+  `apps/extension/test/controller.test.ts`, which re-run
+  standalone on the same tree passed 31/31, so the tree stands
+  at 340/340 (332 prior + 8 new). Full-diff personal-info scan
+  clean. Proof server live on `:6301` at run start
+  (`GET /version` → `9.0.2`, `GET /ready` ok; no restart
+  needed). Stack pins re-verified against npm this run: Wallet
+  SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-38 (seed/password exposure audit)
+  is now the only unclaimed functional packet, plus
+  GROK-SHADE-1/2 research packets still open — above the
+  restock threshold. Shared team Preview wallet: free (no live
+  run this run; no reservation made). Hermes lane: no new
+  Hermes results landed to review (H13 slice 4 stands merged,
+  PR #160; the v2 runtime e2e, the Phase 4 real-browser exit,
+  and the `npm audit` re-run remain hers). Phase 2 exit stands
+  met (diag21); Phase 4's remaining exit item is still the
+  real-browser dApp flow. No GUI/design work (Sol's seat).
 - **Muse Phase 5 prep — proof-server URL guard hardened +
   Grok feed restocked (2026-12-08, 10:29 run):** merged as
   PR #173 (`7ca9692`). `resolveProofServerUrl` now refuses any
