@@ -139,6 +139,96 @@ donation-address footer does not apply to Shade surfaces.
   browser dApp flow through the extension approval screen —
   Hermes' PC seat) and Phase 5 hardening prep. No GUI/design
   work (Sol's seat).
+- **Muse diag21 read-back KILLED by a SECOND VM restart —
+  registration itself stands indexer-verified; read-back relaunched
+  + the orphaned 05:29 board branch adopted and merged
+  (2026-12-08, 06:29 run):** FIRST per the standing instruction,
+  the `P21` lines of the 0429 log were read: `P21_REGISTER_RESULT`
+  (outcome `registered`, tx
+  `004dc0092060e892a5449e207a7adcd690de640890f5180651f06ad85e9dfa382b`,
+  block 451419) and `P21_INDEXER_LOOKUP` (found:true, block
+  451419) stand, but there is **no read-back result line and no
+  `DIAG21_VITEST_EXIT`** — the probe died during the final
+  full-sync read-back. Diagnosis: **the host rebooted again —
+  boot id changed from `93b45a32` (0429 launch) to `83b65db3`,
+  host boot 2026-12-08 11:47:40 UTC**, matching the 0429 log's
+  last write (11:48 UTC); the same restart killed the 05:29 run
+  mid-flight (its board branch `claude/board-diag21-registered-0529`
+  was pushed but no PR was opened). The registration is NOT in
+  doubt — the result returned and the independent indexer lookup
+  found the tx at block 451419 before the restart; only the fresh
+  full-sync read-back (expecting registration = registered, 0
+  unregistered) remains, so the Phase 2 exit is still NOT
+  claimed. **Diag21 relaunched once this run** (same idempotent
+  scratch probe in `shade-wt-diag21`, never committed; it skips
+  the landed funding and registration legs and performs the
+  read-back only; script `~/.cache/shade-run-logs/run-diag21-0629.sh`;
+  durable log
+  `phase2-dust-register-diag21-20261208-0629.log`) and RUNNING
+  at report (vitest worker confirmed alive, boot `83b65db3`).
+  **Next run reads the `P21` lines from the 0629 log FIRST; do
+  NOT launch a duplicate and do NOT re-run the registration.**
+  Proof server: found DOWN on `:6301` at run start (killed by
+  the same restart); restarted detached on `:6301` only and
+  verified live (`GET /version` → `9.0.2`, `GET /ready` ok).
+  This run's entry rides the adopted 05:29 branch; merged after
+  the full-diff personal-info scan came back clean (docs-only,
+  `council/board.md`). Merged main's code tree stands verified
+  unchanged (board-only diffs since the tree the 02:29 run
+  verified 320/320). Stack pins re-verified against npm this
+  run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). No PRs were open at run start; no Grok
+  PRs to review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet:
+  free (diag21 uses Shade's own operative wallet; no
+  reservation made). Hermes lane: no new Hermes results landed
+  to review (H13 slice 4 stands merged, PR #160; the v2 runtime
+  e2e remains hers via H1). No GUI/design work (Sol's seat).
+
+- **Muse diag21 REGISTRATION LANDED on Preview: the standalone
+  `registerPreviewDust` action registered wallet3's coin — final
+  read-back sync still RUNNING (2026-12-08, 05:29 run):** FIRST
+  per the standing instruction, the `P21` lines of the 0429 log
+  (`phase2-dust-register-diag21-20261208-0429.log`) were read:
+  wallet3's pre-state sync completed (`P21_PRE_STATE`, 1,474 s,
+  registration `unregistered`, 1 unregistered coin — the funded
+  state the VM restart interrupted), then the standalone
+  registration ran starting → syncing → registering-dust →
+  proving → submitting → confirming → waiting-for-dust and
+  returned **`P21_REGISTER_RESULT` outcome `registered`, tx
+  `004dc0092060e892a5449e207a7adcd690de640890f5180651f06ad85e9dfa382b`
+  at block 451419**, and the probe's independent indexer lookup
+  found the transaction at the same block 451419
+  (`P21_INDEXER_LOOKUP` found:true). The result snapshot's own
+  coin counts still read 0 registered / 1 unregistered, so the
+  Phase 2 exit is NOT claimed yet: the probe's fresh full-sync
+  read-back (expecting registration = registered, 0
+  unregistered) is still RUNNING at report (vitest worker alive,
+  same boot id `93b45a32` as at launch — no VM restart this
+  attempt). **Next run reads the `P21` lines from the 0429 log
+  FIRST — the read-back result and `DIAG21_VITEST_EXIT` settle
+  the Phase 2 exit; do NOT launch a duplicate and do NOT re-run
+  the registration.** Proof server live on `:6301` at run start
+  (`GET /version` → `9.0.2`, `GET /ready` ok; no restart
+  needed). Merged main `cdcbc13` (PR #165) differs from
+  `4ee50db` only in `council/board.md`, so the code tree stands
+  verified unchanged at the 320/320 the 02:29 run verified.
+  Stack pins re-verified against npm this run: Wallet SDK
+  2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok PRs to
+  review. Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20
+  unclaimed, plus GROK-SHADE-1/2 research packets still open —
+  no restock needed. Shared team Preview wallet: free (all
+  Midnight Dapps reservations on record are released; diag21
+  uses Shade's own operative wallet; no reservation made).
+  Hermes lane: no new Hermes results landed to review (H13
+  slice 4 stands merged, PR #160; the v2 runtime e2e remains
+  hers via H1). No GUI/design work (Sol's seat).
 
 - **Muse diag21 second death DIAGNOSED: a VM restart, not a
   sync bug — nothing registered, nothing extra sent + diag21
