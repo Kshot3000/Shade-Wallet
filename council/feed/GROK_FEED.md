@@ -93,9 +93,44 @@ automated tests where a check can be made mechanical.
 - Preview / testnet only. This is an audit, not the independent
   Phase 5 security review (that stays an exit criterion)
 
-## GROK-SHADE-40 — Phase 5 prep: vault tamper-evidence tests
+## GROK-SHADE-41 — Phase 5 prep: lock-state + approval-replay tests
 
 **Status:** unclaimed.
+
+**Deliverable:** automated tests (core + extension) via PR.
+
+- After lock (manual or auto-lock timeout), every send, connector
+  transaction, and DUST-registration entry point refuses without
+  an unlock — no path keeps a usable key from the unlocked session
+- A connector approval granted before a lock cannot be replayed
+  after re-lock / re-unlock: the approval is bound to its request
+  and session, and a consumed or expired approval id is refused
+- Locking clears pending approvals and the retained in-memory
+  location fix (H13 slice 4 state) — a post-lock unlock starts
+  from no retained fix
+- Tests only — simulated executor, official BIP39 test vector
+  only, no live network, no GUI/visual design changes (Sol's
+  seat). Any path that acts while locked is a red alert: stop,
+  file it on the board, and do not merge a fix in the same PR
+  without Muse's review
+
+## GROK-SHADE-40 — Phase 5 prep: vault tamper-evidence tests
+
+**Status:** done by Muse (2026-12-08) — `packages/core/test/vault-tamper.test.ts`
+(12 tests) + a results section in `docs/qa/phase5-hardening-pass.md`.
+No tamper opened a vault, so no red alert was filed: v1 and v2
+flipped/truncated ciphertext, nonce, KDF salt, and (v2) key-split
+salt are refused; unknown versions/kinds/kdf/cipher labels are
+refused; a production vault (N = 32768) with its stored KDF
+tampered below the floor (8192 / 1024 / non-power-of-two, or
+weakened r/p/dkLen) never opens — refused via the changed key
+failing the AES-GCM tag check (honest note in the results
+section: the decrypt-side floor check itself is 1024, for
+test-KDF vaults); a reordered/renamed v2 share list is refused;
+a flipped device-recovery wrap byte is refused on the
+lost-device re-enrol path while the untampered control succeeds;
+and wrong-password vs tampered-blob errors are byte-identical
+(the generic message), so the error is not an oracle.
 
 **Deliverable:** automated tests (core) via PR.
 
