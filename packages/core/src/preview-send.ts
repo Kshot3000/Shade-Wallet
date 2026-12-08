@@ -128,26 +128,29 @@ export async function sendUnshieldedPreview(
       ? await waitForPreviewTransaction(dustRegistrationTxId, { timeoutMs: confirmTimeoutMs })
       : undefined;
 
-    await ensureSpendableDust(facade, report, 20 * 60 * 1000, options.signal);
-
-    report("building");
     const ttl = new Date((options.now ?? Date.now)() + ttlMs);
     const receiver = previewUnshieldedReceiver(to);
-    let recipe = await facade.transferTransaction(
-      [
-        {
-          type: "unshielded",
-          outputs: [
-            {
-              type: NIGHT_RAW,
-              receiverAddress: receiver,
-              amount,
-            },
-          ],
-        },
-      ],
-      { ttl },
-    );
+    const groups = [
+      {
+        type: "unshielded",
+        outputs: [
+          {
+            type: NIGHT_RAW,
+            receiverAddress: receiver,
+            amount,
+          },
+        ],
+      },
+    ] as Parameters<WalletFacade["transferTransaction"]>[0];
+    // Wait for enough spendable DUST to cover this transfer's actual fee,
+    // not merely > 0 — a positive-but-too-small balance reaches balancing
+    // and fails there (diag17, 2026-12-02). If the facade cannot estimate,
+    // fall back to the > 0 wait rather than blocking the send.
+    const feeSpecks = await estimateTransferFeeSpecks(facade, groups, ttl, options.now);
+    await ensureSpendableDust(facade, report, 20 * 60 * 1000, options.signal, feeSpecks ?? 0n);
+
+    report("building");
+    let recipe = await facade.transferTransaction(groups, { ttl });
     recipe = (await facade.signRecipe(recipe, (data) => keystore.signDataAsync(data))) as typeof recipe;
     report("proving");
     const finalized = await facade.finalizeRecipe(recipe);
@@ -365,11 +368,45 @@ function nightBalance(state: FacadeState): bigint {
 }
 
 
+/**
+ * Estimate the DUST fee (in specks) for a transfer on an already-synced
+ * facade: build the recipe with `payFees: false`, ask the facade for the
+ * fee, then revert so nothing is signed or submitted — the same pattern
+ * as the standalone fee-estimate helpers. Returns undefined when the
+ * facade cannot produce an estimate; callers then fall back to the
+ * spendable > 0 wait instead of blocking the send on an estimate.
+ */
+export async function estimateTransferFeeSpecks(
+  facade: WalletFacade,
+  groups: Parameters<WalletFacade["transferTransaction"]>[0],
+  ttl: Date,
+  now: () => number = Date.now,
+): Promise<bigint | undefined> {
+  let recipe: Awaited<ReturnType<WalletFacade["transferTransaction"]>> | undefined;
+  try {
+    recipe = await facade.transferTransaction(groups, { ttl, payFees: false });
+    const tx = "transaction" in recipe ? recipe.transaction : undefined;
+    if (!tx) return undefined;
+    return await facade.estimateTransactionFee(tx, { ttl, currentTime: new Date(now()) });
+  } catch {
+    return undefined;
+  } finally {
+    if (recipe) {
+      try {
+        await facade.revert(recipe, "Shade fee estimate only; nothing was signed.");
+      } catch {
+        // A failed revert should not hide the estimate outcome.
+      }
+    }
+  }
+}
+
 export async function ensureSpendableDust(
   facade: WalletFacade,
   report: (status: PreviewSendStatus) => void,
   timeoutMs: number,
   signal?: AbortSignal,
+  minSpecks = 0n,
 ): Promise<void> {
   report("waiting-for-dust");
   // waitForGeneratedDust ignores already-registered Night UTXOs: it only
@@ -377,6 +414,12 @@ export async function ensureSpendableDust(
   // After registration, spendable DUST is state.dust.balance(now). Projected
   // generation (estimateDustGeneration on flattened coins) is shown as
   // progress but does not by itself pay a transfer fee.
+  //
+  // The wait must clear the actual fee, not just zero: with only a few
+  // specks spendable, balancing fails later with "could not balance dust"
+  // (observed live in diag17, 2026-12-02). Callers that know the fee pass
+  // it as minSpecks; without one the historical > 0 check applies.
+  const required = minSpecks > 0n ? minSpecks : 1n;
   const spendable = (state: FacadeState): bigint => {
     try {
       return state.dust.balance(new Date());
@@ -386,7 +429,7 @@ export async function ensureSpendableDust(
   };
   try {
     const snapshot = await facade.waitForSyncedState();
-    if (spendable(snapshot) > 0n) return;
+    if (spendable(snapshot) >= required) return;
   } catch {
     // Fall through to the live state subscription.
   }
@@ -400,7 +443,9 @@ export async function ensureSpendableDust(
       clearInterval(tick);
       reject(
         new SendError(
-          `Timed out after ${timeoutMs}ms waiting for spendable DUST in the dust wallet after Night was registered. Projected generation on registered Night is not the same as a spendable DUST coin.`,
+          minSpecks > 0n
+            ? `Timed out after ${timeoutMs}ms waiting for spendable DUST in the dust wallet to reach the ${minSpecks} specks this transfer's fee needs. Projected generation on registered Night is not the same as a spendable DUST coin.`
+            : `Timed out after ${timeoutMs}ms waiting for spendable DUST in the dust wallet after Night was registered. Projected generation on registered Night is not the same as a spendable DUST coin.`,
         ),
       );
     }, timeoutMs);
@@ -412,7 +457,7 @@ export async function ensureSpendableDust(
     };
     signal?.addEventListener("abort", onAbort, { once: true });
     const check = (state: FacadeState) => {
-      if (spendable(state) > 0n) {
+      if (spendable(state) >= required) {
         clearTimeout(timer);
         clearInterval(tick);
         signal?.removeEventListener("abort", onAbort);

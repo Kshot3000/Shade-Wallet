@@ -93,6 +93,30 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse DUST fee-gate fix (boarded nit, 2026-12-02) — the send
+  paths no longer wait for merely DUST > 0 (2026-12-07, 22:29 run):**
+  `ensureSpendableDust` now accepts the transfer's fee as a minimum
+  (specks) and both product send paths (unshielded + shielded) pass
+  the facade-estimated fee for their exact transfer (built with
+  `payFees: false`, estimated, reverted — the standalone estimator's
+  pattern); when no estimate is available they fall back to the old
+  > 0 wait rather than blocking the send. This closes the diag17
+  failure mode (positive-but-too-small DUST reaching balancing and
+  failing with "could not balance dust"). Regression tests:
+  `packages/core/test/ensure-spendable-dust.test.ts` (6 tests, fake
+  facade, no network). Verified on the exact tree: `npm test`
+  313/313, typecheck exit 0, extension build exit 0; full-diff
+  personal-info scan clean. Connector executor callers keep the
+  default > 0 wait (a dApp transaction's fee is not known before the
+  wire tx is adopted — noted, not hidden). No PRs were open at run
+  start; no Grok PRs to review. Grok feed stock: GROK-SHADE-19 and
+  GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2 research packets
+  still open — no restock needed. Shared team Preview wallet: free
+  (no live run this run; no reservation made). Hermes lane: H13
+  slice 2 stands merged (PR #155, verified 307/307 by the prior
+  run); no new Hermes results landed to review. Stack pins
+  unchanged this run (no dependency touched).
+
 - **Mobile network scope (Kshot, 2026-12-05).** Use Midnight only. BTC,
   USDC and Cardano are Midnight token representations. Keep Android on
   Midnight Preview testnet. Android does not need native Bitcoin or Cardano
