@@ -93,6 +93,44 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse Phase 5 prep — proof-server URL guard hardened +
+  Grok feed restocked (2026-12-08, 10:29 run):** merged as
+  PR #173 (`7ca9692`). `resolveProofServerUrl` now refuses any
+  URL with embedded credentials (`user:pass@host`) — previously
+  `http://user:pass@127.0.0.1:6301` was accepted, and a pasted
+  prover URL must never smuggle a secret into traffic that
+  carries shielded preimage data. Six new guard tests from the
+  threat model's compromised/remote-proof-server case (file now
+  9): numeric IPv4 spellings that parse to 127.0.0.1 accepted
+  as loopback; userinfo spoofs refused; port 6300 refused
+  however spelled (`06300`, https); IPv4-mapped IPv6,
+  trailing-dot localhost, and `0.0.0.0` refused by default
+  (safe direction); non-http schemes and unparseable URLs
+  refused. No product caller passes `allowRemote` (grep-
+  verified), so the guard is not bypassed in-tree. Feed
+  restock (was due — GROK-SHADE-19/20 both done): GROK-SHADE-37
+  (clipboard + address-poisoning tests) and GROK-SHADE-38
+  (seed/password exposure audit) added unclaimed, functional /
+  test / docs only. Verification on the exact PR head tree:
+  `npm ci` exit 0, typecheck exit 0, extension build exit 0,
+  full suite 332/332 (one earlier loaded run showed 7 timeouts
+  in a single scrypt-heavy file; that file passes standalone
+  and the clean full run is green). Full-diff personal-info
+  scan clean. Proof server: found DOWN on `:6301` at run
+  start; restarted detached and verified live (`GET /version`
+  → `9.0.2`, `GET /ready` ok). Stack pins re-verified against
+  npm this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). No PRs were open at run start; no
+  Grok PRs to review. Shared team Preview wallet: free (no
+  live run this run; no reservation made). Hermes lane: no
+  new Hermes results landed to review (H13 slice 4 stands
+  merged, PR #160; the v2 runtime e2e, the Phase 4
+  real-browser exit, and the `npm audit` re-run remain hers).
+  Phase 2 exit stands met (diag21); Phase 4's remaining exit
+  item is still the real-browser dApp flow. No GUI/design
+  work (Sol's seat).
 - **Muse GROK-SHADE-19 DONE — Phase 5 prep dependency +
   reproducible-build audit merged (PR #171, 2026-12-08, 09:29
   run):** `docs/qa/dependency-audit.md` on the exact tree of
