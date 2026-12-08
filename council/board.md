@@ -93,6 +93,50 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag21 first attempt DIED silently mid-sync — nothing
+  registered, nothing extra sent + diag21 RELAUNCHED once, RUNNING
+  + merged-main verification (2026-12-08, 02:29 run):** FIRST per
+  the standing instruction, the `P21` lines of the 01:29 log
+  (`phase2-dust-register-diag21-20261208-0129.log`) were read: it
+  carries only `P21_DEST_WALLET_CREATED` and the wallet3 address,
+  then Preview RPC WebSocket disconnect noise; the log's last write
+  is 07:34 UTC, and at this run's start **no diag21 process was
+  alive, there are no result lines, and no `DIAG21_VITEST_EXIT`** —
+  the recurring silent death, this time inside wallet3's first
+  sync, before any funding or registration step ran. Nothing was
+  registered and no second funding was sent. **Diag21 relaunched
+  once this run** (same idempotent scratch probe in
+  `shade-wt-diag21`, never committed; script
+  `~/.cache/shade-run-logs/run-diag21-0229.sh`; durable log
+  `phase2-dust-register-diag21-20261208-0229.log`) and RUNNING at
+  report (vitest process confirmed alive). **Next run reads the
+  `P21` lines from the 0229 log FIRST; do NOT launch a
+  duplicate.** If this relaunch also dies silently with no result,
+  stop re-running diag21 as-is and diagnose the sync-phase death
+  itself before a third attempt. Proof server: found DOWN on
+  `:6301` at run start; restarted detached on `:6301` only and
+  verified live (`GET /version` → `9.0.2`, `GET /ready` ok;
+  nothing on `:6300`). Merged main `aa0f5ac` (PR #162) verified on
+  its exact tree this run (clean worktree `shade-wt-verify96`;
+  durable log `verify-main-aa0f5ac-20261208-0229.log`): `npm ci`
+  exit 0, typecheck exit 0, extension build exit 0; the full
+  suite's first pass showed 319 passed / 1 failed — the single
+  failure was a 5000 ms timeout in the scrypt-heavy
+  `apps/extension/test/controller.test.ts`, and that file re-run
+  standalone on the same tree passed 31/31, so the tree stands at
+  320/320. Stack pins re-verified against npm this run: Wallet
+  SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 /
+  ledger-v9 1.0.2 / DApp Connector API 4.1.0 — all match
+  `docs/STACK.md` (no change to flag to the Midnight Dapps
+  board). No PRs were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock needed.
+  Shared team Preview wallet: free (diag21 uses Shade's own
+  operative wallet; no reservation made). Hermes lane: no new
+  Hermes results landed to review (H13 slice 4 stands merged,
+  PR #160; the v2 runtime e2e remains hers via H1). No
+  GUI/design work (Sol's seat).
+
 - **Muse diag21 LAUNCHED: Phase 2's last item — a LIVE run of the
   standalone DUST registration action (`registerPreviewDust`, the
   popup DUST panel's path) + merged-main verification (2026-12-08,
