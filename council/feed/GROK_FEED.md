@@ -313,7 +313,15 @@ lockfile / build fixes the audit proves necessary.
 
 ## GROK-SHADE-20 — Phase 5 prep: malicious-dApp test cases
 
-**Status:** unclaimed.
+**Status:** done by Muse (2026-12-08) — host-level cases added to
+`apps/extension/test/connector-host.test.ts`: unknown/other-network
+and missing/`file://`-origin connects refused with no approval
+screen, transaction requests from a revoked origin refused as
+disconnected, connect and transaction approvals time out closed
+(a late approval is refused), and transfer summaries keep the
+shielded/unshielded label plus the DUST fee line. The mainnet
+connect/destination and never-connected cases already stood
+covered in the same file and in `packages/core/test/`.
 
 **Deliverable:** automated tests (core + extension) via PR,
 derived from the attack cases in `docs/THREAT_MODEL.md`.

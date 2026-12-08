@@ -204,6 +204,126 @@ describe("DApp Connector approval host", () => {
     if (!disconnected.ok) expect(disconnected.error.code).toBe(ErrorCodes.Disconnected);
   });
 
+  it("refuses connect for unknown and other non-Preview networks with no approval screen", async () => {
+    for (const networkId of ["preprod", "undeployed", "not-a-network", ""]) {
+      const host = new ConnectorHost({ id: () => "req-net" });
+      const { request, decision } = host.requestConnect("https://dapp.example", networkId);
+      expect(request).toBeNull();
+      expect(host.pendingRequest("req-net")).toBeNull();
+      const result = await decision;
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error.code).toBe(ErrorCodes.InvalidRequest);
+    }
+  });
+
+  it("refuses connect from a missing, opaque, or file:// origin with no approval screen", async () => {
+    for (const origin of ["", "null", "file://"]) {
+      const host = new ConnectorHost({ id: () => "req-origin" });
+      const { request, decision } = host.requestConnect(origin, "preview");
+      expect(request).toBeNull();
+      expect(host.pendingRequest("req-origin")).toBeNull();
+      const result = await decision;
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.code).toBe(ErrorCodes.InvalidRequest);
+        expect(result.error.reason).toMatch(/origin/i);
+      }
+    }
+  });
+
+  it("refuses a transaction request from an origin whose connection was revoked", async () => {
+    const addresses = await testAddresses();
+    const host = new ConnectorHost({ id: () => "req-revoke" });
+    const connect = host.requestConnect("https://dapp.example", "preview");
+    host.approve("req-revoke", addresses);
+    await connect.decision;
+    expect(host.revoke("https://dapp.example")).toBe(true);
+
+    const tx = host.requestTransaction("https://dapp.example", "submitTransaction", ["00"]);
+    expect(tx.request).toBeNull();
+    const refused = await tx.decision;
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.error.code).toBe(ErrorCodes.Disconnected);
+  });
+
+  it("times out a connect approval closed, never open, and ignores a late approval", async () => {
+    const addresses = await testAddresses();
+    const host = new ConnectorHost({ id: () => "req-timeout", timeoutMs: 20 });
+    const { request, decision } = host.requestConnect("https://dapp.example", "preview");
+    expect(request).not.toBeNull();
+    const result = await decision;
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe(ErrorCodes.Rejected);
+      expect(result.error.reason).toMatch(/timed out/i);
+    }
+    expect(host.pendingRequest("req-timeout")).toBeNull();
+    expect(() => host.approve("req-timeout", addresses)).toThrow(/No pending connection request/);
+    expect(host.approvalFor("https://dapp.example")).toBeNull();
+  });
+
+  it("times out a transaction approval closed, never open", async () => {
+    const addresses = await testAddresses();
+    const first = new ConnectorHost({ id: () => "req-txtimeout" });
+    const connect = first.requestConnect("https://dapp.example", "preview");
+    first.approve("req-txtimeout", addresses);
+    await connect.decision;
+
+    const host = new ConnectorHost({
+      id: () => "tx-timeout",
+      timeoutMs: 20,
+      approvals: first.listApprovals(),
+    });
+    const { request, decision } = host.requestTransaction("https://dapp.example", "submitTransaction", ["00"]);
+    expect(request).not.toBeNull();
+    const result = await decision;
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe(ErrorCodes.Rejected);
+      expect(result.error.reason).toMatch(/timed out/i);
+    }
+    expect(host.pendingRequest("tx-timeout")).toBeNull();
+  });
+
+  it("keeps the shielded/unshielded label and the DUST fee line in every transfer summary", async () => {
+    const addresses = await testAddresses();
+    const first = new ConnectorHost({ id: () => "req-summary" });
+    const connect = first.requestConnect("https://dapp.example", "preview");
+    first.approve("req-summary", addresses);
+    await connect.decision;
+
+    let n = 0;
+    const host = new ConnectorHost({
+      id: () => `sum-${n++}`,
+      approvals: first.listApprovals(),
+    });
+    const shielded = host.requestTransaction("https://dapp.example", "makeTransfer", [
+      [
+        {
+          kind: "shielded",
+          type: "0000000000000000000000000000000000000000000000000000000000000000",
+          value: 5n,
+          recipient: addresses.shielded,
+        },
+      ],
+      { payFees: true },
+    ]);
+    expect(shielded.request?.summary.outputs[0]?.type).toBe("shielded");
+    expect(shielded.request?.summary.outputs[0]?.recipient).toBe(addresses.shielded);
+    expect(shielded.request?.summary.fee).toMatch(/DUST/);
+    host.cancel(shielded.request!.requestId);
+    await shielded.decision;
+
+    const unpaid = host.requestTransaction("https://dapp.example", "balanceUnsealedTransaction", [
+      "aabb",
+      { payFees: false },
+    ]);
+    expect(unpaid.request?.summary.fee).toBe("Not paid by Shade");
+    expect(unpaid.request?.summary.notes.some((note) => /not to pay fees/i.test(note))).toBe(true);
+    host.cancel(unpaid.request!.requestId);
+    await unpaid.decision;
+  });
+
   it("records a transaction rejection and grants a simulated proving provider after approval", async () => {
     const addresses = await testAddresses();
     const prover = defaultSimulatedConnectorProver();
