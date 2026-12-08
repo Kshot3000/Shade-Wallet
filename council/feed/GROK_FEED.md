@@ -27,7 +27,17 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ## GROK-SHADE-37 — Phase 5 prep: clipboard + address-poisoning tests
 
-**Status:** unclaimed.
+**Status:** done by Muse (2026-12-08) — `packages/core/test/address-poisoning.test.ts`
++ `apps/extension/test/address-display.test.ts`: pasted preprod /
+undeployed / mainnet recipients are refused before signing on both
+send channels (mainnet via the mainnet gate), wrong-kind and DUST
+destinations are refused, a same-prefix/suffix look-alike string
+fails the Bech32m checksum closed, decoding returns the complete
+address with its network-naming prefix (`mn_addr_preview` etc.),
+and a source pin asserts the popup send-confirmation and receive
+surfaces interpolate the full address with no truncation anywhere
+in the popup or QR/clipboard helper. No surface failed the checks,
+so no gap needed filing. Tests only; no live network.
 
 **Deliverable:** automated tests (core + extension) via PR,
 derived from the "Clipboard and address poisoning" case in
