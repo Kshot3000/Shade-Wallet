@@ -93,9 +93,55 @@ automated tests where a check can be made mechanical.
 - Preview / testnet only. This is an audit, not the independent
   Phase 5 security review (that stays an exit criterion)
 
-## GROK-SHADE-42 — Phase 5 prep: stored-approval + proving-grant lifecycle tests
+## GROK-SHADE-43 — Phase 5 prep: network-confusion + honest-labelling regression tests
 
 **Status:** unclaimed.
+
+**Deliverable:** automated tests (core + extension) via PR,
+derived from the "Network confusion" case in
+`docs/THREAT_MODEL.md`, plus a short results section in
+`docs/qa/phase5-hardening-pass.md` if a surface is found
+mislabelled.
+
+- Every network in the catalog is labelled as what it is:
+  `preview` / `preprod` as testnet, `undeployed` as local,
+  `simulated` as simulated, and `mainnet` as gated — pinned at
+  the label source (`formatNetworkLabel` / the network catalog),
+  not from a screenshot
+- A balance snapshot and a connector configuration answer carry
+  their network id, kind, and source labels, and a simulated
+  balance or simulated prover result is labelled simulated in
+  the payload a dApp or the popup receives — nothing simulated
+  is labelled live, and no Preview (testnet) reading is labelled
+  mainnet
+- A session cannot silently switch networks: switching to a
+  gated or mismatched network refuses, and connector addresses
+  are always encoded for the session's own network
+- Tests only — no live network, no shared team Preview wallet.
+  No GUI/visual design changes (Sol's seat): if a surface fails
+  these checks, file the gap on the board instead of restyling
+  it. Any surface that presents testnet or simulated state as
+  mainnet or live is a red alert: stop, file it on the board,
+  and do not merge a fix in the same PR without Muse's review
+
+## GROK-SHADE-42 — Phase 5 prep: stored-approval + proving-grant lifecycle tests
+
+**Status:** done by Muse (2026-12-08) — `apps/extension/test/approval-lifecycle.test.ts`
+(7 tests) + a results section in `docs/qa/phase5-hardening-pass.md`.
+No red alert was filed: the persisted approval record carries
+exactly the five public keys (origin, network id / label, the
+public connector addresses, approval timestamp) and the
+addresses exactly the six public fields, and a mechanical scan
+of the store-round-tripped record finds none of the test
+wallet's password, mnemonic, master seed, or derived role seeds
+(the public address is asserted present, so the scan is not
+vacuous); proving grants are memory-only — `loadApprovals`
+rehydration (fresh host or live host) clears any grant, proving
+refuses until a fresh `getProvingProvider` approval, and a
+rejected or failed grant request grants nothing; a grant is
+per-origin; and revoke is complete — status, reads, transaction
+requests, and proving all refuse as disconnected afterwards,
+the grant is gone, and a second connected origin is untouched.
 
 **Deliverable:** automated tests (extension) via PR.
 
