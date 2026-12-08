@@ -671,6 +671,62 @@ describe("Passkey 2FA on a v2 vault (H13 slice 3)", () => {
   });
 });
 
+describe("Live-zone v2 fix flow (H13 slice 4)", () => {
+  it("unlock and passkey opt-in reuse the fix from the passing zone check; lock clears it", async () => {
+    const store = new MemoryWalletStore();
+    const vault = await encryptVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shares: {}, zone: ZONE });
+    await store.write({ vault, backupConfirmed: true, networkId: "preview" });
+    const wallet = new ExtensionWallet(store);
+    await wallet.hydrate();
+    expect(wallet.snapshot().liveZone).toBe(true);
+    expect(wallet.snapshot().hasSecondFactor).toBe(false);
+
+    // No fix supplied and no zone check yet: the live zone refuses.
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/fresh, precise location fix/);
+
+    // The popup flow: the zone check runs first and its fix is retained,
+    // so unlock needs no fix argument (the popup's handlers pass none).
+    const gate = await wallet.checkShadeZone(INSIDE);
+    expect(gate.ok).toBe(true);
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().screen).toBe("home");
+
+    // Passkey opt-in in the same session also reuses the retained fix.
+    const code = await wallet.enablePasskey(TEST_PASSWORD, mockPrf());
+    expect(code.startsWith("shade-rc1:")).toBe(true);
+    expect(wallet.snapshot().hasSecondFactor).toBe(true);
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes(code)).toBe(false);
+    expect(stored.includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
+    wallet.confirmRecoveryCodeSaved();
+
+    // Lock clears the retained fix: a fresh check is required again, and
+    // after it the passkey unlock works with no fix argument either.
+    wallet.lock();
+    await expect(wallet.unlockWithPasskey(TEST_PASSWORD, mockPrf())).rejects.toThrow(/fresh, precise location fix/);
+    await wallet.checkShadeZone(INSIDE);
+    await wallet.unlockWithPasskey(TEST_PASSWORD, mockPrf());
+    expect(wallet.snapshot().screen).toBe("home");
+  });
+
+  it("an explicit fix still works, and a wrong-location fix fails at decryption, not at the gate", async () => {
+    const store = new MemoryWalletStore();
+    const vault = await encryptVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shares: {}, zone: ZONE });
+    await store.write({ vault, backupConfirmed: true, networkId: "preview" });
+    const wallet = new ExtensionWallet(store);
+    await wallet.hydrate();
+
+    await wallet.unlock(TEST_PASSWORD, { fix: INSIDE });
+    expect(wallet.snapshot().screen).toBe("home");
+    wallet.lock();
+
+    const gate = await wallet.checkShadeZone({ latitude: ZONE.latitude + 0.05, longitude: ZONE.longitude, accuracyMeters: 10 });
+    expect(gate.ok).toBe(true); // live-zone gate defers enforcement to decryption
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow();
+    expect(wallet.snapshot().locked).toBe(true);
+  });
+});
+
 describe("Shade Zone change delay (controller)", () => {
   const NEXT = { latitude: 40.1, longitude: -88.2, radiusMeters: 150 };
   const HOUR = 3_600_000;
