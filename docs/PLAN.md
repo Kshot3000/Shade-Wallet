@@ -98,9 +98,16 @@ WebSocket drops during facade start-up (bounded attempts inside
 the caller's overall timeout budget; timeouts, cancellations, and
 gate refusals are never retried) — the public Preview node RPC
 dropped three separate sync attempts on 2026-12-01 before this.
-Remaining in this phase: a live run of the standalone registration
-action (it is unit-tested with a labelled simulated registrar; a
-live run needs the local proof server on :6301). The live
+**Exit met 2026-12-08:** the standalone registration action has
+now run live (diag21): a fresh wallet funded with 100 tNIGHT
+through the product send path held 1 unregistered coin, then
+`registerPreviewDust` alone — no send — registered it on Preview
+(testnet), tx
+`004dc0092060e892a5449e207a7adcd690de640890f5180651f06ad85e9dfa382b`
+at block 451419, found by independent indexer lookup at the same
+block; a fresh full-sync read-back then showed registration =
+registered, 1 registered / 0 unregistered coins. Evidence is
+recorded on `council/board.md` (2026-12-08 07:29 entry). The live
 fee-paying send this phase was waiting on landed with the Phase 3
 round trip (2026-12-02, see below), and DUST registration through
 the send path was exercised live in diag17 (registration tx
