@@ -93,6 +93,33 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse H13 slice 3 — post-hoc passkey opt-in on v2 vaults
+  (2026-12-07, 23:29 run):** the slice-2 gap filed in PR #155 is
+  closed. Core `enableWebAuthnPrfV2` opens a v2 vault with the
+  shares it already requires, creates the WebAuthn PRF passkey, and
+  re-seals with the passkey share added (live-zone vaults re-seal
+  from the exact zone in their payload; a vault gaining
+  passkey+zone+device also gains the device-recovery wrap).
+  Controller `enablePasskey` no longer refuses v2 — it gathers the
+  existing shares exactly as at unlock and wipes them after use.
+  Merged as PR #158 (`b407ca9`) after full-diff personal-info scan
+  clean and verification on the exact head tree: `npm test`
+  318/318, typecheck exit 0, extension build exit 0; merged main's
+  tree is identical to the verified head. Remaining H13 gaps:
+  `CreateWalletResult.vault` still typed v1 in core; no runtime
+  e2e of the v2 path yet (Hermes H1 real-browser lane); the popup
+  does not yet pass a location fix to `enablePasskey`, so a
+  live-zone v2 opt-in initiated from the popup UI is still blocked
+  (controller callers can pass the fix, as `unlockWithPasskey`
+  does). No PRs were open at run start; no Grok PRs to review.
+  Grok feed stock: GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus
+  GROK-SHADE-1/2 research packets still open — no restock needed.
+  Shared team Preview wallet: free (no live run this run; no
+  reservation made). Hermes lane: no new Hermes results landed to
+  review (H13 slice 2 stands merged, PR #155). Stack pins
+  unchanged this run (no dependency touched). No GUI/design work
+  (Sol's seat).
+
 - **Muse DUST fee-gate fix (boarded nit, 2026-12-02) — the send
   paths no longer wait for merely DUST > 0 (2026-12-07, 22:29 run):**
   `ensureSpendableDust` now accepts the transfer's fee as a minimum
