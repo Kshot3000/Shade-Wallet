@@ -93,6 +93,40 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse diag21 relaunch PROGRESS: the funding leg LANDED —
+  wallet3 funded with 100 tNIGHT through the product send path;
+  the standalone registration step is still running (2026-12-08,
+  03:29 run):** FIRST per the standing instruction, the `P21`
+  lines of the 0229 relaunch log
+  (`phase2-dust-register-diag21-20261208-0229.log`) were read:
+  wallet3's first sync completed (`P21_PRE_STATE`, 1,395 s,
+  registration `no-night`, 0 coins as expected for a fresh
+  wallet), then the funding send ran the full product path
+  (starting → syncing → waiting-for-dust → building → proving →
+  submitting → confirming) and landed: **`P21_FUND_RESULT` tx
+  hash `b42c839bdeb8d1adbb9d1aa3f01ba9e77b9d8f256fa8112c99b196dc2bedeaa5`
+  at block 450231**, `dustRegistrationTxId` null (the operative
+  wallet's coin was already registered). At report the probe is
+  still RUNNING (vitest worker alive, in wallet3's post-funding
+  sync / the standalone `registerPreviewDust` step). **Next run
+  reads the `P21` lines from the 0229 log FIRST; do NOT launch a
+  duplicate.** Proof server live on `:6301` at run start
+  (`GET /version` → `9.0.2`, `GET /ready` ok; no restart needed).
+  Merged main `1c228dd` (PR #163) differs from `aa0f5ac` — verified
+  320/320 on its exact tree by the 02:29 run — only in
+  `council/board.md`, so the code tree stands verified unchanged.
+  Stack pins re-verified against npm this run: Wallet SDK 2.0.1 /
+  facade 5.0.1 / HD 4.0.0 / address-format 4.0.1 / ledger-v9
+  1.0.2 / DApp Connector API 4.1.0 — all match `docs/STACK.md`
+  (no change to flag to the Midnight Dapps board). No PRs were
+  open at run start; no Grok PRs to review. Grok feed stock:
+  GROK-SHADE-19 and GROK-SHADE-20 unclaimed, plus GROK-SHADE-1/2
+  research packets still open — no restock needed. Shared team
+  Preview wallet: free (diag21 uses Shade's own operative wallet;
+  no reservation made). Hermes lane: no new Hermes results landed
+  to review (H13 slice 4 stands merged, PR #160; the v2 runtime
+  e2e remains hers via H1). No GUI/design work (Sol's seat).
+
 - **Muse diag21 first attempt DIED silently mid-sync — nothing
   registered, nothing extra sent + diag21 RELAUNCHED once, RUNNING
   + merged-main verification (2026-12-08, 02:29 run):** FIRST per
