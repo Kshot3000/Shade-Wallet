@@ -20,6 +20,7 @@ import {
   type WalletBalances,
 } from "@shade-wallet/core";
 import { ExtensionWallet, type ShellScreen, type ShellSnapshot } from "../controller.js";
+import { desktopDeviceShare } from "../device-share-bridge.js";
 import { copyAddress, qrDataUrl } from "./qr.js";
 import { createWalletStore } from "../host-storage.js";
 import { browserPrfProvider, browserPrfSupport } from "../webauthn-prf.js";
@@ -27,7 +28,11 @@ import { geoGateOf, readBrowserFix } from "../geo.js";
 
 const AUTO_LOCK_CHECK_MS = 1_000;
 
-const wallet = new ExtensionWallet(createWalletStore());
+// H13 slice 2: on the desktop shell the wallet is created/unlocked as vault v2
+// with a DPAPI-protected device share; elsewhere (plain extension host) the
+// bridge is absent and behaviour is unchanged (v1).
+const deviceShare = desktopDeviceShare();
+const wallet = new ExtensionWallet(createWalletStore(), deviceShare ? { deviceShare } : {});
 const screens = document.getElementById("screens") as HTMLElement;
 const errorEl = document.getElementById("error") as HTMLElement;
 const banner = document.getElementById("banner") as HTMLElement;

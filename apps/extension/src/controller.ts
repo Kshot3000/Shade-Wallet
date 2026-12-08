@@ -1,6 +1,8 @@
 import {
   type ConnectorAddresses,
   type EncryptedVaultV1,
+  type EncryptedVaultAny,
+  type VaultShares,
   type PreviewChainHead,
   type PreviewFeeEstimate,
   type PreviewDustRegistrationResult,
@@ -37,6 +39,15 @@ import {
   evaluatePrfShare,
   decodeRecoveryCode,
   type PrfProvider,
+  needsVaultMigration,
+  migrateVaultV1ToV2,
+  requiredVaultShares,
+  hasLiveZone,
+  zoneSecretCandidates,
+  deriveZoneSecret,
+  encryptBaselineVaultV2,
+  isEncryptedVaultV2,
+  wipeBytes,
 } from "@shade-wallet/core";
 import { type WalletStore } from "./storage.js";
 
@@ -49,6 +60,19 @@ export const SHADE_ZONE_UNREMOVABLE_MESSAGE =
 export type NewWalletBaseline = {
   shadeZone: ShadeZone;
   prf: PrfProvider;
+};
+
+/**
+ * Host-provided device-share source (H13 slice 2). The desktop shell adapts
+ * `window.shadeDeviceShare` (Electron safeStorage/DPAPI) to this shape; the
+ * plain extension host leaves it undefined and keeps creating v1 vaults. The
+ * raw share is only ever held in memory — never logged, never persisted.
+ */
+export type DeviceShareSource = {
+  /** Enroll a fresh random share; the host persists the opaque envelope. */
+  enroll(): Promise<Uint8Array>;
+  /** Read the enrolled share back from the host-protected envelope. */
+  read(): Promise<Uint8Array>;
 };
 
 export type ShellScreen =
@@ -138,6 +162,8 @@ export type ShellSnapshot = {
   lastDustRegistration: PreviewDustRegistrationResult | null;
   /** True when the stored vault was opted into a Shade Zone. */
   hasShadeZone: boolean;
+  /** True when a v2 vault seals its zone live (H13 slice 2): unlock needs a fresh fix. */
+  liveZone: boolean;
   /** True only after a passing location check on a zone-enabled vault. */
   shadeMode: boolean;
   /** Last Shade Zone gate result (locked screen). */
@@ -166,6 +192,9 @@ const SHELL_NOTE =
 
 export class ExtensionWallet {
   #store: WalletStore;
+  #deviceShare: DeviceShareSource | null;
+  /** H13 slice 2: the stored v2 vault seals its zone inside the ciphertext. */
+  #liveZone = false;
   #autoLockMs: number;
   #now: () => number;
   #syncFn: PreviewSyncFn | undefined;
@@ -220,9 +249,12 @@ export class ExtensionWallet {
       sendShielded?: PreviewSendFn;
       estimateShieldedFee?: PreviewFeeFn;
       registerDust?: PreviewDustRegisterFn;
+      /** H13 slice 2: host device-share source (desktop safeStorage/DPAPI). */
+      deviceShare?: DeviceShareSource;
     } = {},
   ) {
     this.#store = store;
+    this.#deviceShare = options.deviceShare ?? null;
     this.#autoLockMs = options.autoLockMs ?? DEFAULT_AUTO_LOCK_MS;
     this.#now = options.now ?? Date.now;
     this.#syncFn = options.syncBalances;
@@ -240,6 +272,7 @@ export class ExtensionWallet {
     this.#hasVault = Boolean(record);
     this.#backupConfirmed = record?.backupConfirmed ?? false;
     this.#hasShadeZone = Boolean(record && hasShadeZone(record.vault));
+    this.#liveZone = Boolean(record && hasLiveZone(record.vault));
     this.#hasSecondFactor = Boolean(record && hasSecondFactor(record.vault));
     this.#shadeMode = false;
     this.#shadeZoneGate = null;
@@ -304,10 +337,28 @@ export class ExtensionWallet {
    */
   async create(password: string, baseline: NewWalletBaseline): Promise<void> {
     const mnemonic = generateWalletMnemonic();
-    const { vault: stored, recoveryCode } = await encryptBaselineVault(mnemonic, password, {
-      shadeZone: baseline?.shadeZone,
-      prf: baseline?.prf,
-    });
+    // H13 slice 2: when the host provides a device-share source (desktop
+    // safeStorage/DPAPI), new wallets are created as vault v2 with the device
+    // layer. The raw share is enrolled, used, and wiped here — only the host's
+    // opaque envelope is persisted.
+    let deviceShare: Uint8Array | undefined;
+    if (this.#deviceShare) deviceShare = await this.#deviceShare.enroll();
+    let stored: EncryptedVaultAny;
+    let recoveryCode: string;
+    try {
+      ({ vault: stored, recoveryCode } = deviceShare
+        ? await encryptBaselineVaultV2(mnemonic, password, {
+            shadeZone: baseline?.shadeZone,
+            prf: baseline?.prf,
+            deviceShare,
+          })
+        : await encryptBaselineVault(mnemonic, password, {
+            shadeZone: baseline?.shadeZone,
+            prf: baseline?.prf,
+          }));
+    } finally {
+      if (deviceShare) wipeBytes(deviceShare);
+    }
     this.lock();
     await this.#persist(stored, false);
     this.#pendingRecoveryCode = recoveryCode;
@@ -315,6 +366,7 @@ export class ExtensionWallet {
     this.#backupConfirmed = false;
     this.#hasVault = true;
     this.#hasShadeZone = hasShadeZone(stored);
+    this.#liveZone = hasLiveZone(stored);
     this.#hasSecondFactor = hasSecondFactor(stored);
     this.#shadeMode = false;
     this.#shadeZoneGate = null;
@@ -349,10 +401,25 @@ export class ExtensionWallet {
 
   /** Import a phrase with the same required baseline as create(). */
   async importFromMnemonic(mnemonic: string, password: string, baseline: NewWalletBaseline): Promise<void> {
-    const { vault: stored, recoveryCode } = await encryptBaselineVault(mnemonic, password, {
-      shadeZone: baseline?.shadeZone,
-      prf: baseline?.prf,
-    });
+    // H13 slice 2: same device-share v2 path as create().
+    let deviceShare: Uint8Array | undefined;
+    if (this.#deviceShare) deviceShare = await this.#deviceShare.enroll();
+    let stored: EncryptedVaultAny;
+    let recoveryCode: string;
+    try {
+      ({ vault: stored, recoveryCode } = deviceShare
+        ? await encryptBaselineVaultV2(mnemonic, password, {
+            shadeZone: baseline?.shadeZone,
+            prf: baseline?.prf,
+            deviceShare,
+          })
+        : await encryptBaselineVault(mnemonic, password, {
+            shadeZone: baseline?.shadeZone,
+            prf: baseline?.prf,
+          }));
+    } finally {
+      if (deviceShare) wipeBytes(deviceShare);
+    }
     this.lock();
     await this.#persist(stored, true);
     this.#pendingRecoveryCode = recoveryCode;
@@ -360,6 +427,7 @@ export class ExtensionWallet {
     this.#backupConfirmed = true;
     this.#hasVault = true;
     this.#hasShadeZone = hasShadeZone(stored);
+    this.#liveZone = hasLiveZone(stored);
     this.#hasSecondFactor = hasSecondFactor(stored);
     this.#shadeMode = false;
     this.#shadeZoneGate = null;
@@ -375,6 +443,23 @@ export class ExtensionWallet {
    */
   async checkShadeZone(fix: GeoFix): Promise<ShadeZoneGateResult> {
     const record = await this.#store.read();
+    if (record && hasLiveZone(record.vault)) {
+      // H13 slice 2: live-zone v2 vaults seal the zone inside the ciphertext;
+      // it is enforced at decryption via zone candidates from this fix, so the
+      // pre-gate passes and a wrong location surfaces as an unlock failure.
+      const result: ShadeZoneGateResult = {
+        ok: true,
+        shadeMode: true,
+        reason: null,
+        message: "Zone enforced when the vault is opened.",
+        distanceMeters: 0,
+        accuracyMeters: fix.accuracyMeters ?? 0,
+      };
+      this.#shadeZoneGate = result;
+      this.#shadeMode = true;
+      this.#hasShadeZone = true;
+      return result;
+    }
     if (!record || !hasShadeZone(record.vault)) {
       throw new Error("This wallet has no Shade Zone.");
     }
@@ -399,7 +484,7 @@ export class ExtensionWallet {
 
   async unlock(
     password: string,
-    options: { secondFactorShare?: Uint8Array; recoveryCode?: string } = {},
+    options: { secondFactorShare?: Uint8Array; recoveryCode?: string; fix?: GeoFix } = {},
   ): Promise<void> {
     const record = await this.#store.read();
     if (!record) {
@@ -425,15 +510,78 @@ export class ExtensionWallet {
     this.#hasSecondFactor = twoFactor;
     this.#shadeMode = shadeMode;
     this.#shadeZoneGate = gate;
-    this.#session = await unlockWallet(record.vault, password, {
-      networkId: "preview",
-      ...(share ? { secondFactorShare: share } : {}),
-    });
-    this.#backupConfirmed = record.backupConfirmed;
-    this.#hasVault = true;
-    this.#syncError = null;
-    this.touch();
-    await this.refreshZoneChange();
+
+    // H13 slice 2 (mirrors apps/android/src/unlock.ts): v2 vaults unlock with
+    // their full share set — passkey plus zone and device shares. v1 vaults
+    // open with password + passkey only. v1 → v2 migration only happens on
+    // the desktop device-share lane (mirrors apps/android/src/unlock.ts,
+    // which gates migration on options.device); plain extension hosts keep
+    // their v1 vaults untouched.
+    const vault = record.vault;
+    this.#liveZone = hasLiveZone(vault);
+    const needs = requiredVaultShares(vault);
+    const migrating = needsVaultMigration(vault);
+    const shares: VaultShares = { ...(share ? { passkey: share } : {}) };
+    let zoneSecret: Uint8Array | undefined;
+    let candidates: Uint8Array[] | undefined;
+    let deviceShare: Uint8Array | undefined;
+    try {
+      if (!migrating && needs.includes("zone")) {
+        if (hasLiveZone(vault)) {
+          if (!options.fix) {
+            throw new Error("Shade needs a fresh, precise location fix to unlock this wallet.");
+          }
+          candidates = zoneSecretCandidates(options.fix, vault.keySplit.zoneGrid);
+          shares.zoneCandidates = candidates;
+        } else {
+          const encoded = readEncryptedShadeZone(vault);
+          if (encoded) {
+            const zone = await decryptShadeZone(encoded);
+            zoneSecret = deriveZoneSecret(zone);
+            shares.zone = zoneSecret;
+          }
+        }
+      }
+      if (this.#deviceShare && (needs.includes("device") || migrating)) {
+        deviceShare = await this.#deviceShare.read();
+        if (!migrating) shares.device = deviceShare;
+      }
+      this.#session = await unlockWallet(record.vault, password, {
+        networkId: "preview",
+        ...(share ? { secondFactorShare: share } : {}),
+        ...(candidates ? { zoneCandidates: candidates } : {}),
+        ...(zoneSecret ? { zone: zoneSecret } : {}),
+        ...(deviceShare && !migrating ? { deviceShare } : {}),
+      });
+      if (migrating && this.#deviceShare) {
+        try {
+          let zone: ShadeZone | undefined;
+          const encoded = readEncryptedShadeZone(vault);
+          if (encoded) zone = await decryptShadeZone(encoded);
+          const upgraded = await migrateVaultV1ToV2(
+            vault,
+            password,
+            { ...shares, ...(deviceShare ? { device: deviceShare } : {}) },
+            zone ? { zone } : {},
+          );
+          await this.#persist(upgraded, record.backupConfirmed);
+          this.#liveZone = hasLiveZone(upgraded);
+        } catch {
+          // Best effort: the v1 vault stays valid and migration retries on the
+          // next unlock (same policy as the Android shell).
+        }
+      }
+      this.#backupConfirmed = record.backupConfirmed;
+      this.#hasVault = true;
+      this.#syncError = null;
+      this.touch();
+      await this.refreshZoneChange();
+    } finally {
+      if (share) wipeBytes(share);
+      if (zoneSecret) wipeBytes(zoneSecret);
+      for (const candidate of candidates ?? []) wipeBytes(candidate);
+      if (deviceShare) wipeBytes(deviceShare);
+    }
   }
 
   /**
@@ -497,14 +645,15 @@ export class ExtensionWallet {
     this.touch();
   }
 
-  async unlockWithPasskey(password: string, prf: PrfProvider): Promise<void> {
+  async unlockWithPasskey(password: string, prf: PrfProvider, fix?: GeoFix): Promise<void> {
     const record = await this.#store.read();
     if (!record) {
       throw new Error("No vault is stored.");
     }
     const share = await evaluatePrfShare(record.vault, prf);
     try {
-      await this.unlock(password, { secondFactorShare: share });
+      // H13 slice 2: live-zone v2 vaults need the fresh fix for zone candidates.
+      await this.unlock(password, { secondFactorShare: share, ...(fix ? { fix } : {}) });
     } finally {
       share.fill(0);
     }
@@ -523,6 +672,12 @@ export class ExtensionWallet {
     const record = await this.#store.read();
     if (!record) {
       throw new Error("No vault is stored.");
+    }
+    if (isEncryptedVaultV2(record.vault)) {
+      // H13 slice 2: post-hoc passkey opt-in re-encrypts via the v1 path
+      // (decryptVault/encryptVault); v2 needs a core round-trip variant that
+      // does not exist yet. Baseline 2FA at create() time is unaffected.
+      throw new Error("Passkey opt-in on a v2 vault is not supported yet.");
     }
     const enabled = await enableWebAuthnPrf(record.vault, password, prf);
     await this.#store.write({ ...record, vault: enabled.vault });
@@ -867,6 +1022,7 @@ export class ExtensionWallet {
       dustRegisterError: locked ? null : this.#dustRegisterError,
       lastDustRegistration: locked ? null : this.#lastDustRegistration,
       hasShadeZone: this.#hasShadeZone,
+      liveZone: this.#liveZone,
       shadeMode: this.#shadeMode,
       shadeZoneGate: this.#hasShadeZone ? this.#shadeZoneGate : null,
       zoneChange: locked || !this.#hasShadeZone ? null : this.#zoneChange,
@@ -888,7 +1044,7 @@ export class ExtensionWallet {
     };
   }
 
-  async #persist(vault: EncryptedVaultV1, backupConfirmed: boolean): Promise<void> {
+  async #persist(vault: EncryptedVaultAny, backupConfirmed: boolean): Promise<void> {
     await this.#store.write({
       vault,
       backupConfirmed,

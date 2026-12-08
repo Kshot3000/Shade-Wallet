@@ -23,6 +23,11 @@ import {
   decryptVault,
   encryptVault,
 } from "./vault.js";
+import {
+  type EncryptedVaultAny,
+  decryptVaultV2,
+  isEncryptedVaultV2,
+} from "./vault-v2.js";
 
 export type CreateWalletResult = {
   vault: EncryptedVaultV1;
@@ -40,6 +45,12 @@ export type UnlockOptions = {
   proofServerUrl?: string;
   /** Required when the vault has opt-in WebAuthn PRF 2FA enabled. */
   secondFactorShare?: Uint8Array;
+  /** v2 live-zone vaults: zone secret candidates from a fresh fix, tried in turn. */
+  zoneCandidates?: Uint8Array[];
+  /** v2 legacy-zone vaults: deriveZoneSecret(zone) share. */
+  zone?: Uint8Array;
+  /** v2 vaults with a device-share layer (e.g. DPAPI-protected on desktop). */
+  deviceShare?: Uint8Array;
 };
 
 /**
@@ -193,9 +204,9 @@ export async function importWallet(
   return encryptVault(mnemonic, password, options);
 }
 
-/** Decrypt the vault, derive seeds, and return an unlocked session. */
+/** Decrypt the vault (v1 or v2), derive seeds, and return an unlocked session. */
 export async function unlockWallet(
-  vault: EncryptedVaultV1,
+  vault: EncryptedVaultAny,
   password: string,
   options: UnlockOptions = {},
 ): Promise<UnlockedSession> {
@@ -206,9 +217,16 @@ export async function unlockWallet(
   getNetwork(networkId);
 
   const proof = resolveProofServerUrl(options.proofServerUrl ?? SHADE_LOCAL_PROOF_SERVER_URL);
-  const payload = await decryptVault(vault, password, {
-    ...(options.secondFactorShare ? { secondFactorShare: options.secondFactorShare } : {}),
-  });
+  const payload = isEncryptedVaultV2(vault)
+    ? await decryptVaultV2(vault, password, {
+        ...(options.secondFactorShare ? { passkey: options.secondFactorShare } : {}),
+        ...(options.deviceShare ? { device: options.deviceShare } : {}),
+        ...(options.zone ? { zone: options.zone } : {}),
+        ...(options.zoneCandidates ? { zoneCandidates: options.zoneCandidates } : {}),
+      })
+    : await decryptVault(vault, password, {
+        ...(options.secondFactorShare ? { secondFactorShare: options.secondFactorShare } : {}),
+      });
   const passphrase = options.passphrase ?? "";
   const seeds = await deriveWalletSeeds(payload.mnemonic, {
     account: payload.accountIndex,
