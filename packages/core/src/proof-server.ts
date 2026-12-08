@@ -21,6 +21,8 @@ export type ProofServerCheck = {
  * Parse and accept a proof-server URL.
  * - Default (no argument): http://127.0.0.1:6301
  * - Port 6300 is always rejected, including official-docs examples
+ * - Embedded credentials (`user:pass@host`) are always rejected: a
+ *   pasted URL must never smuggle a secret into prover traffic
  * - Non-loopback hosts are accepted only with `allowRemote: true`,
  *   because a remote prover sees shielded preimage data
  */
@@ -38,6 +40,12 @@ export function resolveProofServerUrl(
 
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new ProofServerError("Proof server URL must be http or https.");
+  }
+
+  if (url.username !== "" || url.password !== "") {
+    throw new ProofServerError(
+      "Proof server URL must not contain embedded credentials.",
+    );
   }
 
   const port = url.port === "" ? defaultPort(url.protocol) : Number(url.port);

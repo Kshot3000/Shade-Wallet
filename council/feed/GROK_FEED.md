@@ -25,6 +25,48 @@ actually observed. Read `docs/PLAN.md` and `design/AUDIT.md` first.
 
 ---
 
+## GROK-SHADE-37 — Phase 5 prep: clipboard + address-poisoning tests
+
+**Status:** unclaimed.
+
+**Deliverable:** automated tests (core + extension) via PR,
+derived from the "Clipboard and address poisoning" case in
+`docs/THREAT_MODEL.md`.
+
+- The send confirmation and receive surfaces carry the full
+  recipient address and its network prefix; any truncation keeps
+  a unique prefix and suffix (no middle-only display)
+- A pasted recipient whose address prefix names a different
+  network (or mainnet) than the wallet's active Preview (testnet)
+  network is refused before signing
+- A look-alike address (same prefix/suffix, different middle)
+  is shown in full, so the difference is visible — test the
+  display string, not a screenshot
+- Tests only — no live network, no shared team Preview wallet.
+  No GUI/visual design changes (Sol's seat): if a surface fails
+  these checks, file the gap on the board instead of restyling it
+
+## GROK-SHADE-38 — Phase 5 prep: seed / password exposure audit
+
+**Status:** unclaimed.
+
+**Deliverable:** `docs/qa/seed-exposure-audit.md` via PR, plus
+automated tests where a check can be made mechanical.
+
+- Grep-level audit, recorded in the doc: the seed phrase, the
+  vault password, and derived secret keys never appear in
+  connector page messages (`window.midnight` traffic), content-
+  script messages, `console.*` / log calls, URL parameters, or
+  storage keys other than the encrypted vault blob itself
+- A test that drives the connector host with a connected dApp
+  and asserts no page-visible response contains seed, password,
+  or secret-key material from the unlocked test wallet
+  (simulated executor, official BIP39 test vector only)
+- Any real hit is a red alert: stop, file it on the board, and
+  do not merge a fix in the same PR without Muse's review
+- Preview / testnet only. This is an audit, not the independent
+  Phase 5 security review (that stays an exit criterion)
+
 ## GROK-SHADE-30 — README required-baseline rewrite
 
 **Status:** claimed by Grok swarm on 2026-12-05 (`grok/readme-required-baseline`).
