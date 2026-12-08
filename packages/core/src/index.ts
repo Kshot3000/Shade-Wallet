@@ -106,6 +106,7 @@ export {
   decodeRecoveryCode,
   readSecondFactor,
   enableWebAuthnPrf,
+  enableWebAuthnPrfV2,
   evaluatePrfShare,
   type PrfProvider,
 } from "./vault-2fa.js";

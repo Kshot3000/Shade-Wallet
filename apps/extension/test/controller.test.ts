@@ -7,6 +7,7 @@ import {
   attachShadeZone,
   decodeRecoveryCode,
   enableWebAuthnPrf,
+  encryptVaultV2,
   importWallet,
 } from "@shade-wallet/core";
 import { ExtensionWallet, SHADE_ZONE_UNREMOVABLE_MESSAGE } from "../src/controller.js";
@@ -640,6 +641,33 @@ describe("Passkey 2FA v1 (WebAuthn PRF) on an older wallet", () => {
     wallet.lock();
     await expect(wallet.unlock(TEST_PASSWORD, { recoveryCode: "shade-rc1:AAAA" })).rejects.toThrow();
     expect(decodeRecoveryCode(code).length).toBe(32);
+  });
+});
+
+describe("Passkey 2FA on a v2 vault (H13 slice 3)", () => {
+  it("a password-only v2 wallet can add a passkey post-hoc and then requires it", async () => {
+    const store = new MemoryWalletStore();
+    const vault = await encryptVaultV2(TEST_ONLY_MNEMONIC_24, TEST_PASSWORD, { shares: {} });
+    await store.write({ vault, backupConfirmed: true, networkId: "preview" });
+    const wallet = new ExtensionWallet(store);
+    await wallet.hydrate();
+    await wallet.unlock(TEST_PASSWORD);
+    expect(wallet.snapshot().hasSecondFactor).toBe(false);
+
+    const code = await wallet.enablePasskey(TEST_PASSWORD, mockPrf());
+    expect(code.startsWith("shade-rc1:")).toBe(true);
+    expect(wallet.snapshot().hasSecondFactor).toBe(true);
+    const stored = JSON.stringify(await store.read());
+    expect(stored.includes(code)).toBe(false);
+    expect(stored.includes(TEST_ONLY_MNEMONIC_24)).toBe(false);
+
+    wallet.lock();
+    await expect(wallet.unlock(TEST_PASSWORD)).rejects.toThrow(/passkey or recovery code/i);
+    await wallet.unlock(TEST_PASSWORD, { recoveryCode: code });
+    expect(wallet.snapshot().screen).toBe("home");
+    wallet.lock();
+    await wallet.unlockWithPasskey(TEST_PASSWORD, mockPrf());
+    expect(wallet.snapshot().screen).toBe("home");
   });
 });
 
