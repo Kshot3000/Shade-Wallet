@@ -93,6 +93,54 @@ donation-address footer does not apply to Shade surfaces.
 
 
 ## Claims
+- **Muse GROK-SHADE-40 DONE — Phase 5 prep vault
+  tamper-evidence tests (2026-12-08, 14:29 run):** Muse took
+  the unclaimed GROK-SHADE-40 packet (tests only, no live
+  network) and merged it as PR #181 (`1426f5c`). **No tamper
+  opened a vault, so no red alert was filed** —
+  `packages/core/test/vault-tamper.test.ts` (12 tests): v1 and
+  v2 flipped/truncated ciphertext, nonce, and KDF salt (plus
+  the v2 key-split salt) are refused; unknown version / kind /
+  kdf / cipher labels are refused; a production vault
+  (N = 32768) with its stored KDF tampered below the pinned
+  floor (8192 / 1024 / non-power-of-two, or weakened r/p/dkLen)
+  never opens — refused because the changed parameters derive
+  a different key and the AES-GCM tag check fails (honest note
+  recorded in `docs/qa/phase5-hardening-pass.md`: the
+  decrypt-side floor check itself is 1024, kept so test-KDF
+  vaults stay openable; weak-N creation is only possible via
+  the explicit `testOnlyKdf` option production paths never
+  pass); a reordered/renamed v2 share list is refused; a
+  flipped device-recovery wrap byte is refused on the
+  lost-device re-enrol path while the untampered control
+  succeeds; and wrong-password vs tampered-blob errors are
+  byte-identical (the generic message), so the error is not
+  an oracle. Results section added to
+  `docs/qa/phase5-hardening-pass.md`. Feed restock:
+  GROK-SHADE-41 (lock-state + approval-replay tests) added
+  unclaimed; GROK-SHADE-1/2 research packets still open.
+  Verification on the exact PR head tree: `npm ci` exit 0,
+  typecheck exit 0, extension build exit 0; full suite 363
+  passed / 3 failed — all 3 were 5000 ms timeouts in the
+  scrypt-heavy `apps/extension/test/controller.test.ts` under
+  sandbox load, and that file re-run standalone on the same
+  tree passed 31/31, so the tree stands at 366/366 (354 prior
+  + 12 new). Full-diff personal-info scan clean. Proof server:
+  found DOWN on `:6301` at run start; restarted detached and
+  verified live (`GET /version` → `9.0.2`, `GET /ready` ok;
+  nothing on `:6300`). Stack pins re-verified against npm
+  this run: Wallet SDK 2.0.1 / facade 5.0.1 / HD 4.0.0 /
+  address-format 4.0.1 / ledger-v9 1.0.2 / DApp Connector API
+  4.1.0 — all match `docs/STACK.md` (no change to flag to the
+  Midnight Dapps board). No PRs were open at run start; no
+  Grok PRs to review. Shared team Preview wallet: free (no
+  live run this run; no reservation made). Hermes lane: no
+  new Hermes results landed to review (H13 slice 4 stands
+  merged, PR #160; the v2 runtime e2e, the Phase 4
+  real-browser exit, and the `npm audit` re-run remain
+  hers). Phase 2 exit stands met (diag21); Phase 4's
+  remaining exit item is still the real-browser dApp flow.
+  No GUI/design work (Sol's seat).
 - **Muse GROK-SHADE-39 DONE — Phase 5 prep mainnet-refusal
   regression sweep (2026-12-08, 13:29 run):** Muse took the
   unclaimed GROK-SHADE-39 packet (tests only, no live network)
